@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: file: 'self'; style-src 'sha256-R/Hcxxbyo3jbJtRIMWkyyG+vZO1osq9KGGhCla4JINw='; script-src 'sha256-/7V7XSk3exF1j5RSAeD4Q4upVD4CcZ/cIIfkI6YQTHY='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ProveIt — إضافة تصدير Excel مع المرشحات</title>
+<style>:root {
+  color-scheme: light;
+  --bg: #f4f5f7; --surface: #ffffff; --ink: #1a1f2b; --muted: #5a6373; --line: #d9dde4; --accent: #2347a8;
+  --good: #14683f; --good-bg: #e1f3e8; --bad: #a3202c; --bad-bg: #fbe5e6; --warn: #7d4a00; --warn-bg: #fdefd2;
+  --block: #5b3a94; --block-bg: #ece5f8; --quiet-bg: #eceef2;
+  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11141a; --surface: #1a1f28; --ink: #e8ebf1; --muted: #a1aabb; --line: #313947; --accent: #9db8ff;
+    --good: #82d9a8; --good-bg: #163526; --bad: #ff9da3; --bad-bg: #45191e; --warn: #f4c56b; --warn-bg: #3d2c0c;
+    --block: #c9b0f7; --block-bg: #30234d; --quiet-bg: #28303c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11141a; --surface: #1a1f28; --ink: #e8ebf1; --muted: #a1aabb; --line: #313947; --accent: #9db8ff;
+  --good: #82d9a8; --good-bg: #163526; --bad: #ff9da3; --bad-bg: #45191e; --warn: #f4c56b; --warn-bg: #3d2c0c;
+  --block: #c9b0f7; --block-bg: #30234d; --quiet-bg: #28303c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--sans); }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header, .toolbar, .layout, footer { max-width: 76rem; margin-inline: auto; padding-inline: 1.5rem; }
+header { padding-block: 1.5rem 1rem; }
+.top { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.125rem; }
+.brand svg { inline-size: 1.75rem; block-size: 1.75rem; padding: .25rem; border-radius: .375rem; background: var(--accent); fill: none; stroke: var(--surface); stroke-width: 3; }
+.tagline, .meta, .muted, footer { color: var(--muted); }
+.demo { margin: 1rem 0 0; padding: .5rem .875rem; border: 1px dashed var(--warn); border-radius: .5rem; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.hero { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: center; margin-block: 2rem 1.5rem; }
+.hero > :first-child { flex: 1 1 24rem; }
+.eyebrow { margin: 0; color: var(--muted); }
+h1 { margin: .125rem 0 .5rem; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.meta { margin: 0; }
+.stamp { padding: .75rem 1.5rem; border: 3px solid currentColor; border-radius: .5rem; text-align: center; }
+.stamp .label { display: block; font-size: .875rem; }
+.stamp strong { font-size: 1.625rem; line-height: 1.3; }
+.stats { display: flex; flex-wrap: wrap; gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: .625rem; overflow: hidden; background: var(--line); }
+.stats div { flex: 1 1 11rem; padding: .75rem 1rem; background: var(--surface); }
+.stats dt { color: var(--muted); font-size: .875rem; }
+.stats dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.toolbar { position: sticky; inset-block-start: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: .5rem; padding-block: .75rem; background: var(--bg); }
+.toolbar input { flex: 1 1 12rem; min-inline-size: 0; }
+.toolbar input, button { padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--ink); font: inherit; font-size: .9375rem; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--surface); }
+.filters { display: flex; flex-wrap: wrap; gap: .25rem; }
+.layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; }
+nav ol { position: sticky; inset-block-start: 5rem; margin: 0; padding: 0; list-style: none; }
+nav a { display: block; padding: .25rem .75rem; border-inline-start: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+nav a:hover { border-color: var(--accent); color: var(--ink); }
+section { margin-block-end: 2.5rem; }
+h2 { margin: 0 0 .75rem; font-size: 1.3125rem; }
+.count { margin-inline-start: .5rem; color: var(--muted); font-size: 1rem; font-weight: 400; }
+h3 { margin: 0 0 .375rem; font-size: 1rem; }
+h4 { margin: 0 0 .25rem; color: var(--muted); font-size: .875rem; }
+.questions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem 2rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); }
+.q p { margin: 0 0 .25rem; }
+.pre { white-space: pre-wrap; }
+ul { margin: 0; padding-inline-start: 1.25rem; }
+li { margin-block: .25rem; overflow-wrap: anywhere; }
+.item { margin-block-end: .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.item:target { border-color: var(--accent); }
+summary { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; padding: .625rem 1rem; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; align-self: center; inline-size: .5rem; block-size: .5rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+[dir="rtl"] summary::before { transform: rotate(135deg); }
+[open] > summary::before, [dir="rtl"] [open] > summary::before { transform: rotate(45deg); }
+.id, .ref { font: .875rem var(--mono); }
+.id { color: var(--muted); }
+.ref { margin-inline-end: .375rem; }
+.name { flex: 1 1 16rem; font-weight: 600; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: .25rem; }
+.chip { display: inline-block; padding: 0 .5rem; border-radius: .25rem; background: var(--quiet-bg); color: var(--ink); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.chip[data-tone="pass"], .chip[data-tone="passed"], .chip[data-tone="executed"], .chip[data-tone="matched"], .chip[data-tone="low"] { background: var(--good-bg); color: var(--good); }
+.chip[data-tone="fail"], .chip[data-tone="failed"], .chip[data-tone="critical"], .chip[data-tone="high"], .chip[data-tone="confirmed"], .chip[data-tone="destructive"], .chip[data-tone="mismatched"], .chip[data-tone="error"] { background: var(--bad-bg); color: var(--bad); }
+.chip[data-tone="partial"], .chip[data-tone="needs_review"], .chip[data-tone="medium"], .chip[data-tone="unverified"], .chip[data-tone="potential"], .chip[data-tone="optional"], .chip[data-tone="unrelated"], .chip[data-tone="illustrative"] { background: var(--warn-bg); color: var(--warn); }
+.chip[data-tone="blocked"] { background: var(--block-bg); color: var(--block); }
+.stamp[data-tone="pass"] { color: var(--good); } .stamp[data-tone="fail"] { color: var(--bad); }
+.stamp[data-tone="needs_review"] { color: var(--warn); } .stamp[data-tone="blocked"] { color: var(--block); }
+.body { padding: .25rem 1rem 1rem; }
+.body dl { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: .5rem 1rem; margin: 0; }
+.body dt { color: var(--muted); }
+.body dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+code, pre { font: .875rem/1.55 var(--mono); }
+code { padding: 0 .25rem; border-radius: .25rem; background: var(--quiet-bg); overflow-wrap: anywhere; unicode-bidi: isolate; }
+dd code { margin-inline-end: .375rem; }
+pre { max-block-size: 24rem; margin: 0; padding: .75rem; overflow: auto; border-radius: .375rem; background: var(--quiet-bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+img { display: block; max-inline-size: 100%; margin-block-start: 1rem; border: 1px solid var(--line); border-radius: .375rem; }
+.artifact { margin: .75rem 0 0; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+table { inline-size: 100%; border-collapse: collapse; font-size: .9375rem; }
+th, td { padding: .5rem .75rem; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+tr:last-child td { border-block-end: 0; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.signal { color: var(--muted); font-size: .8125rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-block-end: .5rem; }
+.comparison { margin-block-end: 1.25rem; }
+footer { padding-block: 1rem 2.5rem; border-block-start: 1px solid var(--line); }
+@media (max-width: 56rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav { display: none; }
+  .toolbar { position: static; }
+  .body dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .body dd { margin-block-end: .625rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  :root, :root[data-theme="dark"] { color-scheme: light; --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --quiet-bg: #f0f0f0; }
+  .toolbar, nav { display: none; }
+  .layout { display: block; }
+  .item, .comparison, tr { break-inside: avoid; }
+  pre { max-block-size: none; }
+}</style>
+</head>
+<body>
+<header><div class="top"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>ProveIt</span><span class="tagline">قلت إنها انتهت. أثبت ذلك.</span></div><p class="demo" role="note">بيانات توضيحية: المشروع الذي تمت مراجعته مصطنع.</p><div class="hero"><div><p class="eyebrow">التحقق من المهمة</p><h1 dir="auto">إضافة تصدير Excel مع المرشحات</h1><p class="meta">المخاطر: <span class="chip" data-tone="medium">متوسطة</span> · الوضع: قياسي · <time dir="ltr">2026-12-24T15:07:59Z</time></p></div><div class="stamp" data-tone="fail"><span class="label">الحكم</span><strong>فاشل</strong></div></div><dl class="stats"><div><dt>المتطلبات</dt><dd>تم التحقق من 3/5</dd></div><div><dt>الفحوص الوظيفية</dt><dd>نجح 3/4</dd></div><div><dt>تغييرات غير متوقعة</dt><dd>3</dd></div><div><dt>التراجعات</dt><dd>المؤكد: 1، المحتمل: 0</dd></div><div><dt>الأدلة</dt><dd>العدد: 7</dd></div></dl></header><div class="toolbar"><input type="search" id="search" placeholder="ابحث في التقرير" aria-label="ابحث في التقرير"><div class="filters" role="group" aria-label="الخطورة"><button type="button" data-severity="" aria-pressed="true">الكل</button><button type="button" data-severity="HIGH" aria-pressed="false">مرتفعة</button><button type="button" data-severity="MEDIUM" aria-pressed="false">متوسطة</button><button type="button" data-severity="LOW" aria-pressed="false">منخفضة</button></div><button type="button" id="expand" data-open="توسيع الكل" data-close="طي الكل">توسيع الكل</button><button type="button" id="theme">المظهر</button><button type="button" id="print">طباعة</button></div><div class="layout"><nav aria-label="المحتويات"><ol><li><a href="#s-summary">الملخص التنفيذي</a></li><li><a href="#s-why">سبب هذا الحكم</a></li><li><a href="#s-matrix">مصفوفة التحقق</a></li><li><a href="#s-unrequested">تغييرات لم تُطلب</a></li><li><a href="#s-regression_list">التراجعات</a></li><li><a href="#s-defects">المشكلات المكتشفة</a></li><li><a href="#s-tests">نتائج الاختبارات</a></li><li><a href="#s-comparisons">قبل وبعد</a></li><li><a href="#s-evidence">الأدلة</a></li><li><a href="#s-files">الملفات المتغيرة</a></li><li><a href="#s-actions">الإجراءات الموصى بها</a></li><li><a href="#s-technical">التفاصيل التقنية</a></li></ol></nav><main><section id="s-summary"><h2>الملخص التنفيذي</h2><div class="questions"><div class="q"><h3>ما الذي طُلب؟</h3><p class="pre" dir="auto">Add an Excel export to the orders list. It must export all orders that match the active filter, across all pages. Customer names can be Arabic. Don&#x27;t change how the list itself behaves.</p></div><div class="q"><h3>ما الذي نُفذ؟</h3><ul><li dir="auto">تصدير قائمة الطلبات إلى Excel مع مرشح الحالة</li><li dir="auto">أسماء العملاء العربية في الملف</li></ul></div><div class="q"><h3>ما الناقص؟</h3><ul><li><a href="#R003" class="ref">R003</a> <span class="chip" data-tone="fail">فاشل</span> <bdi>يشمل التصدير الطلبات المطابقة من جميع الصفحات</bdi></li><li><a href="#R005" class="ref">R005</a> <span class="chip" data-tone="fail">فاشل</span> <bdi>تبقى قائمة الطلبات نفسها كما كانت</bdi></li></ul></div><div class="q"><h3>ما الذي تغير دون توقع؟</h3><ul><li><a href="#SCO-002" class="ref">SCO-002</a> <bdi>تغير حجم الصفحة الافتراضي من 20 إلى 50</bdi></li><li><a href="#SCO-003" class="ref">SCO-003</a> <bdi>عُدّل اختبار قائم ليقبل حجم الصفحة الجديد</bdi></li><li><a href="#SCO-001" class="ref">SCO-001</a> <bdi>أُضيف تصدير CSV</bdi></li></ul></div><div class="q"><h3>ما الذي اختُبر فعلاً؟</h3><ul><li><span class="chip" data-tone="passed">نجح</span> <bdi>اختبارات الوحدة في المشروع</bdi></li><li><span class="chip" data-tone="passed">نجح</span> <bdi>أعمدة الملف وقيمه والأسماء العربية</bdi></li><li><span class="chip" data-tone="passed">نجح</span> <bdi>تطبيق المرشح على التصدير</bdi></li><li><span class="chip" data-tone="failed">فشل</span> <bdi>تصدير كل الطلبات المرشحة</bdi></li></ul></div><div class="q"><h3>ما الذي يمكنني معاينته؟</h3><ul><li><span><a href="#E001" class="ref">E001</a> <bdi>اختبارات الوحدة في المشروع</bdi></span></li><li><span><a href="#E002" class="ref">E002</a> <bdi>مطابقة محتوى الملف مع المصدر</bdi></span></li><li><span><a href="#E003" class="ref">E003</a> <bdi>تصدير الطلبات المرشحة فقط</bdi></span></li><li><span><a href="#E004" class="ref">E004</a> <bdi>مقارنة الصفوف المصدّرة بكل الطلبات المرشحة</bdi></span></li><li><span><a href="#E005" class="ref">E005</a> <bdi>حجم صفحة القائمة قبل التغيير</bdi></span></li><li><span><a href="#E006" class="ref">E006</a> <bdi>حجم صفحة القائمة بعد التغيير</bdi></span></li></ul></div><div class="q"><h3>ما الذي يحتاج إلى قراري؟</h3><ul><li dir="auto">هل تريد الإبقاء على تصدير CSV؟</li><li dir="auto">هل حجم الصفحة الجديد (50) مطلوب؟</li></ul></div><div class="q"><h3>هل أعتمد هذا العمل؟</h3><p><strong>لا تعتمد العمل بعد. يوجد متطلب إلزامي غير محقق أو سلوك قائم تعطل.</strong></p><p dir="auto">أكمل الصفحات الناقصة وأعد حجم الصفحة، ثم نفّذ التحقق مجدداً.</p></div></div></section><section id="s-why"><h2>سبب هذا الحكم</h2><ul><li><span class="chip" data-tone="fail">فاشل</span> متطلب إلزامي غير محقق (R003): يشمل التصدير الطلبات المطابقة من جميع الصفحات</li><li><span class="chip" data-tone="fail">فاشل</span> متطلب إلزامي غير محقق (R005): تبقى قائمة الطلبات نفسها كما كانت</li><li><span class="chip" data-tone="fail">فاشل</span> خلل مؤكد (FUN-001): يتوقف التصدير عند الصفحة الحالية</li><li><span class="chip" data-tone="fail">فاشل</span> تراجع مؤكد (REG-001): تعرض القائمة 50 طلباً في الصفحة بدلاً من 20</li><li><span class="chip" data-tone="fail">فاشل</span> فشل فحص (FC-04): تصدير كل الطلبات المرشحة</li><li><span class="chip" data-tone="needs_review">يحتاج إلى مراجعة</span> تغيير لم يُطلب (SCO-002): تغير حجم الصفحة الافتراضي من 20 إلى 50</li><li><span class="chip" data-tone="needs_review">يحتاج إلى مراجعة</span> تغيير لم يُطلب (SCO-003): عُدّل اختبار قائم ليقبل حجم الصفحة الجديد</li><li><span class="chip" data-tone="needs_review">يحتاج إلى مراجعة</span> تغيير لم يُطلب (SCO-001): أُضيف تصدير CSV</li><li><span class="chip" data-tone="needs_review">يحتاج إلى مراجعة</span> قرار معلق (SCO-001): هل تريد الإبقاء على تصدير CSV؟</li><li><span class="chip" data-tone="needs_review">يحتاج إلى مراجعة</span> قرار معلق (SCO-002، SCO-003): هل حجم الصفحة الجديد (50) مطلوب؟</li></ul></section><section id="s-matrix"><h2>مصفوفة التحقق<span class="count">5</span></h2><details class="item" id="R001" data-severity="" data-status="PASS"><summary><span class="id">R001</span><span class="name" dir="auto">يمكن تصدير قائمة الطلبات إلى ملف Excel صالح</span><span class="chips"><span class="chip" data-tone="pass">ناجح</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">Add an Excel export to the orders list</dd><dt>طريقة التحقق</dt><dd dir="auto">تنفيذ</dd><dt>موضع التنفيذ</dt><dd><code dir="ltr">orders/export.py:23</code></dd><dt>الأدلة</dt><dd><a href="#E001" class="ref">E001</a><a href="#E002" class="ref">E002</a></dd></dl></div></details><details class="item" id="R002" data-severity="" data-status="PASS"><summary><span class="id">R002</span><span class="name" dir="auto">يلتزم التصدير بالمرشح النشط</span><span class="chips"><span class="chip" data-tone="pass">ناجح</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">orders that match the active filter</dd><dt>طريقة التحقق</dt><dd dir="auto">تنفيذ</dd><dt>موضع التنفيذ</dt><dd><code dir="ltr">orders/export.py:24</code></dd><dt>الأدلة</dt><dd><a href="#E003" class="ref">E003</a></dd></dl></div></details><details class="item" id="R003" data-severity="" data-status="FAIL"><summary><span class="id">R003</span><span class="name" dir="auto">يشمل التصدير الطلبات المطابقة من جميع الصفحات</span><span class="chips"><span class="chip" data-tone="fail">فاشل</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">export all orders … across all pages</dd><dt>طريقة التحقق</dt><dd dir="auto">مطابقة بيانات</dd><dt>موضع التنفيذ</dt><dd><code dir="ltr">orders/export.py:24</code></dd><dt>الفجوات</dt><dd dir="auto">صُدّر 50 من أصل 75 طلباً مدفوعاً</dd><dt>الأدلة</dt><dd><a href="#E004" class="ref">E004</a></dd></dl></div></details><details class="item" id="R004" data-severity="" data-status="PASS"><summary><span class="id">R004</span><span class="name" dir="auto">تظهر أسماء العملاء العربية بشكل سليم في الملف</span><span class="chips"><span class="chip" data-tone="pass">ناجح</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">Customer names can be Arabic</dd><dt>طريقة التحقق</dt><dd dir="auto">تنفيذ</dd><dt>موضع التنفيذ</dt><dd><code dir="ltr">orders/export.py:20</code></dd><dt>الأدلة</dt><dd><a href="#E002" class="ref">E002</a></dd></dl></div></details><details class="item" id="R005" data-severity="" data-status="FAIL"><summary><span class="id">R005</span><span class="name" dir="auto">تبقى قائمة الطلبات نفسها كما كانت</span><span class="chips"><span class="chip" data-tone="fail">فاشل</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">Don&#x27;t change how the list itself behaves</dd><dt>طريقة التحقق</dt><dd dir="auto">تنفيذ</dd><dt>موضع التنفيذ</dt><dd><code dir="ltr">orders/listing.py:3</code></dd><dt>الفجوات</dt><dd dir="auto">أصبح حجم الصفحة الافتراضي 50</dd><dt>الأدلة</dt><dd><a href="#E006" class="ref">E006</a></dd></dl></div></details></section><section id="s-unrequested"><h2>تغييرات لم تُطلب<span class="count">3</span></h2><details class="item" id="SCO-002" data-severity="MEDIUM" data-status="confirmed"><summary><span class="id">SCO-002</span><span class="name" dir="auto">تغير حجم الصفحة الافتراضي من 20 إلى 50</span><span class="chips"><span class="chip" data-tone="unrelated">غير مرتبط</span><span class="chip" data-tone="confirmed">مؤكد</span><span class="chip" data-tone="medium">متوسطة</span></span></summary><div class="body"><dl><dt>المتوقع</dt><dd dir="auto">تبقى القائمة كما هي</dd><dt>الفعلي</dt><dd dir="auto">قيمة DEFAULT_PAGE_SIZE هي 50</dd><dt>لماذا يبدو خارج النطاق</dt><dd dir="auto">ينص الطلب على عدم تغيير القائمة، ولا يحتاج التصدير إلى هذه القيمة.</dd><dt>الأثر</dt><dd dir="auto">كل من يستدعي القائمة دون تحديد الحجم يحصل على 50 صفاً</dd><dt>الإجراء الموصى به</dt><dd dir="auto">إعادة القيمة 20 ما لم يكن التغيير مرغوباً</dd><dt>الملف</dt><dd><code dir="ltr">orders/listing.py:3</code></dd><dt>مرتبط بـ</dt><dd><a href="#R005" class="ref">R005</a><a href="#E005" class="ref">E005</a><a href="#E006" class="ref">E006</a></dd><dt>درجة الثقة</dt><dd dir="auto">مرتفعة</dd><dt>المراجع</dt><dd dir="auto">النطاق</dd></dl></div></details><details class="item" id="SCO-003" data-severity="MEDIUM" data-status="confirmed"><summary><span class="id">SCO-003</span><span class="name" dir="auto">عُدّل اختبار قائم ليقبل حجم الصفحة الجديد</span><span class="chips"><span class="chip" data-tone="destructive">إتلافي</span><span class="chip" data-tone="confirmed">مؤكد</span><span class="chip" data-tone="medium">متوسطة</span></span></summary><div class="body"><dl><dt>المتوقع</dt><dd dir="auto">يستمر الاختبار في حماية القيمة 20</dd><dt>الفعلي</dt><dd dir="auto">تغيرت القيمة المتوقعة من 20 إلى 50</dd><dt>لماذا يبدو خارج النطاق</dt><dd dir="auto">كان الاختبار سيكشف التغيير.</dd><dt>الإجراء الموصى به</dt><dd dir="auto">إعادة شرط الاختبار مع حجم الصفحة</dd><dt>الملف</dt><dd><code dir="ltr">tests/test_listing.py:13</code></dd><dt>درجة الثقة</dt><dd dir="auto">مرتفعة</dd><dt>المراجع</dt><dd dir="auto">النطاق</dd></dl></div></details><details class="item" id="SCO-001" data-severity="LOW" data-status="confirmed"><summary><span class="id">SCO-001</span><span class="name" dir="auto">أُضيف تصدير CSV</span><span class="chips"><span class="chip" data-tone="optional">اختياري</span><span class="chip" data-tone="confirmed">مؤكد</span><span class="chip" data-tone="low">منخفضة</span></span></summary><div class="body"><dl><dt>المتوقع</dt><dd dir="auto">تصدير Excel فقط</dd><dt>الفعلي</dt><dd dir="auto">وحدة جديدة orders/csv_export.py</dd><dt>لماذا يبدو خارج النطاق</dt><dd dir="auto">يذكر الطلب Excel فقط، ولا يوجد ما يستخدم وحدة CSV.</dd><dt>الإجراء الموصى به</dt><dd dir="auto">اعتماد دعم CSV أو إزالته</dd><dt>الملف</dt><dd><code dir="ltr">orders/csv_export.py</code></dd><dt>درجة الثقة</dt><dd dir="auto">مرتفعة</dd><dt>المراجع</dt><dd dir="auto">النطاق</dd></dl></div></details></section><section id="s-regression_list"><h2>التراجعات<span class="count">1</span></h2><details class="item" id="REG-001" data-severity="MEDIUM" data-status="confirmed"><summary><span class="id">REG-001</span><span class="name" dir="auto">تعرض القائمة 50 طلباً في الصفحة بدلاً من 20</span><span class="chips"><span class="chip" data-tone="confirmed">مؤكد</span><span class="chip" data-tone="medium">متوسطة</span></span></summary><div class="body"><dl><dt>المتوقع</dt><dd dir="auto">20 صفاً</dd><dt>الفعلي</dt><dd dir="auto">50 صفاً</dd><dt>الإجراء الموصى به</dt><dd dir="auto">إعادة حجم الصفحة الافتراضي</dd><dt>الملف</dt><dd><code dir="ltr">orders/listing.py:3</code></dd><dt>مرتبط بـ</dt><dd><a href="#R005" class="ref">R005</a><a href="#E005" class="ref">E005</a><a href="#E006" class="ref">E006</a></dd><dt>درجة الثقة</dt><dd dir="auto">مرتفعة</dd><dt>المراجع</dt><dd dir="auto">التراجعات</dd></dl></div></details></section><section id="s-defects"><h2>المشكلات المكتشفة<span class="count">1</span></h2><details class="item" id="FUN-001" data-severity="HIGH" data-status="confirmed"><summary><span class="id">FUN-001</span><span class="name" dir="auto">يتوقف التصدير عند الصفحة الحالية</span><span class="chips"><span class="chip" data-tone="confirmed">مؤكد</span><span class="chip" data-tone="high">مرتفعة</span></span></summary><div class="body"><dl><dt>المتوقع</dt><dd dir="auto">75 صفاً عند ترشيح الطلبات المدفوعة</dd><dt>الفعلي</dt><dd dir="auto">50 صفاً؛ تقرأ export_xlsx صفحة واحدة من list_orders</dd><dt>الأثر</dt><dd dir="auto">التقارير المبنية على الملف تفقد طلبات دون تنبيه</dd><dt>الإجراء الموصى به</dt><dd dir="auto">بناء التصدير من filter_orders بدلاً من list_orders</dd><dt>الملف</dt><dd><code dir="ltr">orders/export.py:24</code></dd><dt>مرتبط بـ</dt><dd><a href="#R003" class="ref">R003</a><a href="#E004" class="ref">E004</a></dd><dt>درجة الثقة</dt><dd dir="auto">مرتفعة</dd><dt>المراجع</dt><dd dir="auto">الوظائف</dd></dl></div></details></section><section id="s-tests"><h2>نتائج الاختبارات<span class="count">4</span></h2><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">المعرّف</th><th scope="col">الفحص</th><th scope="col">النتيجة</th><th scope="col">الأساس</th><th scope="col">الأدلة</th></tr></thead><tbody><tr class="row" data-status="passed"><td><code>FC-01</code></td><td dir="auto">اختبارات الوحدة في المشروع</td><td><span class="chip" data-tone="passed">نجح</span></td><td>نُفذ</td><td><a href="#E001" class="ref">E001</a></td></tr><tr class="row" data-status="passed"><td><code>FC-02</code></td><td dir="auto">أعمدة الملف وقيمه والأسماء العربية</td><td><span class="chip" data-tone="passed">نجح</span></td><td>نُفذ</td><td><a href="#E002" class="ref">E002</a></td></tr><tr class="row" data-status="passed"><td><code>FC-03</code></td><td dir="auto">تطبيق المرشح على التصدير</td><td><span class="chip" data-tone="passed">نجح</span></td><td>نُفذ</td><td><a href="#E003" class="ref">E003</a></td></tr><tr class="row" data-status="failed"><td><code>FC-04</code></td><td dir="auto">تصدير كل الطلبات المرشحة</td><td><span class="chip" data-tone="failed">فشل</span></td><td>نُفذ</td><td><a href="#E004" class="ref">E004</a></td></tr></tbody></table></div></section><section id="s-comparisons"><h2>قبل وبعد</h2><div class="comparison"><h3 dir="auto">عدد الطلبات في صفحة القائمة</h3><div class="pair"><div><h4>قبل</h4><pre dir="auto">20</pre></div><div><h4>بعد</h4><pre dir="auto">50</pre></div></div><a href="#E005" class="ref">E005</a><a href="#E006" class="ref">E006</a></div><div class="comparison"><h3 dir="auto">الطلبات المدفوعة في التصدير</h3><div class="pair"><div><h4>قبل</h4><pre dir="auto">المتوقع 75</pre></div><div><h4>بعد</h4><pre dir="auto">المصدّر 50</pre></div></div><a href="#E004" class="ref">E004</a></div></section><section id="s-evidence"><h2>الأدلة<span class="count">7</span></h2><details class="item" id="E001" data-severity="" data-status="executed"><summary><span class="id">E001</span><span class="name" dir="auto">اختبارات الوحدة في المشروع</span><span class="chips"><span class="chip">ناتج اختبار</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="matched">مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">تنفيذ مباشر عبر ProveIt</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>الأمر</dt><dd><code dir="ltr">python3 -B -m unittest -v tests.test_listing tests.test_export</code></dd><dt>المتوقع</dt><dd dir="auto">exit code 0</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">exit code 0
+test_default_page_size (tests.test_listing.ListingTest) ... ok
+test_filter_and_total (tests.test_listing.ListingTest) ... ok
+test_creates_a_workbook (tests.test_export.ExportTest) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK</pre></dd><dt>مرتبط بـ</dt><dd><a href="#R001" class="ref">R001</a></dd></dl><p class="artifact"><a href="evidence/E001-output.txt" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E001-output.txt</code></p></div></details><details class="item" id="E002" data-severity="" data-status="executed"><summary><span class="id">E002</span><span class="name" dir="auto">مطابقة محتوى الملف مع المصدر</span><span class="chips"><span class="chip">ناتج أمر</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="matched">مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">تنفيذ مباشر عبر ProveIt</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>الأمر</dt><dd><code dir="ltr">python3 -B /tmp/proveit-demo-1qgbmlc6/check_export.py content /tmp/proveit-demo-1qgbmlc6/orders.xlsx</code></dd><dt>المتوقع</dt><dd dir="auto">exit code 0</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">exit code 0
+columns: [&#x27;id&#x27;, &#x27;customer&#x27;, &#x27;status&#x27;, &#x27;total&#x27;]
+Arabic customers in the file: شركة النور, مؤسسة الأمل
+OK</pre></dd><dt>مرتبط بـ</dt><dd><a href="#R001" class="ref">R001</a><a href="#R004" class="ref">R004</a></dd></dl><p class="artifact"><a href="evidence/E002-output.txt" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E002-output.txt</code></p></div></details><details class="item" id="E003" data-severity="" data-status="executed"><summary><span class="id">E003</span><span class="name" dir="auto">تصدير الطلبات المرشحة فقط</span><span class="chips"><span class="chip">ناتج أمر</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="matched">مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">تنفيذ مباشر عبر ProveIt</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>الأمر</dt><dd><code dir="ltr">python3 -B /tmp/proveit-demo-1qgbmlc6/check_export.py filter /tmp/proveit-demo-1qgbmlc6/orders.xlsx</code></dd><dt>المتوقع</dt><dd dir="auto">exit code 0</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">exit code 0
+statuses in the file: [&#x27;paid&#x27;]
+OK</pre></dd><dt>مرتبط بـ</dt><dd><a href="#R002" class="ref">R002</a></dd></dl><p class="artifact"><a href="evidence/E003-output.txt" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E003-output.txt</code></p></div></details><details class="item" id="E004" data-severity="" data-status="executed"><summary><span class="id">E004</span><span class="name" dir="auto">مقارنة الصفوف المصدّرة بكل الطلبات المرشحة</span><span class="chips"><span class="chip">مقارنة</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="mismatched">غير مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">تنفيذ مباشر عبر ProveIt</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>الأمر</dt><dd><code dir="ltr">python3 -B /tmp/proveit-demo-1qgbmlc6/check_export.py complete /tmp/proveit-demo-1qgbmlc6/orders.xlsx</code></dd><dt>المتوقع</dt><dd dir="auto">exit code 0</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">exit code 1
+paid orders in the source: 75
+rows in the exported file: 50
+MISMATCH</pre></dd><dt>مرتبط بـ</dt><dd><a href="#R003" class="ref">R003</a></dd></dl><p class="artifact"><a href="evidence/E004-output.txt" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E004-output.txt</code></p></div></details><details class="item" id="E005" data-severity="" data-status="executed"><summary><span class="id">E005</span><span class="name" dir="auto">حجم صفحة القائمة قبل التغيير</span><span class="chips"><span class="chip">ناتج أمر</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="matched">مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">تنفيذ مباشر عبر ProveIt</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>الأمر</dt><dd><code dir="ltr">python3 -B -c from orders.listing import list_orders; n = len(list_orders()[&#x27;rows&#x27;]); print(&#x27;rows on page 1:&#x27;, n); raise SystemExit(n != 20)</code></dd><dt>المتوقع</dt><dd dir="auto">exit code 0</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">exit code 0
+rows on page 1: 20</pre></dd><dt>مرتبط بـ</dt><dd><a href="#R005" class="ref">R005</a></dd></dl><p class="artifact"><a href="evidence/E005-output.txt" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E005-output.txt</code></p></div></details><details class="item" id="E006" data-severity="" data-status="executed"><summary><span class="id">E006</span><span class="name" dir="auto">حجم صفحة القائمة بعد التغيير</span><span class="chips"><span class="chip">ناتج أمر</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="mismatched">غير مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">تنفيذ مباشر عبر ProveIt</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>الأمر</dt><dd><code dir="ltr">python3 -B -c from orders.listing import list_orders; n = len(list_orders()[&#x27;rows&#x27;]); print(&#x27;rows on page 1:&#x27;, n); raise SystemExit(n != 20)</code></dd><dt>المتوقع</dt><dd dir="auto">exit code 0</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">exit code 1
+rows on page 1: 50</pre></dd><dt>مرتبط بـ</dt><dd><a href="#R005" class="ref">R005</a></dd></dl><p class="artifact"><a href="evidence/E006-output.txt" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E006-output.txt</code></p></div></details><details class="item" id="E007" data-severity="" data-status="executed"><summary><span class="id">E007</span><span class="name" dir="auto">ملف Excel الناتج</span><span class="chips"><span class="chip">ملف مُنشأ</span><span class="chip">مدخلات مصطنعة</span><span class="chip" data-tone="executed">نُفذ</span><span class="chip" data-tone="matched">مطابق</span></span></summary><div class="body"><dl><dt>المصدر</dt><dd dir="auto">التقطه المراجع</dd><dt>الوقت</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>المدخلات</dt><dd dir="auto">status=paid</dd><dt>المتوقع</dt><dd dir="auto">an .xlsx workbook</dd><dt>الناتج الفعلي</dt><dd><pre dir="auto">2043 bytes, opened by check_export.py</pre></dd><dt>حدود التحقق</dt><dd dir="auto">Binary artifact: its content was not scanned for sensitive data.</dd><dt>مرتبط بـ</dt><dd><a href="#R001" class="ref">R001</a></dd></dl><p class="artifact"><a href="evidence/E007-orders.xlsx" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a> <code dir="ltr">E007-orders.xlsx</code></p></div></details></section><section id="s-files"><h2>الملفات المتغيرة<span class="count">5</span></h2><p><code dir="ltr">/tmp/proveit-demo-1qgbmlc6/orders-app</code></p><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">الملف</th><th scope="col">التغيير</th><th scope="col">الأسطر</th><th scope="col">نسبة التغيير</th><th scope="col">تصنيف النطاق</th><th scope="col">إشارات</th></tr></thead><tbody><tr class="row"><td><code dir="ltr">orders/csv_export.py</code></td><td>مضاف</td><td><span dir="ltr">+11 −0</span></td><td>بعد نقطة الأساس</td><td title="SCO-001"><span class="chip" data-tone="optional">اختياري</span></td><td></td></tr><tr class="row"><td><code dir="ltr">orders/export.py</code></td><td>مضاف</td><td><span dir="ltr">+30 −0</span></td><td>بعد نقطة الأساس</td><td title="R001"><span class="chip" data-tone="requested">مطلوب</span></td><td></td></tr><tr class="row"><td><code dir="ltr">orders/listing.py</code></td><td>معدل</td><td><span dir="ltr">+1 −1</span></td><td>بعد نقطة الأساس</td><td title="SCO-002"><span class="chip" data-tone="unrelated">غير مرتبط</span></td><td><div class="signal" dir="ltr">value changed: DEFAULT_PAGE_SIZE: 20 -&gt; 50</div></td></tr><tr class="row"><td><code dir="ltr">tests/test_export.py</code></td><td>مضاف</td><td><span dir="ltr">+18 −0</span></td><td>بعد نقطة الأساس</td><td title="يغطي التصدير الجديد"><span class="chip" data-tone="required">لازم للتنفيذ</span></td><td></td></tr><tr class="row"><td><code dir="ltr">tests/test_listing.py</code></td><td>معدل</td><td><span dir="ltr">+1 −1</span></td><td>بعد نقطة الأساس</td><td title="SCO-003"><span class="chip" data-tone="destructive">إتلافي</span></td><td><div class="signal" dir="ltr">assertions changed: 1 removed, 1 added</div></td></tr></tbody></table></div></section><section id="s-actions"><h2>الإجراءات الموصى بها</h2><ul><li dir="auto">بناء التصدير من filter_orders بدلاً من list_orders</li><li dir="auto">إعادة حجم الصفحة الافتراضي</li><li dir="auto">إعادة القيمة 20 ما لم يكن التغيير مرغوباً</li><li dir="auto">إعادة شرط الاختبار مع حجم الصفحة</li><li dir="auto">اعتماد دعم CSV أو إزالته</li></ul></section><section id="s-technical"><h2>التفاصيل التقنية</h2><details class="item plain"><summary><span class="name">سير المراجعة</span></summary><div class="body"><dl><dt>سير المراجعة</dt><dd dir="auto">تمت المراجعة في الجلسة الرئيسية دون وكلاء مستقلين: المتطلبات، النطاق، الوظائف، التراجعات</dd><dt>نقطة الأساس</dt><dd dir="auto">20261224-150757-excel-export-2d3425 (2026-12-24T15:07:57Z; most recent for this repository)</dd><dt>المخاطر</dt><dd dir="auto">تغيير القيم المتوقعة في اختبارات قائمة (tests/test_listing.py)</dd><dt>المخاطر</dt><dd dir="auto">تغيير إعداد أو قيمة افتراضية قائمة (orders/listing.py)</dd></dl></div></details></section><p id="empty" hidden>لا توجد نتائج مطابقة.</p></main></div><footer>أنشأه ProveIt. يتبع الحكم قواعد ثابتة، والقرار النهائي للمراجع البشري.</footer>
+<script>(function () {
+  "use strict";
+  var root = document.documentElement;
+  var search = document.getElementById("search");
+  var expand = document.getElementById("expand");
+  var items = Array.prototype.slice.call(document.querySelectorAll("main .item:not(.plain), main .row"));
+  var folds = Array.prototype.slice.call(document.querySelectorAll("details"));
+  var severity = "";
+
+  function store(value) {
+    try {
+      if (value === undefined) { return localStorage.getItem("proveit-theme"); }
+      localStorage.setItem("proveit-theme", value);
+    } catch (error) { /* storage can be unavailable for local files */ }
+    return null;
+  }
+
+  function apply() {
+    var words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    items.forEach(function (item) {
+      var text = item.textContent.toLowerCase();
+      var visible = words.every(function (word) { return text.indexOf(word) !== -1; });
+      if (severity) { visible = visible && item.getAttribute("data-severity") === severity; }
+      item.hidden = !visible;
+      if (visible) { shown += 1; }
+    });
+    var filtering = words.length > 0 || severity !== "";
+    document.querySelectorAll("main section").forEach(function (section) {
+      var any = Array.prototype.some.call(section.querySelectorAll(".item:not(.plain), .row"), function (item) { return !item.hidden; });
+      section.hidden = filtering && !any;
+    });
+    document.getElementById("empty").hidden = !(filtering && shown === 0);
+  }
+
+  search.addEventListener("input", apply);
+  document.querySelectorAll(".filters button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      severity = button.getAttribute("data-severity");
+      document.querySelectorAll(".filters button").forEach(function (other) {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      apply();
+    });
+  });
+  expand.addEventListener("click", function () {
+    var open = folds.some(function (fold) { return !fold.open; });
+    folds.forEach(function (fold) { fold.open = open; });
+    expand.textContent = expand.getAttribute(open ? "data-close" : "data-open");
+  });
+
+  var saved = store();
+  if (saved === "light" || saved === "dark") { root.setAttribute("data-theme", saved); }
+  document.getElementById("theme").addEventListener("click", function () {
+    var current = root.getAttribute("data-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    store(next);
+  });
+
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = folds.filter(function (fold) { return !fold.open; });
+    closed.forEach(function (fold) { fold.open = true; });
+  });
+  window.addEventListener("afterprint", function () { closed.forEach(function (fold) { fold.open = false; }); });
+
+  function reveal() {
+    var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && target.tagName === "DETAILS") { target.open = true; target.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", reveal);
+  reveal();
+}());</script>
+</body>
+</html>

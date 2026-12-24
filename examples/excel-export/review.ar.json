@@ -1,0 +1,403 @@
+{
+ "intent": {
+  "task": "إضافة تصدير Excel مع المرشحات",
+  "request": "Add an Excel export to the orders list. It must export all orders that match the active filter, across all pages. Customer names can be Arabic. Don't change how the list itself behaves.",
+  "sources": [
+   "طلب مستخدم مصطنع"
+  ],
+  "objective": "تمكين الموظفين من الحصول على قائمة الطلبات المرشحة كاملة في Excel",
+  "requirements": [
+   {
+    "id": "R001",
+    "text": "يمكن تصدير قائمة الطلبات إلى ملف Excel صالح",
+    "kind": "explicit",
+    "source": "Add an Excel export to the orders list",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "يُفتح الملف ويحتوي على أعمدة القائمة"
+   },
+   {
+    "id": "R002",
+    "text": "يلتزم التصدير بالمرشح النشط",
+    "kind": "explicit",
+    "source": "orders that match the active filter",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "لا يحتوي الملف إلا على الطلبات المطابقة"
+   },
+   {
+    "id": "R003",
+    "text": "يشمل التصدير الطلبات المطابقة من جميع الصفحات",
+    "kind": "explicit",
+    "source": "export all orders … across all pages",
+    "mandatory": true,
+    "verification_method": "reconciliation",
+    "acceptance": "عدد الصفوف يساوي إجمالي النتائج المرشحة"
+   },
+   {
+    "id": "R004",
+    "text": "تظهر أسماء العملاء العربية بشكل سليم في الملف",
+    "kind": "explicit",
+    "source": "Customer names can be Arabic",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "الأسماء مطابقة للمصدر"
+   },
+   {
+    "id": "R005",
+    "text": "تبقى قائمة الطلبات نفسها كما كانت",
+    "kind": "forbidden",
+    "source": "Don't change how the list itself behaves",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "20 طلباً في الصفحة افتراضياً"
+   }
+  ]
+ },
+ "evidence": [
+  "اختبارات الوحدة في المشروع",
+  "مطابقة محتوى الملف مع المصدر",
+  "تصدير الطلبات المرشحة فقط",
+  "مقارنة الصفوف المصدّرة بكل الطلبات المرشحة",
+  "حجم صفحة القائمة قبل التغيير",
+  "حجم صفحة القائمة بعد التغيير",
+  "ملف Excel الناتج"
+ ],
+ "requirements": {
+  "assessments": [
+   {
+    "id": "R001",
+    "status": "PASS",
+    "implementation": [
+     "orders/export.py:23"
+    ],
+    "evidence_ids": [
+     "E001",
+     "E002"
+    ]
+   },
+   {
+    "id": "R002",
+    "status": "PASS",
+    "implementation": [
+     "orders/export.py:24"
+    ],
+    "evidence_ids": [
+     "E003"
+    ]
+   },
+   {
+    "id": "R003",
+    "status": "FAIL",
+    "implementation": [
+     "orders/export.py:24"
+    ],
+    "evidence_ids": [
+     "E004"
+    ],
+    "gaps": [
+     "صُدّر 50 من أصل 75 طلباً مدفوعاً"
+    ]
+   },
+   {
+    "id": "R004",
+    "status": "PASS",
+    "implementation": [
+     "orders/export.py:20"
+    ],
+    "evidence_ids": [
+     "E002"
+    ]
+   }
+  ],
+  "findings": []
+ },
+ "functional": {
+  "checks": [
+   {
+    "id": "FC-01",
+    "name": "اختبارات الوحدة في المشروع",
+    "kind": "unit",
+    "status": "passed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E001"
+    ],
+    "requirement_ids": [
+     "R001"
+    ]
+   },
+   {
+    "id": "FC-02",
+    "name": "أعمدة الملف وقيمه والأسماء العربية",
+    "kind": "reconciliation",
+    "status": "passed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E002"
+    ],
+    "requirement_ids": [
+     "R001",
+     "R004"
+    ]
+   },
+   {
+    "id": "FC-03",
+    "name": "تطبيق المرشح على التصدير",
+    "kind": "reconciliation",
+    "status": "passed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E003"
+    ],
+    "requirement_ids": [
+     "R002"
+    ]
+   },
+   {
+    "id": "FC-04",
+    "name": "تصدير كل الطلبات المرشحة",
+    "kind": "reconciliation",
+    "status": "failed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E004"
+    ],
+    "requirement_ids": [
+     "R003"
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "id": "FUN-001",
+    "category": "functional",
+    "severity": "HIGH",
+    "state": "confirmed",
+    "title": "يتوقف التصدير عند الصفحة الحالية",
+    "expected": "75 صفاً عند ترشيح الطلبات المدفوعة",
+    "actual": "50 صفاً؛ تقرأ export_xlsx صفحة واحدة من list_orders",
+    "confidence": "high",
+    "recommended_action": "بناء التصدير من filter_orders بدلاً من list_orders",
+    "impact": "التقارير المبنية على الملف تفقد طلبات دون تنبيه",
+    "requirement_ids": [
+     "R003"
+    ],
+    "files": [
+     "orders/export.py:24"
+    ],
+    "evidence_ids": [
+     "E004"
+    ]
+   }
+  ]
+ },
+ "scope": {
+  "findings": [
+   {
+    "id": "SCO-001",
+    "category": "scope",
+    "severity": "LOW",
+    "state": "confirmed",
+    "title": "أُضيف تصدير CSV",
+    "expected": "تصدير Excel فقط",
+    "actual": "وحدة جديدة orders/csv_export.py",
+    "confidence": "high",
+    "recommended_action": "اعتماد دعم CSV أو إزالته",
+    "why": "يذكر الطلب Excel فقط، ولا يوجد ما يستخدم وحدة CSV.",
+    "classification": [
+     "OPTIONAL"
+    ],
+    "files": [
+     "orders/csv_export.py"
+    ]
+   },
+   {
+    "id": "SCO-002",
+    "category": "scope",
+    "severity": "MEDIUM",
+    "state": "confirmed",
+    "title": "تغير حجم الصفحة الافتراضي من 20 إلى 50",
+    "expected": "تبقى القائمة كما هي",
+    "actual": "قيمة DEFAULT_PAGE_SIZE هي 50",
+    "confidence": "high",
+    "recommended_action": "إعادة القيمة 20 ما لم يكن التغيير مرغوباً",
+    "why": "ينص الطلب على عدم تغيير القائمة، ولا يحتاج التصدير إلى هذه القيمة.",
+    "impact": "كل من يستدعي القائمة دون تحديد الحجم يحصل على 50 صفاً",
+    "classification": [
+     "UNRELATED"
+    ],
+    "requirement_ids": [
+     "R005"
+    ],
+    "files": [
+     "orders/listing.py:3"
+    ],
+    "evidence_ids": [
+     "E005",
+     "E006"
+    ]
+   },
+   {
+    "id": "SCO-003",
+    "category": "scope",
+    "severity": "MEDIUM",
+    "state": "confirmed",
+    "title": "عُدّل اختبار قائم ليقبل حجم الصفحة الجديد",
+    "expected": "يستمر الاختبار في حماية القيمة 20",
+    "actual": "تغيرت القيمة المتوقعة من 20 إلى 50",
+    "confidence": "high",
+    "recommended_action": "إعادة شرط الاختبار مع حجم الصفحة",
+    "why": "كان الاختبار سيكشف التغيير.",
+    "classification": [
+     "DESTRUCTIVE"
+    ],
+    "files": [
+     "tests/test_listing.py:13"
+    ]
+   }
+  ],
+  "change_classification": [
+   {
+    "paths": [
+     "orders/export.py"
+    ],
+    "classification": [
+     "REQUESTED"
+    ],
+    "reason": "R001"
+   },
+   {
+    "paths": [
+     "tests/test_export.py"
+    ],
+    "classification": [
+     "REQUIRED"
+    ],
+    "reason": "يغطي التصدير الجديد"
+   },
+   {
+    "paths": [
+     "orders/csv_export.py"
+    ],
+    "classification": [
+     "OPTIONAL"
+    ],
+    "reason": "SCO-001"
+   },
+   {
+    "paths": [
+     "orders/listing.py"
+    ],
+    "classification": [
+     "UNRELATED"
+    ],
+    "reason": "SCO-002"
+   },
+   {
+    "paths": [
+     "tests/test_listing.py"
+    ],
+    "classification": [
+     "DESTRUCTIVE"
+    ],
+    "reason": "SCO-003"
+   }
+  ]
+ },
+ "regression": {
+  "assessments": [
+   {
+    "id": "R005",
+    "status": "FAIL",
+    "implementation": [
+     "orders/listing.py:3"
+    ],
+    "evidence_ids": [
+     "E006"
+    ],
+    "gaps": [
+     "أصبح حجم الصفحة الافتراضي 50"
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "id": "REG-001",
+    "category": "regression",
+    "severity": "MEDIUM",
+    "state": "confirmed",
+    "title": "تعرض القائمة 50 طلباً في الصفحة بدلاً من 20",
+    "expected": "20 صفاً",
+    "actual": "50 صفاً",
+    "confidence": "high",
+    "recommended_action": "إعادة حجم الصفحة الافتراضي",
+    "requirement_ids": [
+     "R005"
+    ],
+    "files": [
+     "orders/listing.py:3"
+    ],
+    "evidence_ids": [
+     "E005",
+     "E006"
+    ]
+   }
+  ]
+ },
+ "synthesis": {
+  "delivered": [
+   "تصدير قائمة الطلبات إلى Excel مع مرشح الحالة",
+   "أسماء العملاء العربية في الملف"
+  ],
+  "decisions": [
+   {
+    "question": "هل تريد الإبقاء على تصدير CSV؟",
+    "options": [
+     "إبقاء",
+     "إزالة"
+    ],
+    "finding_ids": [
+     "SCO-001"
+    ],
+    "resolved": false
+   },
+   {
+    "question": "هل حجم الصفحة الجديد (50) مطلوب؟",
+    "options": [
+     "إعادة 20",
+     "إبقاء 50"
+    ],
+    "finding_ids": [
+     "SCO-002",
+     "SCO-003"
+    ],
+    "resolved": false
+   }
+  ],
+  "comparisons": [
+   {
+    "title": "عدد الطلبات في صفحة القائمة",
+    "before": "20",
+    "after": "50",
+    "evidence_ids": [
+     "E005",
+     "E006"
+    ]
+   },
+   {
+    "title": "الطلبات المدفوعة في التصدير",
+    "before": "المتوقع 75",
+    "after": "المصدّر 50",
+    "evidence_ids": [
+     "E004"
+    ]
+   }
+  ],
+  "recommendation": "أكمل الصفحات الناقصة وأعد حجم الصفحة، ثم نفّذ التحقق مجدداً."
+ }
+}

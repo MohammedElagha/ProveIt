@@ -1,0 +1,4 @@
+$ python3 -B -c from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)
+(cwd: /tmp/proveit-demo-5tpdzy0w/base)
+
+rows on page 1: 20

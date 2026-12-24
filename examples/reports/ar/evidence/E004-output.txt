@@ -1,0 +1,6 @@
+$ python3 -B /tmp/proveit-demo-1qgbmlc6/check_export.py complete /tmp/proveit-demo-1qgbmlc6/orders.xlsx
+(cwd: /tmp/proveit-demo-1qgbmlc6/orders-app)
+
+paid orders in the source: 75
+rows in the exported file: 50
+MISMATCH

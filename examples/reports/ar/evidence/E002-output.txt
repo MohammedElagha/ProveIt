@@ -1,0 +1,6 @@
+$ python3 -B /tmp/proveit-demo-1qgbmlc6/check_export.py content /tmp/proveit-demo-1qgbmlc6/orders.xlsx
+(cwd: /tmp/proveit-demo-1qgbmlc6/orders-app)
+
+columns: ['id', 'customer', 'status', 'total']
+Arabic customers in the file: شركة النور, مؤسسة الأمل
+OK

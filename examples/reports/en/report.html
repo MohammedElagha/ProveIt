@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: file: 'self'; style-src 'sha256-R/Hcxxbyo3jbJtRIMWkyyG+vZO1osq9KGGhCla4JINw='; script-src 'sha256-/7V7XSk3exF1j5RSAeD4Q4upVD4CcZ/cIIfkI6YQTHY='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ProveIt — Add filtered Excel export</title>
+<style>:root {
+  color-scheme: light;
+  --bg: #f4f5f7; --surface: #ffffff; --ink: #1a1f2b; --muted: #5a6373; --line: #d9dde4; --accent: #2347a8;
+  --good: #14683f; --good-bg: #e1f3e8; --bad: #a3202c; --bad-bg: #fbe5e6; --warn: #7d4a00; --warn-bg: #fdefd2;
+  --block: #5b3a94; --block-bg: #ece5f8; --quiet-bg: #eceef2;
+  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11141a; --surface: #1a1f28; --ink: #e8ebf1; --muted: #a1aabb; --line: #313947; --accent: #9db8ff;
+    --good: #82d9a8; --good-bg: #163526; --bad: #ff9da3; --bad-bg: #45191e; --warn: #f4c56b; --warn-bg: #3d2c0c;
+    --block: #c9b0f7; --block-bg: #30234d; --quiet-bg: #28303c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11141a; --surface: #1a1f28; --ink: #e8ebf1; --muted: #a1aabb; --line: #313947; --accent: #9db8ff;
+  --good: #82d9a8; --good-bg: #163526; --bad: #ff9da3; --bad-bg: #45191e; --warn: #f4c56b; --warn-bg: #3d2c0c;
+  --block: #c9b0f7; --block-bg: #30234d; --quiet-bg: #28303c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--sans); }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header, .toolbar, .layout, footer { max-width: 76rem; margin-inline: auto; padding-inline: 1.5rem; }
+header { padding-block: 1.5rem 1rem; }
+.top { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.125rem; }
+.brand svg { inline-size: 1.75rem; block-size: 1.75rem; padding: .25rem; border-radius: .375rem; background: var(--accent); fill: none; stroke: var(--surface); stroke-width: 3; }
+.tagline, .meta, .muted, footer { color: var(--muted); }
+.demo { margin: 1rem 0 0; padding: .5rem .875rem; border: 1px dashed var(--warn); border-radius: .5rem; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.hero { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: center; margin-block: 2rem 1.5rem; }
+.hero > :first-child { flex: 1 1 24rem; }
+.eyebrow { margin: 0; color: var(--muted); }
+h1 { margin: .125rem 0 .5rem; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.meta { margin: 0; }
+.stamp { padding: .75rem 1.5rem; border: 3px solid currentColor; border-radius: .5rem; text-align: center; }
+.stamp .label { display: block; font-size: .875rem; }
+.stamp strong { font-size: 1.625rem; line-height: 1.3; }
+.stats { display: flex; flex-wrap: wrap; gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: .625rem; overflow: hidden; background: var(--line); }
+.stats div { flex: 1 1 11rem; padding: .75rem 1rem; background: var(--surface); }
+.stats dt { color: var(--muted); font-size: .875rem; }
+.stats dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.toolbar { position: sticky; inset-block-start: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: .5rem; padding-block: .75rem; background: var(--bg); }
+.toolbar input { flex: 1 1 12rem; min-inline-size: 0; }
+.toolbar input, button { padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--ink); font: inherit; font-size: .9375rem; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--surface); }
+.filters { display: flex; flex-wrap: wrap; gap: .25rem; }
+.layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; }
+nav ol { position: sticky; inset-block-start: 5rem; margin: 0; padding: 0; list-style: none; }
+nav a { display: block; padding: .25rem .75rem; border-inline-start: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+nav a:hover { border-color: var(--accent); color: var(--ink); }
+section { margin-block-end: 2.5rem; }
+h2 { margin: 0 0 .75rem; font-size: 1.3125rem; }
+.count { margin-inline-start: .5rem; color: var(--muted); font-size: 1rem; font-weight: 400; }
+h3 { margin: 0 0 .375rem; font-size: 1rem; }
+h4 { margin: 0 0 .25rem; color: var(--muted); font-size: .875rem; }
+.questions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem 2rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); }
+.q p { margin: 0 0 .25rem; }
+.pre { white-space: pre-wrap; }
+ul { margin: 0; padding-inline-start: 1.25rem; }
+li { margin-block: .25rem; overflow-wrap: anywhere; }
+.item { margin-block-end: .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.item:target { border-color: var(--accent); }
+summary { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; padding: .625rem 1rem; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; align-self: center; inline-size: .5rem; block-size: .5rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+[dir="rtl"] summary::before { transform: rotate(135deg); }
+[open] > summary::before, [dir="rtl"] [open] > summary::before { transform: rotate(45deg); }
+.id, .ref { font: .875rem var(--mono); }
+.id { color: var(--muted); }
+.ref { margin-inline-end: .375rem; }
+.name { flex: 1 1 16rem; font-weight: 600; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: .25rem; }
+.chip { display: inline-block; padding: 0 .5rem; border-radius: .25rem; background: var(--quiet-bg); color: var(--ink); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.chip[data-tone="pass"], .chip[data-tone="passed"], .chip[data-tone="executed"], .chip[data-tone="matched"], .chip[data-tone="low"] { background: var(--good-bg); color: var(--good); }
+.chip[data-tone="fail"], .chip[data-tone="failed"], .chip[data-tone="critical"], .chip[data-tone="high"], .chip[data-tone="confirmed"], .chip[data-tone="destructive"], .chip[data-tone="mismatched"], .chip[data-tone="error"] { background: var(--bad-bg); color: var(--bad); }
+.chip[data-tone="partial"], .chip[data-tone="needs_review"], .chip[data-tone="medium"], .chip[data-tone="unverified"], .chip[data-tone="potential"], .chip[data-tone="optional"], .chip[data-tone="unrelated"], .chip[data-tone="illustrative"] { background: var(--warn-bg); color: var(--warn); }
+.chip[data-tone="blocked"] { background: var(--block-bg); color: var(--block); }
+.stamp[data-tone="pass"] { color: var(--good); } .stamp[data-tone="fail"] { color: var(--bad); }
+.stamp[data-tone="needs_review"] { color: var(--warn); } .stamp[data-tone="blocked"] { color: var(--block); }
+.body { padding: .25rem 1rem 1rem; }
+.body dl { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: .5rem 1rem; margin: 0; }
+.body dt { color: var(--muted); }
+.body dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+code, pre { font: .875rem/1.55 var(--mono); }
+code { padding: 0 .25rem; border-radius: .25rem; background: var(--quiet-bg); overflow-wrap: anywhere; unicode-bidi: isolate; }
+dd code { margin-inline-end: .375rem; }
+pre { max-block-size: 24rem; margin: 0; padding: .75rem; overflow: auto; border-radius: .375rem; background: var(--quiet-bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+img { display: block; max-inline-size: 100%; margin-block-start: 1rem; border: 1px solid var(--line); border-radius: .375rem; }
+.artifact { margin: .75rem 0 0; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+table { inline-size: 100%; border-collapse: collapse; font-size: .9375rem; }
+th, td { padding: .5rem .75rem; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+tr:last-child td { border-block-end: 0; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.signal { color: var(--muted); font-size: .8125rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-block-end: .5rem; }
+.comparison { margin-block-end: 1.25rem; }
+footer { padding-block: 1rem 2.5rem; border-block-start: 1px solid var(--line); }
+@media (max-width: 56rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav { display: none; }
+  .toolbar { position: static; }
+  .body dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .body dd { margin-block-end: .625rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  :root, :root[data-theme="dark"] { color-scheme: light; --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --quiet-bg: #f0f0f0; }
+  .toolbar, nav { display: none; }
+  .layout { display: block; }
+  .item, .comparison, tr { break-inside: avoid; }
+  pre { max-block-size: none; }
+}</style>
+</head>
+<body>
+<header><div class="top"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>ProveIt</span><span class="tagline">You said it&#x27;s done. Prove it.</span></div><p class="demo" role="note">DEMONSTRATION DATA: the reviewed project is synthetic.</p><div class="hero"><div><p class="eyebrow">Task verification</p><h1 dir="auto">Add filtered Excel export</h1><p class="meta">Risk: <span class="chip" data-tone="medium">MEDIUM</span> · Mode: standard · <time dir="ltr">2026-12-24T15:07:59Z</time></p></div><div class="stamp" data-tone="fail"><span class="label">Verdict</span><strong>FAIL</strong></div></div><dl class="stats"><div><dt>Requirements</dt><dd>3/5 verified</dd></div><div><dt>Functional checks</dt><dd>3/4 passed</dd></div><div><dt>Unexpected changes</dt><dd>3</dd></div><div><dt>Regressions</dt><dd>1 confirmed, 0 potential</dd></div><div><dt>Evidence</dt><dd>7 items</dd></div></dl></header><div class="toolbar"><input type="search" id="search" placeholder="Search the report" aria-label="Search the report"><div class="filters" role="group" aria-label="Severity"><button type="button" data-severity="" aria-pressed="true">All</button><button type="button" data-severity="HIGH" aria-pressed="false">HIGH</button><button type="button" data-severity="MEDIUM" aria-pressed="false">MEDIUM</button><button type="button" data-severity="LOW" aria-pressed="false">LOW</button></div><button type="button" id="expand" data-open="Expand all" data-close="Collapse all">Expand all</button><button type="button" id="theme">Theme</button><button type="button" id="print">Print</button></div><div class="layout"><nav aria-label="Contents"><ol><li><a href="#s-summary">Executive summary</a></li><li><a href="#s-why">Why this verdict</a></li><li><a href="#s-matrix">Verification matrix</a></li><li><a href="#s-unrequested">Unrequested changes</a></li><li><a href="#s-regression_list">Regressions</a></li><li><a href="#s-defects">Problems found</a></li><li><a href="#s-tests">Test results</a></li><li><a href="#s-comparisons">Before and after</a></li><li><a href="#s-evidence">Evidence</a></li><li><a href="#s-files">File changes</a></li><li><a href="#s-actions">Recommended actions</a></li><li><a href="#s-technical">Technical details</a></li></ol></nav><main><section id="s-summary"><h2>Executive summary</h2><div class="questions"><div class="q"><h3>What was requested?</h3><p class="pre" dir="auto">Add an Excel export to the orders list. It must export all orders that match the active filter, across all pages. Customer names can be Arabic. Don&#x27;t change how the list itself behaves.</p></div><div class="q"><h3>What was delivered?</h3><ul><li dir="auto">Excel export of the orders list with the status filter</li><li dir="auto">Arabic customer names in the workbook</li></ul></div><div class="q"><h3>What is missing?</h3><ul><li><a href="#R003" class="ref">R003</a> <span class="chip" data-tone="fail">FAIL</span> <bdi>The export contains matching orders from all pages</bdi></li><li><a href="#R005" class="ref">R005</a> <span class="chip" data-tone="fail">FAIL</span> <bdi>The orders list itself behaves as before</bdi></li></ul></div><div class="q"><h3>What changed unexpectedly?</h3><ul><li><a href="#SCO-002" class="ref">SCO-002</a> <bdi>The default page size changed from 20 to 50</bdi></li><li><a href="#SCO-003" class="ref">SCO-003</a> <bdi>An existing test was edited to accept the new page size</bdi></li><li><a href="#SCO-001" class="ref">SCO-001</a> <bdi>CSV export was added</bdi></li></ul></div><div class="q"><h3>What was actually tested?</h3><ul><li><span class="chip" data-tone="passed">passed</span> <bdi>Project unit tests</bdi></li><li><span class="chip" data-tone="passed">passed</span> <bdi>Workbook columns, values and Arabic names</bdi></li><li><span class="chip" data-tone="passed">passed</span> <bdi>Filter is applied to the export</bdi></li><li><span class="chip" data-tone="failed">failed</span> <bdi>All filtered orders are exported</bdi></li></ul></div><div class="q"><h3>What can I inspect?</h3><ul><li><span><a href="#E001" class="ref">E001</a> <bdi>Unit tests of the project</bdi></span></li><li><span><a href="#E002" class="ref">E002</a> <bdi>Workbook content compared with the source</bdi></span></li><li><span><a href="#E003" class="ref">E003</a> <bdi>Only filtered orders are exported</bdi></span></li><li><span><a href="#E004" class="ref">E004</a> <bdi>Exported rows compared with all filtered orders</bdi></span></li><li><span><a href="#E005" class="ref">E005</a> <bdi>List page size before the change</bdi></span></li><li><span><a href="#E006" class="ref">E006</a> <bdi>List page size after the change</bdi></span></li></ul></div><div class="q"><h3>What needs my decision?</h3><ul><li dir="auto">Keep the CSV export?</li><li dir="auto">Is the new page size of 50 wanted?</li></ul></div><div class="q"><h3>Should I approve this?</h3><p><strong>Do not approve yet. A mandatory requirement or existing behavior is broken.</strong></p><p dir="auto">Fix the missing pages and restore the page size, then verify again.</p></div></div></section><section id="s-why"><h2>Why this verdict</h2><ul><li><span class="chip" data-tone="fail">FAIL</span> R003 is not satisfied: The export contains matching orders from all pages</li><li><span class="chip" data-tone="fail">FAIL</span> R005 is not satisfied: The orders list itself behaves as before</li><li><span class="chip" data-tone="fail">FAIL</span> FUN-001 HIGH: The export stops at the current page</li><li><span class="chip" data-tone="fail">FAIL</span> REG-001 confirmed regression: The list returns 50 orders per page instead of 20</li><li><span class="chip" data-tone="fail">FAIL</span> FC-04 failed: All filtered orders are exported</li><li><span class="chip" data-tone="needs_review">NEEDS REVIEW</span> SCO-002 unrequested change: The default page size changed from 20 to 50</li><li><span class="chip" data-tone="needs_review">NEEDS REVIEW</span> SCO-003 unrequested change: An existing test was edited to accept the new page size</li><li><span class="chip" data-tone="needs_review">NEEDS REVIEW</span> SCO-001 unrequested change: CSV export was added</li><li><span class="chip" data-tone="needs_review">NEEDS REVIEW</span> Keep the CSV export?</li><li><span class="chip" data-tone="needs_review">NEEDS REVIEW</span> Is the new page size of 50 wanted?</li></ul></section><section id="s-matrix"><h2>Verification matrix<span class="count">5</span></h2><details class="item" id="R001" data-severity="" data-status="PASS"><summary><span class="id">R001</span><span class="name" dir="auto">The orders list can be exported to a valid Excel file</span><span class="chips"><span class="chip" data-tone="pass">PASS</span></span></summary><div class="body"><dl><dt>Source</dt><dd dir="auto">Add an Excel export to the orders list</dd><dt>Method</dt><dd dir="auto">execution</dd><dt>Implementation</dt><dd><code dir="ltr">orders/export.py:23</code></dd><dt>Evidence</dt><dd><a href="#E001" class="ref">E001</a><a href="#E002" class="ref">E002</a></dd></dl></div></details><details class="item" id="R002" data-severity="" data-status="PASS"><summary><span class="id">R002</span><span class="name" dir="auto">The export respects the active filter</span><span class="chips"><span class="chip" data-tone="pass">PASS</span></span></summary><div class="body"><dl><dt>Source</dt><dd dir="auto">orders that match the active filter</dd><dt>Method</dt><dd dir="auto">execution</dd><dt>Implementation</dt><dd><code dir="ltr">orders/export.py:24</code></dd><dt>Evidence</dt><dd><a href="#E003" class="ref">E003</a></dd></dl></div></details><details class="item" id="R003" data-severity="" data-status="FAIL"><summary><span class="id">R003</span><span class="name" dir="auto">The export contains matching orders from all pages</span><span class="chips"><span class="chip" data-tone="fail">FAIL</span></span></summary><div class="body"><dl><dt>Source</dt><dd dir="auto">export all orders … across all pages</dd><dt>Method</dt><dd dir="auto">reconciliation</dd><dt>Implementation</dt><dd><code dir="ltr">orders/export.py:24</code></dd><dt>Gaps</dt><dd dir="auto">50 of 75 paid orders are exported</dd><dt>Evidence</dt><dd><a href="#E004" class="ref">E004</a></dd></dl></div></details><details class="item" id="R004" data-severity="" data-status="PASS"><summary><span class="id">R004</span><span class="name" dir="auto">Arabic customer names are readable in the file</span><span class="chips"><span class="chip" data-tone="pass">PASS</span></span></summary><div class="body"><dl><dt>Source</dt><dd dir="auto">Customer names can be Arabic</dd><dt>Method</dt><dd dir="auto">execution</dd><dt>Implementation</dt><dd><code dir="ltr">orders/export.py:20</code></dd><dt>Evidence</dt><dd><a href="#E002" class="ref">E002</a></dd></dl></div></details><details class="item" id="R005" data-severity="" data-status="FAIL"><summary><span class="id">R005</span><span class="name" dir="auto">The orders list itself behaves as before</span><span class="chips"><span class="chip" data-tone="fail">FAIL</span></span></summary><div class="body"><dl><dt>Source</dt><dd dir="auto">Don&#x27;t change how the list itself behaves</dd><dt>Method</dt><dd dir="auto">execution</dd><dt>Implementation</dt><dd><code dir="ltr">orders/listing.py:3</code></dd><dt>Gaps</dt><dd dir="auto">The default page size is now 50</dd><dt>Evidence</dt><dd><a href="#E006" class="ref">E006</a></dd></dl></div></details></section><section id="s-unrequested"><h2>Unrequested changes<span class="count">3</span></h2><details class="item" id="SCO-002" data-severity="MEDIUM" data-status="confirmed"><summary><span class="id">SCO-002</span><span class="name" dir="auto">The default page size changed from 20 to 50</span><span class="chips"><span class="chip" data-tone="unrelated">UNRELATED</span><span class="chip" data-tone="confirmed">confirmed</span><span class="chip" data-tone="medium">MEDIUM</span></span></summary><div class="body"><dl><dt>Expected</dt><dd dir="auto">The list stays as it is</dd><dt>Actual</dt><dd dir="auto">DEFAULT_PAGE_SIZE is 50</dd><dt>Why it looks out of scope</dt><dd dir="auto">The request says not to change the list. The export does not need this value.</dd><dt>Impact</dt><dd dir="auto">Every list caller without a page size gets 50 rows</dd><dt>Recommended action</dt><dd dir="auto">Restore 20 unless the change is wanted</dd><dt>File</dt><dd><code dir="ltr">orders/listing.py:3</code></dd><dt>Related</dt><dd><a href="#R005" class="ref">R005</a><a href="#E005" class="ref">E005</a><a href="#E006" class="ref">E006</a></dd><dt>Confidence</dt><dd dir="auto">high</dd><dt>Reviewer</dt><dd dir="auto">scope</dd></dl></div></details><details class="item" id="SCO-003" data-severity="MEDIUM" data-status="confirmed"><summary><span class="id">SCO-003</span><span class="name" dir="auto">An existing test was edited to accept the new page size</span><span class="chips"><span class="chip" data-tone="destructive">DESTRUCTIVE</span><span class="chip" data-tone="confirmed">confirmed</span><span class="chip" data-tone="medium">MEDIUM</span></span></summary><div class="body"><dl><dt>Expected</dt><dd dir="auto">The test keeps protecting the value 20</dd><dt>Actual</dt><dd dir="auto">The expected value was changed from 20 to 50</dd><dt>Why it looks out of scope</dt><dd dir="auto">The test would have caught the change.</dd><dt>Recommended action</dt><dd dir="auto">Restore the assertion together with the page size</dd><dt>File</dt><dd><code dir="ltr">tests/test_listing.py:13</code></dd><dt>Confidence</dt><dd dir="auto">high</dd><dt>Reviewer</dt><dd dir="auto">scope</dd></dl></div></details><details class="item" id="SCO-001" data-severity="LOW" data-status="confirmed"><summary><span class="id">SCO-001</span><span class="name" dir="auto">CSV export was added</span><span class="chips"><span class="chip" data-tone="optional">OPTIONAL</span><span class="chip" data-tone="confirmed">confirmed</span><span class="chip" data-tone="low">LOW</span></span></summary><div class="body"><dl><dt>Expected</dt><dd dir="auto">Excel only</dd><dt>Actual</dt><dd dir="auto">New module orders/csv_export.py</dd><dt>Why it looks out of scope</dt><dd dir="auto">The request names only Excel, and nothing uses the CSV module.</dd><dt>Recommended action</dt><dd dir="auto">Approve or remove CSV support</dd><dt>File</dt><dd><code dir="ltr">orders/csv_export.py</code></dd><dt>Confidence</dt><dd dir="auto">high</dd><dt>Reviewer</dt><dd dir="auto">scope</dd></dl></div></details></section><section id="s-regression_list"><h2>Regressions<span class="count">1</span></h2><details class="item" id="REG-001" data-severity="MEDIUM" data-status="confirmed"><summary><span class="id">REG-001</span><span class="name" dir="auto">The list returns 50 orders per page instead of 20</span><span class="chips"><span class="chip" data-tone="confirmed">confirmed</span><span class="chip" data-tone="medium">MEDIUM</span></span></summary><div class="body"><dl><dt>Expected</dt><dd dir="auto">20 rows</dd><dt>Actual</dt><dd dir="auto">50 rows</dd><dt>Recommended action</dt><dd dir="auto">Restore the default page size</dd><dt>File</dt><dd><code dir="ltr">orders/listing.py:3</code></dd><dt>Related</dt><dd><a href="#R005" class="ref">R005</a><a href="#E005" class="ref">E005</a><a href="#E006" class="ref">E006</a></dd><dt>Confidence</dt><dd dir="auto">high</dd><dt>Reviewer</dt><dd dir="auto">regression</dd></dl></div></details></section><section id="s-defects"><h2>Problems found<span class="count">1</span></h2><details class="item" id="FUN-001" data-severity="HIGH" data-status="confirmed"><summary><span class="id">FUN-001</span><span class="name" dir="auto">The export stops at the current page</span><span class="chips"><span class="chip" data-tone="confirmed">confirmed</span><span class="chip" data-tone="high">HIGH</span></span></summary><div class="body"><dl><dt>Expected</dt><dd dir="auto">75 rows for the paid filter</dd><dt>Actual</dt><dd dir="auto">50 rows; export_xlsx reads one page from list_orders</dd><dt>Impact</dt><dd dir="auto">Reports made from the file silently miss orders</dd><dt>Recommended action</dt><dd dir="auto">Build the export from filter_orders instead of list_orders</dd><dt>File</dt><dd><code dir="ltr">orders/export.py:24</code></dd><dt>Related</dt><dd><a href="#R003" class="ref">R003</a><a href="#E004" class="ref">E004</a></dd><dt>Confidence</dt><dd dir="auto">high</dd><dt>Reviewer</dt><dd dir="auto">functional</dd></dl></div></details></section><section id="s-tests"><h2>Test results<span class="count">4</span></h2><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Basis</th><th scope="col">Evidence</th></tr></thead><tbody><tr class="row" data-status="passed"><td><code>FC-01</code></td><td dir="auto">Project unit tests</td><td><span class="chip" data-tone="passed">passed</span></td><td>executed</td><td><a href="#E001" class="ref">E001</a></td></tr><tr class="row" data-status="passed"><td><code>FC-02</code></td><td dir="auto">Workbook columns, values and Arabic names</td><td><span class="chip" data-tone="passed">passed</span></td><td>executed</td><td><a href="#E002" class="ref">E002</a></td></tr><tr class="row" data-status="passed"><td><code>FC-03</code></td><td dir="auto">Filter is applied to the export</td><td><span class="chip" data-tone="passed">passed</span></td><td>executed</td><td><a href="#E003" class="ref">E003</a></td></tr><tr class="row" data-status="failed"><td><code>FC-04</code></td><td dir="auto">All filtered orders are exported</td><td><span class="chip" data-tone="failed">failed</span></td><td>executed</td><td><a href="#E004" class="ref">E004</a></td></tr></tbody></table></div></section><section id="s-comparisons"><h2>Before and after</h2><div class="comparison"><h3 dir="auto">Orders per page in the list</h3><div class="pair"><div><h4>Before</h4><pre dir="auto">20</pre></div><div><h4>After</h4><pre dir="auto">50</pre></div></div><a href="#E005" class="ref">E005</a><a href="#E006" class="ref">E006</a></div><div class="comparison"><h3 dir="auto">Paid orders in the export</h3><div class="pair"><div><h4>Before</h4><pre dir="auto">75 expected</pre></div><div><h4>After</h4><pre dir="auto">50 exported</pre></div></div><a href="#E004" class="ref">E004</a></div></section><section id="s-evidence"><h2>Evidence<span class="count">7</span></h2><details class="item" id="E001" data-severity="" data-status="executed"><summary><span class="id">E001</span><span class="name" dir="auto">Unit tests of the project</span><span class="chips"><span class="chip">test output</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="matched">matched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">run by ProveIt</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Command</dt><dd><code dir="ltr">python3 -B -m unittest -v tests.test_listing tests.test_export</code></dd><dt>Expected</dt><dd dir="auto">exit code 0</dd><dt>Observed</dt><dd><pre dir="auto">exit code 0
+test_default_page_size (tests.test_listing.ListingTest) ... ok
+test_filter_and_total (tests.test_listing.ListingTest) ... ok
+test_creates_a_workbook (tests.test_export.ExportTest) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK</pre></dd><dt>Related</dt><dd><a href="#R001" class="ref">R001</a></dd></dl><p class="artifact"><a href="evidence/E001-output.txt" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E001-output.txt</code></p></div></details><details class="item" id="E002" data-severity="" data-status="executed"><summary><span class="id">E002</span><span class="name" dir="auto">Workbook content compared with the source</span><span class="chips"><span class="chip">command output</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="matched">matched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">run by ProveIt</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Command</dt><dd><code dir="ltr">python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py content /tmp/proveit-demo-5tpdzy0w/orders.xlsx</code></dd><dt>Expected</dt><dd dir="auto">exit code 0</dd><dt>Observed</dt><dd><pre dir="auto">exit code 0
+columns: [&#x27;id&#x27;, &#x27;customer&#x27;, &#x27;status&#x27;, &#x27;total&#x27;]
+Arabic customers in the file: شركة النور, مؤسسة الأمل
+OK</pre></dd><dt>Related</dt><dd><a href="#R001" class="ref">R001</a><a href="#R004" class="ref">R004</a></dd></dl><p class="artifact"><a href="evidence/E002-output.txt" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E002-output.txt</code></p></div></details><details class="item" id="E003" data-severity="" data-status="executed"><summary><span class="id">E003</span><span class="name" dir="auto">Only filtered orders are exported</span><span class="chips"><span class="chip">command output</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="matched">matched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">run by ProveIt</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Command</dt><dd><code dir="ltr">python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py filter /tmp/proveit-demo-5tpdzy0w/orders.xlsx</code></dd><dt>Expected</dt><dd dir="auto">exit code 0</dd><dt>Observed</dt><dd><pre dir="auto">exit code 0
+statuses in the file: [&#x27;paid&#x27;]
+OK</pre></dd><dt>Related</dt><dd><a href="#R002" class="ref">R002</a></dd></dl><p class="artifact"><a href="evidence/E003-output.txt" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E003-output.txt</code></p></div></details><details class="item" id="E004" data-severity="" data-status="executed"><summary><span class="id">E004</span><span class="name" dir="auto">Exported rows compared with all filtered orders</span><span class="chips"><span class="chip">comparison</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="mismatched">mismatched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">run by ProveIt</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Command</dt><dd><code dir="ltr">python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py complete /tmp/proveit-demo-5tpdzy0w/orders.xlsx</code></dd><dt>Expected</dt><dd dir="auto">exit code 0</dd><dt>Observed</dt><dd><pre dir="auto">exit code 1
+paid orders in the source: 75
+rows in the exported file: 50
+MISMATCH</pre></dd><dt>Related</dt><dd><a href="#R003" class="ref">R003</a></dd></dl><p class="artifact"><a href="evidence/E004-output.txt" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E004-output.txt</code></p></div></details><details class="item" id="E005" data-severity="" data-status="executed"><summary><span class="id">E005</span><span class="name" dir="auto">List page size before the change</span><span class="chips"><span class="chip">command output</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="matched">matched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">run by ProveIt</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Command</dt><dd><code dir="ltr">python3 -B -c from orders.listing import list_orders; n = len(list_orders()[&#x27;rows&#x27;]); print(&#x27;rows on page 1:&#x27;, n); raise SystemExit(n != 20)</code></dd><dt>Expected</dt><dd dir="auto">exit code 0</dd><dt>Observed</dt><dd><pre dir="auto">exit code 0
+rows on page 1: 20</pre></dd><dt>Related</dt><dd><a href="#R005" class="ref">R005</a></dd></dl><p class="artifact"><a href="evidence/E005-output.txt" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E005-output.txt</code></p></div></details><details class="item" id="E006" data-severity="" data-status="executed"><summary><span class="id">E006</span><span class="name" dir="auto">List page size after the change</span><span class="chips"><span class="chip">command output</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="mismatched">mismatched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">run by ProveIt</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Command</dt><dd><code dir="ltr">python3 -B -c from orders.listing import list_orders; n = len(list_orders()[&#x27;rows&#x27;]); print(&#x27;rows on page 1:&#x27;, n); raise SystemExit(n != 20)</code></dd><dt>Expected</dt><dd dir="auto">exit code 0</dd><dt>Observed</dt><dd><pre dir="auto">exit code 1
+rows on page 1: 50</pre></dd><dt>Related</dt><dd><a href="#R005" class="ref">R005</a></dd></dl><p class="artifact"><a href="evidence/E006-output.txt" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E006-output.txt</code></p></div></details><details class="item" id="E007" data-severity="" data-status="executed"><summary><span class="id">E007</span><span class="name" dir="auto">Exported workbook</span><span class="chips"><span class="chip">generated file</span><span class="chip">synthetic input</span><span class="chip" data-tone="executed">executed</span><span class="chip" data-tone="matched">matched</span></span></summary><div class="body"><dl><dt>Origin</dt><dd dir="auto">captured by reviewer</dd><dt>Time</dt><dd dir="auto">2026-12-24T15:07:58Z</dd><dt>Input</dt><dd dir="auto">status=paid</dd><dt>Expected</dt><dd dir="auto">an .xlsx workbook</dd><dt>Observed</dt><dd><pre dir="auto">2043 bytes, opened by check_export.py</pre></dd><dt>Limitations</dt><dd dir="auto">Binary artifact: its content was not scanned for sensitive data.</dd><dt>Related</dt><dd><a href="#R001" class="ref">R001</a></dd></dl><p class="artifact"><a href="evidence/E007-orders.xlsx" target="_blank" rel="noopener noreferrer">Open artifact ↗</a> <code dir="ltr">E007-orders.xlsx</code></p></div></details></section><section id="s-files"><h2>File changes<span class="count">5</span></h2><p><code dir="ltr">/tmp/proveit-demo-5tpdzy0w/orders-app</code></p><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">File</th><th scope="col">Change</th><th scope="col">Lines</th><th scope="col">Attribution</th><th scope="col">Classification</th><th scope="col">Signals</th></tr></thead><tbody><tr class="row"><td><code dir="ltr">orders/csv_export.py</code></td><td>added</td><td><span dir="ltr">+11 −0</span></td><td>since baseline</td><td title="SCO-001"><span class="chip" data-tone="optional">OPTIONAL</span></td><td></td></tr><tr class="row"><td><code dir="ltr">orders/export.py</code></td><td>added</td><td><span dir="ltr">+30 −0</span></td><td>since baseline</td><td title="R001"><span class="chip" data-tone="requested">REQUESTED</span></td><td></td></tr><tr class="row"><td><code dir="ltr">orders/listing.py</code></td><td>modified</td><td><span dir="ltr">+1 −1</span></td><td>since baseline</td><td title="SCO-002"><span class="chip" data-tone="unrelated">UNRELATED</span></td><td><div class="signal" dir="ltr">value changed: DEFAULT_PAGE_SIZE: 20 -&gt; 50</div></td></tr><tr class="row"><td><code dir="ltr">tests/test_export.py</code></td><td>added</td><td><span dir="ltr">+18 −0</span></td><td>since baseline</td><td title="covers the new export"><span class="chip" data-tone="required">REQUIRED</span></td><td></td></tr><tr class="row"><td><code dir="ltr">tests/test_listing.py</code></td><td>modified</td><td><span dir="ltr">+1 −1</span></td><td>since baseline</td><td title="SCO-003"><span class="chip" data-tone="destructive">DESTRUCTIVE</span></td><td><div class="signal" dir="ltr">assertions changed: 1 removed, 1 added</div></td></tr></tbody></table></div></section><section id="s-actions"><h2>Recommended actions</h2><ul><li dir="auto">Build the export from filter_orders instead of list_orders</li><li dir="auto">Restore the default page size</li><li dir="auto">Restore 20 unless the change is wanted</li><li dir="auto">Restore the assertion together with the page size</li><li dir="auto">Approve or remove CSV support</li></ul></section><section id="s-technical"><h2>Technical details</h2><details class="item plain"><summary><span class="name">Review process</span></summary><div class="body"><dl><dt>Review process</dt><dd dir="auto">Reviewed in the main session, without independent agents: requirements, scope, functional, regression</dd><dt>Baseline</dt><dd dir="auto">20261224-150757-excel-export-ea808d (2026-12-24T15:07:57Z; most recent for this repository)</dd><dt>Risk</dt><dd dir="auto">expected values in existing tests changed (tests/test_listing.py)</dd><dt>Risk</dt><dd dir="auto">existing configuration or default value changed (orders/listing.py)</dd></dl></div></details></section><p id="empty" hidden>Nothing matches the filter.</p></main></div><footer>Generated by ProveIt. The verdict follows fixed rules; the human reviewer decides.</footer>
+<script>(function () {
+  "use strict";
+  var root = document.documentElement;
+  var search = document.getElementById("search");
+  var expand = document.getElementById("expand");
+  var items = Array.prototype.slice.call(document.querySelectorAll("main .item:not(.plain), main .row"));
+  var folds = Array.prototype.slice.call(document.querySelectorAll("details"));
+  var severity = "";
+
+  function store(value) {
+    try {
+      if (value === undefined) { return localStorage.getItem("proveit-theme"); }
+      localStorage.setItem("proveit-theme", value);
+    } catch (error) { /* storage can be unavailable for local files */ }
+    return null;
+  }
+
+  function apply() {
+    var words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    items.forEach(function (item) {
+      var text = item.textContent.toLowerCase();
+      var visible = words.every(function (word) { return text.indexOf(word) !== -1; });
+      if (severity) { visible = visible && item.getAttribute("data-severity") === severity; }
+      item.hidden = !visible;
+      if (visible) { shown += 1; }
+    });
+    var filtering = words.length > 0 || severity !== "";
+    document.querySelectorAll("main section").forEach(function (section) {
+      var any = Array.prototype.some.call(section.querySelectorAll(".item:not(.plain), .row"), function (item) { return !item.hidden; });
+      section.hidden = filtering && !any;
+    });
+    document.getElementById("empty").hidden = !(filtering && shown === 0);
+  }
+
+  search.addEventListener("input", apply);
+  document.querySelectorAll(".filters button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      severity = button.getAttribute("data-severity");
+      document.querySelectorAll(".filters button").forEach(function (other) {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      apply();
+    });
+  });
+  expand.addEventListener("click", function () {
+    var open = folds.some(function (fold) { return !fold.open; });
+    folds.forEach(function (fold) { fold.open = open; });
+    expand.textContent = expand.getAttribute(open ? "data-close" : "data-open");
+  });
+
+  var saved = store();
+  if (saved === "light" || saved === "dark") { root.setAttribute("data-theme", saved); }
+  document.getElementById("theme").addEventListener("click", function () {
+    var current = root.getAttribute("data-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    store(next);
+  });
+
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = folds.filter(function (fold) { return !fold.open; });
+    closed.forEach(function (fold) { fold.open = true; });
+  });
+  window.addEventListener("afterprint", function () { closed.forEach(function (fold) { fold.open = false; }); });
+
+  function reveal() {
+    var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && target.tagName === "DETAILS") { target.open = true; target.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", reveal);
+  reveal();
+}());</script>
+</body>
+</html>

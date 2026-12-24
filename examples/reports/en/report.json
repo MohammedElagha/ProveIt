@@ -1,0 +1,867 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261224-150757-excel-export-d44481",
+  "generated_at": "2026-12-24T15:07:59Z",
+  "language": "en",
+  "demonstration": true,
+  "mode": "standard",
+  "task": {
+    "title": "Add filtered Excel export",
+    "request": "Add an Excel export to the orders list. It must export all orders that match the active filter, across all pages. Customer names can be Arabic. Don't change how the list itself behaves.",
+    "sources": [
+      "synthetic user request"
+    ],
+    "objective": "Give staff the complete filtered order list in Excel",
+    "approved_decisions": []
+  },
+  "summary": {
+    "delivered": [
+      "Excel export of the orders list with the status filter",
+      "Arabic customer names in the workbook"
+    ],
+    "recommendation": "Fix the missing pages and restore the page size, then verify again."
+  },
+  "risk": {
+    "level": "MEDIUM",
+    "score": 3,
+    "reasons": [
+      {
+        "factor": "expected values in existing tests changed",
+        "weight": 2,
+        "critical": false,
+        "files": [
+          "tests/test_listing.py"
+        ]
+      },
+      {
+        "factor": "existing configuration or default value changed",
+        "weight": 1,
+        "critical": false,
+        "files": [
+          "orders/listing.py"
+        ]
+      }
+    ],
+    "recommended_mode": "standard"
+  },
+  "requirements": [
+    {
+      "id": "R001",
+      "text": "The orders list can be exported to a valid Excel file",
+      "kind": "explicit",
+      "source": "Add an Excel export to the orders list",
+      "mandatory": true,
+      "verification_method": "execution",
+      "acceptance": "the workbook opens and has the list columns",
+      "status": "PASS",
+      "evidence_ids": [
+        "E001",
+        "E002"
+      ],
+      "implementation": [
+        "orders/export.py:23"
+      ],
+      "integration": [],
+      "gaps": [],
+      "notes": "",
+      "assessed_by": {
+        "requirements": "PASS"
+      }
+    },
+    {
+      "id": "R002",
+      "text": "The export respects the active filter",
+      "kind": "explicit",
+      "source": "orders that match the active filter",
+      "mandatory": true,
+      "verification_method": "execution",
+      "acceptance": "only matching orders are in the file",
+      "status": "PASS",
+      "evidence_ids": [
+        "E003"
+      ],
+      "implementation": [
+        "orders/export.py:24"
+      ],
+      "integration": [],
+      "gaps": [],
+      "notes": "",
+      "assessed_by": {
+        "requirements": "PASS"
+      }
+    },
+    {
+      "id": "R003",
+      "text": "The export contains matching orders from all pages",
+      "kind": "explicit",
+      "source": "export all orders … across all pages",
+      "mandatory": true,
+      "verification_method": "reconciliation",
+      "acceptance": "row count equals the filtered total",
+      "status": "FAIL",
+      "evidence_ids": [
+        "E004"
+      ],
+      "implementation": [
+        "orders/export.py:24"
+      ],
+      "integration": [],
+      "gaps": [
+        "50 of 75 paid orders are exported"
+      ],
+      "notes": "",
+      "assessed_by": {
+        "requirements": "FAIL"
+      }
+    },
+    {
+      "id": "R004",
+      "text": "Arabic customer names are readable in the file",
+      "kind": "explicit",
+      "source": "Customer names can be Arabic",
+      "mandatory": true,
+      "verification_method": "execution",
+      "acceptance": "names equal the source",
+      "status": "PASS",
+      "evidence_ids": [
+        "E002"
+      ],
+      "implementation": [
+        "orders/export.py:20"
+      ],
+      "integration": [],
+      "gaps": [],
+      "notes": "",
+      "assessed_by": {
+        "requirements": "PASS"
+      }
+    },
+    {
+      "id": "R005",
+      "text": "The orders list itself behaves as before",
+      "kind": "forbidden",
+      "source": "Don't change how the list itself behaves",
+      "mandatory": true,
+      "verification_method": "execution",
+      "acceptance": "20 orders per page by default",
+      "status": "FAIL",
+      "evidence_ids": [
+        "E006"
+      ],
+      "implementation": [
+        "orders/listing.py:3"
+      ],
+      "integration": [],
+      "gaps": [
+        "The default page size is now 50"
+      ],
+      "notes": "",
+      "assessed_by": {
+        "regression": "FAIL"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "FUN-001",
+      "category": "functional",
+      "severity": "HIGH",
+      "state": "confirmed",
+      "title": "The export stops at the current page",
+      "expected": "75 rows for the paid filter",
+      "actual": "50 rows; export_xlsx reads one page from list_orders",
+      "confidence": "high",
+      "recommended_action": "Build the export from filter_orders instead of list_orders",
+      "impact": "Reports made from the file silently miss orders",
+      "requirement_ids": [
+        "R003"
+      ],
+      "files": [
+        "orders/export.py:24"
+      ],
+      "evidence_ids": [
+        "E004"
+      ],
+      "reviewer": "functional"
+    },
+    {
+      "id": "REG-001",
+      "category": "regression",
+      "severity": "MEDIUM",
+      "state": "confirmed",
+      "title": "The list returns 50 orders per page instead of 20",
+      "expected": "20 rows",
+      "actual": "50 rows",
+      "confidence": "high",
+      "recommended_action": "Restore the default page size",
+      "requirement_ids": [
+        "R005"
+      ],
+      "files": [
+        "orders/listing.py:3"
+      ],
+      "evidence_ids": [
+        "E005",
+        "E006"
+      ],
+      "reviewer": "regression"
+    },
+    {
+      "id": "SCO-002",
+      "category": "scope",
+      "severity": "MEDIUM",
+      "state": "confirmed",
+      "title": "The default page size changed from 20 to 50",
+      "expected": "The list stays as it is",
+      "actual": "DEFAULT_PAGE_SIZE is 50",
+      "confidence": "high",
+      "recommended_action": "Restore 20 unless the change is wanted",
+      "why": "The request says not to change the list. The export does not need this value.",
+      "impact": "Every list caller without a page size gets 50 rows",
+      "classification": [
+        "UNRELATED"
+      ],
+      "requirement_ids": [
+        "R005"
+      ],
+      "files": [
+        "orders/listing.py:3"
+      ],
+      "evidence_ids": [
+        "E005",
+        "E006"
+      ],
+      "reviewer": "scope"
+    },
+    {
+      "id": "SCO-003",
+      "category": "scope",
+      "severity": "MEDIUM",
+      "state": "confirmed",
+      "title": "An existing test was edited to accept the new page size",
+      "expected": "The test keeps protecting the value 20",
+      "actual": "The expected value was changed from 20 to 50",
+      "confidence": "high",
+      "recommended_action": "Restore the assertion together with the page size",
+      "why": "The test would have caught the change.",
+      "classification": [
+        "DESTRUCTIVE"
+      ],
+      "files": [
+        "tests/test_listing.py:13"
+      ],
+      "reviewer": "scope"
+    },
+    {
+      "id": "SCO-001",
+      "category": "scope",
+      "severity": "LOW",
+      "state": "confirmed",
+      "title": "CSV export was added",
+      "expected": "Excel only",
+      "actual": "New module orders/csv_export.py",
+      "confidence": "high",
+      "recommended_action": "Approve or remove CSV support",
+      "why": "The request names only Excel, and nothing uses the CSV module.",
+      "classification": [
+        "OPTIONAL"
+      ],
+      "files": [
+        "orders/csv_export.py"
+      ],
+      "reviewer": "scope"
+    }
+  ],
+  "checks": [
+    {
+      "id": "FC-01",
+      "name": "Project unit tests",
+      "kind": "unit",
+      "status": "passed",
+      "basis": "executed",
+      "required": true,
+      "evidence_ids": [
+        "E001"
+      ],
+      "requirement_ids": [
+        "R001"
+      ]
+    },
+    {
+      "id": "FC-02",
+      "name": "Workbook columns, values and Arabic names",
+      "kind": "reconciliation",
+      "status": "passed",
+      "basis": "executed",
+      "required": true,
+      "evidence_ids": [
+        "E002"
+      ],
+      "requirement_ids": [
+        "R001",
+        "R004"
+      ]
+    },
+    {
+      "id": "FC-03",
+      "name": "Filter is applied to the export",
+      "kind": "reconciliation",
+      "status": "passed",
+      "basis": "executed",
+      "required": true,
+      "evidence_ids": [
+        "E003"
+      ],
+      "requirement_ids": [
+        "R002"
+      ]
+    },
+    {
+      "id": "FC-04",
+      "name": "All filtered orders are exported",
+      "kind": "reconciliation",
+      "status": "failed",
+      "basis": "executed",
+      "required": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "requirement_ids": [
+        "R003"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E001",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "matched",
+      "requirement_ids": [
+        "R001"
+      ],
+      "type": "test_output",
+      "title": "Unit tests of the project",
+      "origin": "proveit_exec",
+      "execution_status": "executed",
+      "input": "",
+      "input_is_synthetic": true,
+      "observed": "exit code 0\ntest_default_page_size (tests.test_listing.ListingTest) ... ok\ntest_filter_and_total (tests.test_listing.ListingTest) ... ok\ntest_creates_a_workbook (tests.test_export.ExportTest) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nOK",
+      "expected": "exit code 0",
+      "limitations": "",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_listing",
+        "tests.test_export"
+      ],
+      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "exit_code": 0,
+      "duration_ms": 114,
+      "timed_out": false,
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E001-output.txt",
+      "sha256": "d3823d1bdb79b16da118f6db35c20c505fa1d0ff8b5e85e6a90215dac3eed9ca",
+      "bytes": 396,
+      "integrity": "ok"
+    },
+    {
+      "id": "E002",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "matched",
+      "requirement_ids": [
+        "R001",
+        "R004"
+      ],
+      "type": "command_output",
+      "title": "Workbook content compared with the source",
+      "origin": "proveit_exec",
+      "execution_status": "executed",
+      "input": "",
+      "input_is_synthetic": true,
+      "observed": "exit code 0\ncolumns: ['id', 'customer', 'status', 'total']\nArabic customers in the file: شركة النور, مؤسسة الأمل\nOK",
+      "expected": "exit code 0",
+      "limitations": "",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/proveit-demo-5tpdzy0w/check_export.py",
+        "content",
+        "/tmp/proveit-demo-5tpdzy0w/orders.xlsx"
+      ],
+      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "exit_code": 0,
+      "duration_ms": 64,
+      "timed_out": false,
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E002-output.txt",
+      "sha256": "826ecbff20f10317dfb7cd3ca81ffde3ab3ee9f5eabb25ba4def889588d1a288",
+      "bytes": 272,
+      "integrity": "ok"
+    },
+    {
+      "id": "E003",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "matched",
+      "requirement_ids": [
+        "R002"
+      ],
+      "type": "command_output",
+      "title": "Only filtered orders are exported",
+      "origin": "proveit_exec",
+      "execution_status": "executed",
+      "input": "",
+      "input_is_synthetic": true,
+      "observed": "exit code 0\nstatuses in the file: ['paid']\nOK",
+      "expected": "exit code 0",
+      "limitations": "",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/proveit-demo-5tpdzy0w/check_export.py",
+        "filter",
+        "/tmp/proveit-demo-5tpdzy0w/orders.xlsx"
+      ],
+      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "exit_code": 0,
+      "duration_ms": 64,
+      "timed_out": false,
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E003-output.txt",
+      "sha256": "71c43f2c8d8323580eb06a5c8af37a9075fd310523ddee93f881c7b0f7ceb64d",
+      "bytes": 182,
+      "integrity": "ok"
+    },
+    {
+      "id": "E004",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "mismatched",
+      "requirement_ids": [
+        "R003"
+      ],
+      "type": "comparison",
+      "title": "Exported rows compared with all filtered orders",
+      "origin": "proveit_exec",
+      "execution_status": "executed",
+      "input": "",
+      "input_is_synthetic": true,
+      "observed": "exit code 1\npaid orders in the source: 75\nrows in the exported file: 50\nMISMATCH",
+      "expected": "exit code 0",
+      "limitations": "",
+      "command": [
+        "python3",
+        "-B",
+        "/tmp/proveit-demo-5tpdzy0w/check_export.py",
+        "complete",
+        "/tmp/proveit-demo-5tpdzy0w/orders.xlsx"
+      ],
+      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "exit_code": 1,
+      "duration_ms": 64,
+      "timed_out": false,
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E004-output.txt",
+      "sha256": "c92c35b86dc217b731e89c540f84f2185310aad151aaf5c08d0195352ca467dd",
+      "bytes": 219,
+      "integrity": "ok"
+    },
+    {
+      "id": "E005",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "matched",
+      "requirement_ids": [
+        "R005"
+      ],
+      "type": "command_output",
+      "title": "List page size before the change",
+      "origin": "proveit_exec",
+      "execution_status": "executed",
+      "input": "",
+      "input_is_synthetic": true,
+      "observed": "exit code 0\nrows on page 1: 20",
+      "expected": "exit code 0",
+      "limitations": "",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)"
+      ],
+      "cwd": "/tmp/proveit-demo-5tpdzy0w/base",
+      "exit_code": 0,
+      "duration_ms": 34,
+      "timed_out": false,
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E005-output.txt",
+      "sha256": "34f3c373d9643c3f7689ad962a039fa6e408efe3a1c175e5a445a80b6327c5b9",
+      "bytes": 202,
+      "integrity": "ok"
+    },
+    {
+      "id": "E006",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "mismatched",
+      "requirement_ids": [
+        "R005"
+      ],
+      "type": "command_output",
+      "title": "List page size after the change",
+      "origin": "proveit_exec",
+      "execution_status": "executed",
+      "input": "",
+      "input_is_synthetic": true,
+      "observed": "exit code 1\nrows on page 1: 50",
+      "expected": "exit code 0",
+      "limitations": "",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)"
+      ],
+      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "exit_code": 1,
+      "duration_ms": 32,
+      "timed_out": false,
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E006-output.txt",
+      "sha256": "7bf20d8683cf4a60f8e202b6217c399d3d1665cf33e10ed5fddcbdb771c5b26f",
+      "bytes": 208,
+      "integrity": "ok"
+    },
+    {
+      "id": "E007",
+      "timestamp": "2026-12-24T15:07:58Z",
+      "outcome": "matched",
+      "requirement_ids": [
+        "R001"
+      ],
+      "type": "generated_file",
+      "title": "Exported workbook",
+      "origin": "captured",
+      "execution_status": "executed",
+      "input": "status=paid",
+      "observed": "2043 bytes, opened by check_export.py",
+      "expected": "an .xlsx workbook",
+      "limitations": "Binary artifact: its content was not scanned for sensitive data.",
+      "input_is_synthetic": true,
+      "content_scanned": false,
+      "artifact": "evidence/E007-orders.xlsx",
+      "sha256": "234c4a23801de01b50316afa2e3ee30496aac45685ece7276f430f0c793f1848",
+      "bytes": 2043,
+      "integrity": "ok"
+    }
+  ],
+  "blockers": [],
+  "decisions": [
+    {
+      "question": "Keep the CSV export?",
+      "options": [
+        "keep",
+        "remove"
+      ],
+      "finding_ids": [
+        "SCO-001"
+      ],
+      "resolved": false
+    },
+    {
+      "question": "Is the new page size of 50 wanted?",
+      "options": [
+        "restore 20",
+        "keep 50"
+      ],
+      "finding_ids": [
+        "SCO-002",
+        "SCO-003"
+      ],
+      "resolved": false
+    }
+  ],
+  "assumptions": [],
+  "ambiguities": [],
+  "comparisons": [
+    {
+      "title": "Orders per page in the list",
+      "before": "20",
+      "after": "50",
+      "evidence_ids": [
+        "E005",
+        "E006"
+      ]
+    },
+    {
+      "title": "Paid orders in the export",
+      "before": "75 expected",
+      "after": "50 exported",
+      "evidence_ids": [
+        "E004"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "baseline": {
+    "id": "20261224-150757-excel-export-ea808d",
+    "created_at": "2026-12-24T15:07:57Z",
+    "selection": {
+      "reason": "most recent for this repository",
+      "ambiguous": false,
+      "alternatives": []
+    }
+  },
+  "changes": {
+    "repositories": [
+      {
+        "base_kind": "baseline",
+        "root": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+        "vcs": "git",
+        "base": "95f2c7c570a8c7353c88b2ade64eb598aaf14ab9",
+        "head": "95f2c7c570a8c7353c88b2ade64eb598aaf14ab9",
+        "commits": [],
+        "files": [
+          {
+            "path": "orders/csv_export.py",
+            "status": "A",
+            "untracked": true,
+            "staged": false,
+            "unstaged": false,
+            "additions": 11,
+            "deletions": 0,
+            "binary": false,
+            "sensitive": false,
+            "attribution": "since_baseline",
+            "signals": [],
+            "classification": [
+              "OPTIONAL"
+            ],
+            "reason": "SCO-001"
+          },
+          {
+            "path": "orders/export.py",
+            "status": "A",
+            "untracked": true,
+            "staged": false,
+            "unstaged": false,
+            "additions": 30,
+            "deletions": 0,
+            "binary": false,
+            "sensitive": false,
+            "attribution": "since_baseline",
+            "signals": [],
+            "classification": [
+              "REQUESTED"
+            ],
+            "reason": "R001"
+          },
+          {
+            "status": "M",
+            "path": "orders/listing.py",
+            "untracked": false,
+            "staged": false,
+            "unstaged": true,
+            "additions": 1,
+            "deletions": 1,
+            "binary": false,
+            "sensitive": false,
+            "attribution": "since_baseline",
+            "signals": [
+              {
+                "kind": "value_changed",
+                "detail": "DEFAULT_PAGE_SIZE: 20 -> 50"
+              }
+            ],
+            "classification": [
+              "UNRELATED"
+            ],
+            "reason": "SCO-002"
+          },
+          {
+            "path": "tests/test_export.py",
+            "status": "A",
+            "untracked": true,
+            "staged": false,
+            "unstaged": false,
+            "additions": 18,
+            "deletions": 0,
+            "binary": false,
+            "sensitive": false,
+            "attribution": "since_baseline",
+            "signals": [],
+            "classification": [
+              "REQUIRED"
+            ],
+            "reason": "covers the new export"
+          },
+          {
+            "status": "M",
+            "path": "tests/test_listing.py",
+            "untracked": false,
+            "staged": false,
+            "unstaged": true,
+            "additions": 1,
+            "deletions": 1,
+            "binary": false,
+            "sensitive": false,
+            "attribution": "since_baseline",
+            "signals": [
+              {
+                "kind": "assertions_changed",
+                "detail": "1 removed, 1 added"
+              }
+            ],
+            "classification": [
+              "DESTRUCTIVE"
+            ],
+            "reason": "SCO-003"
+          }
+        ],
+        "limitations": []
+      }
+    ],
+    "ref": null
+  },
+  "process": {
+    "reviewers": [
+      {
+        "name": "requirements",
+        "independent": false
+      },
+      {
+        "name": "scope",
+        "independent": false
+      },
+      {
+        "name": "functional",
+        "independent": false
+      },
+      {
+        "name": "regression",
+        "independent": false
+      }
+    ],
+    "reviewed": [
+      "requirements",
+      "scope",
+      "functional",
+      "regression"
+    ],
+    "workspace_changed": false,
+    "limitations": []
+  },
+  "verdict": {
+    "overall": "FAIL",
+    "recommendation": "REJECT",
+    "reasons": [
+      {
+        "rule": "mandatory_requirement",
+        "level": "FAIL",
+        "text": "R003 is not satisfied: The export contains matching orders from all pages",
+        "subject": "The export contains matching orders from all pages",
+        "refs": [
+          "R003"
+        ]
+      },
+      {
+        "rule": "mandatory_requirement",
+        "level": "FAIL",
+        "text": "R005 is not satisfied: The orders list itself behaves as before",
+        "subject": "The orders list itself behaves as before",
+        "refs": [
+          "R005"
+        ]
+      },
+      {
+        "rule": "confirmed_defect",
+        "level": "FAIL",
+        "text": "FUN-001 HIGH: The export stops at the current page",
+        "subject": "The export stops at the current page",
+        "refs": [
+          "FUN-001"
+        ]
+      },
+      {
+        "rule": "confirmed_regression",
+        "level": "FAIL",
+        "text": "REG-001 confirmed regression: The list returns 50 orders per page instead of 20",
+        "subject": "The list returns 50 orders per page instead of 20",
+        "refs": [
+          "REG-001"
+        ]
+      },
+      {
+        "rule": "failed_check",
+        "level": "FAIL",
+        "text": "FC-04 failed: All filtered orders are exported",
+        "subject": "All filtered orders are exported",
+        "refs": [
+          "FC-04"
+        ]
+      },
+      {
+        "rule": "unrequested_change",
+        "level": "NEEDS_REVIEW",
+        "text": "SCO-002 unrequested change: The default page size changed from 20 to 50",
+        "subject": "The default page size changed from 20 to 50",
+        "refs": [
+          "SCO-002"
+        ]
+      },
+      {
+        "rule": "unrequested_change",
+        "level": "NEEDS_REVIEW",
+        "text": "SCO-003 unrequested change: An existing test was edited to accept the new page size",
+        "subject": "An existing test was edited to accept the new page size",
+        "refs": [
+          "SCO-003"
+        ]
+      },
+      {
+        "rule": "unrequested_change",
+        "level": "NEEDS_REVIEW",
+        "text": "SCO-001 unrequested change: CSV export was added",
+        "subject": "CSV export was added",
+        "refs": [
+          "SCO-001"
+        ]
+      },
+      {
+        "rule": "open_decision",
+        "level": "NEEDS_REVIEW",
+        "text": "Keep the CSV export?",
+        "subject": "Keep the CSV export?",
+        "refs": [
+          "SCO-001"
+        ]
+      },
+      {
+        "rule": "open_decision",
+        "level": "NEEDS_REVIEW",
+        "text": "Is the new page size of 50 wanted?",
+        "subject": "Is the new page size of 50 wanted?",
+        "refs": [
+          "SCO-002",
+          "SCO-003"
+        ]
+      }
+    ],
+    "counts": {
+      "requirements_passed": 3,
+      "requirements_total": 5,
+      "checks_passed": 3,
+      "checks_executed": 4,
+      "checks_total": 4,
+      "unexpected_changes": 3,
+      "regressions_confirmed": 1,
+      "regressions_potential": 0,
+      "evidence": 7
+    }
+  }
+}

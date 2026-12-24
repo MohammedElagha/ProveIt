@@ -1,0 +1,11 @@
+$ python3 -B -m unittest -v tests.test_listing tests.test_export
+(cwd: /tmp/proveit-demo-5tpdzy0w/orders-app)
+
+test_default_page_size (tests.test_listing.ListingTest) ... ok
+test_filter_and_total (tests.test_listing.ListingTest) ... ok
+test_creates_a_workbook (tests.test_export.ExportTest) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

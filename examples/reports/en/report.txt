@@ -1,0 +1,50 @@
+PROVEIT — TASK VERIFICATION
+
+DEMONSTRATION DATA: the reviewed project is synthetic.
+
+Task: Add filtered Excel export
+Verdict: FAIL
+Risk: MEDIUM
+
+Requirements         3/5 verified
+Functional checks    3/4 passed
+Unexpected changes   3
+Regressions          1 confirmed, 0 potential
+Evidence             7 items
+
+WHAT WORKS
+- The orders list can be exported to a valid Excel file
+- The export respects the active filter
+- Arabic customer names are readable in the file
+
+WHAT IS MISSING
+- R003 [FAIL] The export contains matching orders from all pages — 50 of 75 paid orders are exported
+- R005 [FAIL] The orders list itself behaves as before — The default page size is now 50
+
+REGRESSIONS
+- REG-001 The list returns 50 orders per page instead of 20
+
+PROBLEMS FOUND
+- FUN-001 [HIGH] The export stops at the current page
+
+UNREQUESTED CHANGES
+- The default page size changed from 20 to 50
+- An existing test was edited to accept the new page size
+- CSV export was added
+
+EVIDENCE
+- E001 Unit tests of the project (executed)
+- E002 Workbook content compared with the source (executed)
+- E003 Only filtered orders are exported (executed)
+- E004 Exported rows compared with all filtered orders (executed)
+- and 3 more
+
+DECISIONS REQUIRED
+- Keep the CSV export?
+- Is the new page size of 50 wanted?
+
+RECOMMENDATION
+Do not approve yet. A mandatory requirement or existing behavior is broken.
+Fix the missing pages and restore the page size, then verify again.
+
+Full report: ./report.html

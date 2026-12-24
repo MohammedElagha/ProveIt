@@ -1,0 +1,403 @@
+{
+ "intent": {
+  "task": "Add filtered Excel export",
+  "request": "Add an Excel export to the orders list. It must export all orders that match the active filter, across all pages. Customer names can be Arabic. Don't change how the list itself behaves.",
+  "sources": [
+   "synthetic user request"
+  ],
+  "objective": "Give staff the complete filtered order list in Excel",
+  "requirements": [
+   {
+    "id": "R001",
+    "text": "The orders list can be exported to a valid Excel file",
+    "kind": "explicit",
+    "source": "Add an Excel export to the orders list",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "the workbook opens and has the list columns"
+   },
+   {
+    "id": "R002",
+    "text": "The export respects the active filter",
+    "kind": "explicit",
+    "source": "orders that match the active filter",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "only matching orders are in the file"
+   },
+   {
+    "id": "R003",
+    "text": "The export contains matching orders from all pages",
+    "kind": "explicit",
+    "source": "export all orders … across all pages",
+    "mandatory": true,
+    "verification_method": "reconciliation",
+    "acceptance": "row count equals the filtered total"
+   },
+   {
+    "id": "R004",
+    "text": "Arabic customer names are readable in the file",
+    "kind": "explicit",
+    "source": "Customer names can be Arabic",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "names equal the source"
+   },
+   {
+    "id": "R005",
+    "text": "The orders list itself behaves as before",
+    "kind": "forbidden",
+    "source": "Don't change how the list itself behaves",
+    "mandatory": true,
+    "verification_method": "execution",
+    "acceptance": "20 orders per page by default"
+   }
+  ]
+ },
+ "evidence": [
+  "Unit tests of the project",
+  "Workbook content compared with the source",
+  "Only filtered orders are exported",
+  "Exported rows compared with all filtered orders",
+  "List page size before the change",
+  "List page size after the change",
+  "Exported workbook"
+ ],
+ "requirements": {
+  "assessments": [
+   {
+    "id": "R001",
+    "status": "PASS",
+    "implementation": [
+     "orders/export.py:23"
+    ],
+    "evidence_ids": [
+     "E001",
+     "E002"
+    ]
+   },
+   {
+    "id": "R002",
+    "status": "PASS",
+    "implementation": [
+     "orders/export.py:24"
+    ],
+    "evidence_ids": [
+     "E003"
+    ]
+   },
+   {
+    "id": "R003",
+    "status": "FAIL",
+    "implementation": [
+     "orders/export.py:24"
+    ],
+    "evidence_ids": [
+     "E004"
+    ],
+    "gaps": [
+     "50 of 75 paid orders are exported"
+    ]
+   },
+   {
+    "id": "R004",
+    "status": "PASS",
+    "implementation": [
+     "orders/export.py:20"
+    ],
+    "evidence_ids": [
+     "E002"
+    ]
+   }
+  ],
+  "findings": []
+ },
+ "functional": {
+  "checks": [
+   {
+    "id": "FC-01",
+    "name": "Project unit tests",
+    "kind": "unit",
+    "status": "passed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E001"
+    ],
+    "requirement_ids": [
+     "R001"
+    ]
+   },
+   {
+    "id": "FC-02",
+    "name": "Workbook columns, values and Arabic names",
+    "kind": "reconciliation",
+    "status": "passed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E002"
+    ],
+    "requirement_ids": [
+     "R001",
+     "R004"
+    ]
+   },
+   {
+    "id": "FC-03",
+    "name": "Filter is applied to the export",
+    "kind": "reconciliation",
+    "status": "passed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E003"
+    ],
+    "requirement_ids": [
+     "R002"
+    ]
+   },
+   {
+    "id": "FC-04",
+    "name": "All filtered orders are exported",
+    "kind": "reconciliation",
+    "status": "failed",
+    "basis": "executed",
+    "required": true,
+    "evidence_ids": [
+     "E004"
+    ],
+    "requirement_ids": [
+     "R003"
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "id": "FUN-001",
+    "category": "functional",
+    "severity": "HIGH",
+    "state": "confirmed",
+    "title": "The export stops at the current page",
+    "expected": "75 rows for the paid filter",
+    "actual": "50 rows; export_xlsx reads one page from list_orders",
+    "confidence": "high",
+    "recommended_action": "Build the export from filter_orders instead of list_orders",
+    "impact": "Reports made from the file silently miss orders",
+    "requirement_ids": [
+     "R003"
+    ],
+    "files": [
+     "orders/export.py:24"
+    ],
+    "evidence_ids": [
+     "E004"
+    ]
+   }
+  ]
+ },
+ "scope": {
+  "findings": [
+   {
+    "id": "SCO-001",
+    "category": "scope",
+    "severity": "LOW",
+    "state": "confirmed",
+    "title": "CSV export was added",
+    "expected": "Excel only",
+    "actual": "New module orders/csv_export.py",
+    "confidence": "high",
+    "recommended_action": "Approve or remove CSV support",
+    "why": "The request names only Excel, and nothing uses the CSV module.",
+    "classification": [
+     "OPTIONAL"
+    ],
+    "files": [
+     "orders/csv_export.py"
+    ]
+   },
+   {
+    "id": "SCO-002",
+    "category": "scope",
+    "severity": "MEDIUM",
+    "state": "confirmed",
+    "title": "The default page size changed from 20 to 50",
+    "expected": "The list stays as it is",
+    "actual": "DEFAULT_PAGE_SIZE is 50",
+    "confidence": "high",
+    "recommended_action": "Restore 20 unless the change is wanted",
+    "why": "The request says not to change the list. The export does not need this value.",
+    "impact": "Every list caller without a page size gets 50 rows",
+    "classification": [
+     "UNRELATED"
+    ],
+    "requirement_ids": [
+     "R005"
+    ],
+    "files": [
+     "orders/listing.py:3"
+    ],
+    "evidence_ids": [
+     "E005",
+     "E006"
+    ]
+   },
+   {
+    "id": "SCO-003",
+    "category": "scope",
+    "severity": "MEDIUM",
+    "state": "confirmed",
+    "title": "An existing test was edited to accept the new page size",
+    "expected": "The test keeps protecting the value 20",
+    "actual": "The expected value was changed from 20 to 50",
+    "confidence": "high",
+    "recommended_action": "Restore the assertion together with the page size",
+    "why": "The test would have caught the change.",
+    "classification": [
+     "DESTRUCTIVE"
+    ],
+    "files": [
+     "tests/test_listing.py:13"
+    ]
+   }
+  ],
+  "change_classification": [
+   {
+    "paths": [
+     "orders/export.py"
+    ],
+    "classification": [
+     "REQUESTED"
+    ],
+    "reason": "R001"
+   },
+   {
+    "paths": [
+     "tests/test_export.py"
+    ],
+    "classification": [
+     "REQUIRED"
+    ],
+    "reason": "covers the new export"
+   },
+   {
+    "paths": [
+     "orders/csv_export.py"
+    ],
+    "classification": [
+     "OPTIONAL"
+    ],
+    "reason": "SCO-001"
+   },
+   {
+    "paths": [
+     "orders/listing.py"
+    ],
+    "classification": [
+     "UNRELATED"
+    ],
+    "reason": "SCO-002"
+   },
+   {
+    "paths": [
+     "tests/test_listing.py"
+    ],
+    "classification": [
+     "DESTRUCTIVE"
+    ],
+    "reason": "SCO-003"
+   }
+  ]
+ },
+ "regression": {
+  "assessments": [
+   {
+    "id": "R005",
+    "status": "FAIL",
+    "implementation": [
+     "orders/listing.py:3"
+    ],
+    "evidence_ids": [
+     "E006"
+    ],
+    "gaps": [
+     "The default page size is now 50"
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "id": "REG-001",
+    "category": "regression",
+    "severity": "MEDIUM",
+    "state": "confirmed",
+    "title": "The list returns 50 orders per page instead of 20",
+    "expected": "20 rows",
+    "actual": "50 rows",
+    "confidence": "high",
+    "recommended_action": "Restore the default page size",
+    "requirement_ids": [
+     "R005"
+    ],
+    "files": [
+     "orders/listing.py:3"
+    ],
+    "evidence_ids": [
+     "E005",
+     "E006"
+    ]
+   }
+  ]
+ },
+ "synthesis": {
+  "delivered": [
+   "Excel export of the orders list with the status filter",
+   "Arabic customer names in the workbook"
+  ],
+  "decisions": [
+   {
+    "question": "Keep the CSV export?",
+    "options": [
+     "keep",
+     "remove"
+    ],
+    "finding_ids": [
+     "SCO-001"
+    ],
+    "resolved": false
+   },
+   {
+    "question": "Is the new page size of 50 wanted?",
+    "options": [
+     "restore 20",
+     "keep 50"
+    ],
+    "finding_ids": [
+     "SCO-002",
+     "SCO-003"
+    ],
+    "resolved": false
+   }
+  ],
+  "comparisons": [
+   {
+    "title": "Orders per page in the list",
+    "before": "20",
+    "after": "50",
+    "evidence_ids": [
+     "E005",
+     "E006"
+    ]
+   },
+   {
+    "title": "Paid orders in the export",
+    "before": "75 expected",
+    "after": "50 exported",
+    "evidence_ids": [
+     "E004"
+    ]
+   }
+  ],
+  "recommendation": "Fix the missing pages and restore the page size, then verify again."
+ }
+}
