@@ -1,0 +1,21 @@
+{
+  "name": "proveit",
+  "displayName": "ProveIt",
+  "version": "1.0.0",
+  "description": "Independent verification for AI-generated work: requirements, scope, function and regressions checked against real evidence. You said it's done. Prove it.",
+  "author": {
+    "name": "Mohammed El-Agha",
+    "url": "https://github.com/MohammedElagha"
+  },
+  "homepage": "https://github.com/MohammedElagha/ProveIt",
+  "repository": "https://github.com/MohammedElagha/ProveIt",
+  "keywords": ["verification", "code-review", "qa", "evidence", "scope", "regression", "requirements"],
+  "userConfig": {
+    "automation": {
+      "type": "boolean",
+      "title": "Automatic baseline and reminder",
+      "description": "Off by default. When on, ProveIt records a local baseline at the first request of each session and shows one reminder when files have changed. It never starts a verification by itself.",
+      "default": false
+    }
+  }
+}

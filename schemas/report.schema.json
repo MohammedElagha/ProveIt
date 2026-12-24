@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report.schema.json",
+  "title": "Final report model. Every output format is rendered from this document.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task",
+    "mode",
+    "language",
+    "generated_at",
+    "risk",
+    "requirements",
+    "findings",
+    "checks",
+    "evidence",
+    "process",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "ar"
+      ]
+    },
+    "demonstration": {
+      "type": "boolean"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "quick",
+        "standard",
+        "deep",
+        "targeted"
+      ]
+    },
+    "task": {
+      "type": "object"
+    },
+    "risk": {
+      "type": "object"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/check"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "changes": {
+      "type": "object"
+    },
+    "process": {
+      "type": "object"
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall",
+        "recommendation",
+        "reasons",
+        "counts"
+      ],
+      "properties": {
+        "overall": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "NEEDS_REVIEW",
+            "FAIL",
+            "BLOCKED"
+          ]
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "HOLD",
+            "REJECT"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "level",
+              "text"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "FAIL",
+                  "BLOCKED",
+                  "NEEDS_REVIEW"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

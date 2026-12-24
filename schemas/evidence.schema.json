@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence.schema.json",
+  "title": "Evidence record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "title",
+    "origin",
+    "execution_status",
+    "outcome",
+    "timestamp",
+    "requirement_ids",
+    "input",
+    "observed",
+    "expected",
+    "limitations"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/evidenceId"
+    },
+    "requirement_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/requirementId"
+      }
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "test_output",
+        "command_output",
+        "api_response",
+        "query_result",
+        "generated_file",
+        "screenshot",
+        "recording",
+        "log",
+        "benchmark",
+        "comparison",
+        "code_inspection",
+        "model_output",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "proveit_exec",
+        "captured",
+        "user_supplied",
+        "demonstration"
+      ],
+      "description": "proveit_exec is only ever set by proveit_exec.py"
+    },
+    "execution_status": {
+      "type": "string",
+      "enum": [
+        "executed",
+        "inspected",
+        "not_executed",
+        "illustrative"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "matched",
+        "mismatched",
+        "not_applicable"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "string"
+    },
+    "input_is_synthetic": {
+      "type": "boolean"
+    },
+    "observed": {
+      "type": "string"
+    },
+    "expected": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "string"
+    },
+    "artifact": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "bytes": {
+      "type": "integer"
+    },
+    "command": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cwd": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "duration_ms": {
+      "type": "integer"
+    },
+    "timed_out": {
+      "type": "boolean"
+    },
+    "redactions": {
+      "type": "object"
+    },
+    "content_scanned": {
+      "type": "boolean"
+    },
+    "authorization": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Opt-in automation. Both hooks exit immediately unless the plugin option 'automation' is on.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py", "hook"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py", "hook"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

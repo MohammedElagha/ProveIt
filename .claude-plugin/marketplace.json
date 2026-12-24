@@ -1,0 +1,16 @@
+{
+  "name": "proveit",
+  "description": "ProveIt: independent verification for AI-generated work",
+  "owner": {
+    "name": "Mohammed El-Agha",
+    "url": "https://github.com/MohammedElagha"
+  },
+  "plugins": [
+    {
+      "name": "proveit",
+      "source": "./",
+      "description": "Verify finished work against the original request, with evidence and a rule-based verdict",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review.schema.json",
+  "title": "One reviewer's submission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reviewer",
+    "independent",
+    "findings"
+  ],
+  "properties": {
+    "reviewer": {
+      "type": "string",
+      "enum": [
+        "requirements",
+        "scope",
+        "functional",
+        "regression"
+      ]
+    },
+    "independent": {
+      "type": "boolean",
+      "description": "true only when a separate subagent produced it"
+    },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/assessment"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/finding"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/check"
+      }
+    },
+    "change_classification": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paths",
+          "classification",
+          "reason"
+        ],
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "classification": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/classification"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Scope reviewer: every changed file must match one entry; paths accept * wildcards"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
