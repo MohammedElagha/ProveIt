@@ -23,6 +23,10 @@ def build(model: Dict) -> Dict:
     decisions += [a["text"] for a in model["assumptions"] if a["needs_confirmation"]]
     regressions = words.comma.join((words("n_confirmed", counts["regressions_confirmed"]),
                               words("n_potential", counts["regressions_potential"])))
+    if "regression" not in model["process"]["reviewed"]:
+        # Zero would read as "looked for and found none".
+        found = counts["regressions_confirmed"] + counts["regressions_potential"]
+        regressions = regressions + words.comma + words("no_regression_review") if found else words("no_regression_review")
     checks = words("n_passed", counts["checks_passed"], counts["checks_executed"])
     if counts["checks_total"] > counts["checks_executed"]:
         checks += words.comma + words("n_not_run", counts["checks_total"] - counts["checks_executed"])

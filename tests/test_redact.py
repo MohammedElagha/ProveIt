@@ -16,6 +16,11 @@ SECRETS = {
     "-----BEGIN RSA PRIVATE KEY-----\nMIIabc\n-----END RSA PRIVATE KEY-----": "MIIabc",
     "-----BEGIN PRIVATE KEY-----\nMIItruncated": "MIItruncated",
     "mail sara.k@gmail.com now": "sara.k@gmail.com", "card 4111 1111 1111 1111": "1111", "call +970 59 123 4567": "123 4567",
+    "Authorization: Token " + "9944b09199c62bcf": "9944b09199c62bcf", '{"Authorization": "ApiKey ' + "VnVhQ2ZHY0JDZGJr" + '", "a": 1}': "VnVhQ2ZHY0JDZGJr",
+    'Authorization: Digest username="bob", response="' + "6629fae49393a053" + '"': "6629fae49393a053",
+    "Cookie: theme=dark; sid=" + "8f14e45fceea": "8f14e45fceea", "Set-Cookie: app=" + "8f14e45fceea" + "; Path=/": "8f14e45fceea",
+    "curl -s -u admin:" + "hunter2secret" + " https://example.com": "hunter2secret", "APP_KEY=base64:" + "q83vEjRWeJCrze8=": "q83vEjRWeJCrze8",
+    "DB_PASSWORD=" + "correct_horse_battery": "correct_horse_battery",
     "mysql --password " + "hunter2secret" + " db": "hunter2secret", "tool --api-key '" + "p@ss word" + "'": "p@ss word",
 }
 
@@ -34,15 +39,17 @@ class RedactTest(unittest.TestCase):
         for text in ("token = os.environ['TOKEN']", "password: str", "api_key=${API_KEY}", "secret = None", "max_tokens: 4096",
                      "order 1234567890123 shipped", "user@example.com", "2026-01-01T00:00:00Z", "authorize(user)", "author: Jane",
                      "token = tokens[index]", "if token == \"against\":", "token != value", "password: Optional[str]", "secret = user.password_hash",
-                     "tool --password PASSWORD", "--token is set", "tool --token <value>"):
+                     "tool --password PASSWORD", "headers = {'Authorization': 'Token ' + key}", 'Authorization: Token ${TOKEN}',
+                     "curl -u $USER:$PASS https://example.com", "SECRET_KEY = settings.secret_key", "PASSWORD=$DB_PASSWORD", "--token is set", "tool --token <value>"):
             self.assertEqual(redact(text)[0], text)
 
     def test_a_secret_can_be_its_own_argument(self):
         self.assertEqual(redact_command(["mysql", "--password", "abc", "--verbose"]), ["mysql", "--password", "[REDACTED:secret]", "--verbose"])
+        self.assertEqual(redact_command(["curl", "-u", "bob:abc", "x"]), ["curl", "-u", "bob:[REDACTED:credential]", "x"])
 
     def test_long_unbroken_text_is_fast(self):
         started = time.time()
-        for piece in ("x", "a.", "token", "eyJ-", "1 ", "http", "a@", "=\"", "password=", "--token ", "--"):
+        for piece in ("x", "a.", "token", "eyJ-", "1 ", "http", "a@", "=\"", "password=", "--token ", "--", "Cookie: a=b;", "curl -u ", "Authorization: Token "):
             text = piece * (100000 // len(piece))
             redact(text)
             analyse("src/a.js", "M", [text], [text])

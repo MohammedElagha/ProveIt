@@ -1,6 +1,7 @@
 """Shared helpers: errors, state directory, atomic writes, ids, text safety."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import re
@@ -32,6 +33,17 @@ def state_dir() -> Path:
         xdg = os.environ.get("XDG_STATE_HOME")
         base = (Path(xdg) if xdg else Path.home() / ".local" / "state") / "proveit"
     return base.absolute()
+
+
+def explain_os_error(exc: OSError) -> str:
+    """The error text, with a way out when the state directory cannot be written."""
+    text = str(exc)
+    if exc.errno in (errno.EROFS, errno.EACCES, errno.EPERM) and exc.filename:
+        state, target = state_dir(), Path(os.fsdecode(exc.filename)).absolute()
+        if target == state or state in target.parents or target in state.parents:
+            text += (". ProveIt stores its runs in %s. If Claude Code's Bash sandbox is on, add that folder to "
+                     "sandbox.filesystem.allowWrite in the settings, or set PROVEIT_STATE_DIR to a writable folder." % state)
+    return text
 
 
 def secure_mkdir(path: Path) -> Path:

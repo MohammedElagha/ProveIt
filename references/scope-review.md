@@ -9,7 +9,7 @@ Question: is every change explained by the request?
 | Class | Meaning |
 | --- | --- |
 | REQUESTED | implements a requirement; name it |
-| REQUIRED | not asked for, but the request cannot work without it; say why |
+| REQUIRED | not asked for, but the request cannot work without it, or the project itself demands it for every change, such as an entry in a changelog it already keeps. New tests that only cover requested behavior belong here too. Say why |
 | OPTIONAL | an addition related to the request that it does not need |
 | UNRELATED | no connection to the request |
 | DESTRUCTIVE | removes or weakens existing behavior, data, tests or documentation |

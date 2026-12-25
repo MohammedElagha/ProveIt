@@ -426,7 +426,7 @@ def html_report(model: Dict, folder: Optional[Path] = None) -> str:
     digest = lambda text: "'sha256-%s'" % base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode()
     values = {"lang": w.language, "dir": "rtl" if w.rtl else "ltr", "title": _esc("ProveIt — " + one_line(model["task"]["title"], 80)),
               "script_hash": digest(script), "style_hash": digest(css), "css": css, "script": script, "body": body}
-    page = (TEMPLATES / "report.html").read_text(encoding="utf-8")
+    page = (TEMPLATES / "page.html").read_text(encoding="utf-8")
     # One pass: text coming from the reviewed project is never scanned for placeholders.
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], page)
 

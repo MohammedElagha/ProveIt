@@ -1,7 +1,7 @@
 {
   "name": "proveit",
   "displayName": "ProveIt",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Independent verification for AI-generated work: requirements, scope, function and regressions checked against real evidence. You said it's done. Prove it.",
   "author": {
     "name": "Mohammed El-Agha",

@@ -76,7 +76,7 @@ claude --plugin-dir ./ProveIt
 /proveit:verify deep visual against docs/spec.md
 /proveit:verify against main
 /proveit:verify --task "Implement filtered Excel export"
-/proveit:verify --baseline <id> --lang ar
+/proveit:verify --baseline <id> --lang ar --repo ../api --repo ../web
 ```
 
 <div dir="rtl">
@@ -144,6 +144,10 @@ flowchart TD
 الأدلة               العدد: 7
 ```
 
+## الأدلة
+
+لكل دليل رقم، والمتطلبات المرتبطة به، والمدخلات، والمتوقع والملاحظ، والوقت، والحدود، وبصمة يُعاد فحصها عند إنشاء التقرير. الدليل الموسوم بأن ProveIt نفّذه لا يصدر إلا عن سكربت التسجيل الذي يحفظ رمز الخروج الفعلي. تُوسم المدخلات المصطنعة، أما الأشكال التوضيحية فلا تُحتسب دليلاً أبداً.
+
 ## الخصوصية والأمان
 
 - يراجع ProveIt فقط: لا يعدّل ولا يودع ولا يتراجع عن تغييرات ولا ينشر.
@@ -176,7 +180,12 @@ flowchart TD
 | لا توجد ملفات متغيرة | العمل مودع بالفعل: `/proveit:verify against <branch or commit>` |
 | استُخدمت نقطة أساس خاطئة | `/proveit:baseline list` ثم `/proveit:verify --baseline <id>` |
 | تغير المشروع بعد بدء المراجعة | عُدّلت ملفات أثناء المراجعة أو كتبها اختبار. أعد التحقق |
+| "Read-only file system" لمجلد البيانات | بيئة Bash المعزولة في Claude Code مفعلة. أضف `~/.local/state/proveit` إلى `sandbox.filesystem.allowWrite` في الإعدادات |
 | متطلب UNVERIFIED والكود يبدو سليماً | لا يوجد دليل تنفيذ. اسمح بأمر الاختبار أو شغّل `/proveit:functional` |
+
+## نتائج القياس
+
+في جلسات فعلية على 31 مشروعاً صغيراً مصطنعاً، لم يعتمد ProveIt أياً من المشاريع الـ21 المعيبة أو غير القابلة للتحقق، ورفض 3 من 10 مشاريع صحيحة. العينة صغيرة. المنهج والأرقام والحدود في [نتائج التقييم](docs/evaluation-results.md)، ونتيجة مراجعة ProveIt لنفسه في [التحقق الذاتي](docs/self-verification.md).
 
 ## المساهمة والاختبارات
 

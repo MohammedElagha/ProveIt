@@ -28,11 +28,11 @@ class StructureTest(unittest.TestCase):
     def test_manifests(self):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
-        self.assertEqual((plugin["name"], plugin["version"]), ("proveit", "1.0.0"))
+        self.assertEqual((plugin["name"], plugin["version"]), ("proveit", "1.0.1"))
         self.assertEqual(market["plugins"][0]["name"], plugin["name"])
         self.assertIs(plugin["userConfig"]["automation"]["default"], False)
         self.assertEqual(subprocess.check_output(CLI + ["--version"]).decode().strip(), plugin["version"])
-        self.assertIn("## 1.0.0", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertIn("## 1.0.1", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_skills_and_agents(self):
         self.assertEqual({p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}, SKILLS)
@@ -90,6 +90,28 @@ class StructureTest(unittest.TestCase):
         for groups in hooks.values():
             for hook in groups[0]["hooks"]:
                 self.assertEqual((hook["command"], hook["args"]), ("python3", ["${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py", "hook"]))
+
+
+class ReviewRulesTest(unittest.TestCase):
+    """Rules that reviewers got wrong in real runs because the references did not state them."""
+
+    def reference(self, name):
+        return (ROOT / "references" / (name + ".md")).read_text(encoding="utf-8")
+
+    def test_rules_are_stated(self):
+        self.assertIn("A claim is a confirmed finding only if you showed that it is false", self.reference("policies"))
+        self.assertIn("something that worked before the change and no longer does is `regression` in every review", self.reference("contracts"))
+        self.assertIn("`assessments`, `checks` and `findings` are always present", self.reference("contracts"))
+        self.assertIn("an entry in a changelog it already keeps", self.reference("scope-review"))
+        self.assertIn("New tests that only cover requested behavior belong here", self.reference("scope-review"))
+        self.assertIn("If it only breaks on input built to break it", self.reference("requirements-review"))
+
+
+class EvalSuiteTest(unittest.TestCase):
+    def test_runtime_folders_do_not_look_like_eval_results(self):
+        # `claude plugin eval` hides every folder that holds a report.html, so the report could not be built there.
+        for folder in ("templates", "references", "schemas", "scripts"):
+            self.assertEqual([], [str(p) for p in (ROOT / folder).rglob("report.html")])
 
 
 class DocumentationTest(unittest.TestCase):

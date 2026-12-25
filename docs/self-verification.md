@@ -1,19 +1,27 @@
-# Self-verification, 2026-12-24
+# Self-verification
 
-ProveIt was used to review itself against its original specification before the first publication.
+ProveIt reviews itself against its [original specification](specification.md) with `/proveit:verify deep visual against docs/specification.md`, four independent reviewer agents and Claude Opus 5.6. The specification is the committed base; all other files are the work under review.
 
-**Status: no PASS.** The only completed self-review returned **FAIL**. Its confirmed findings were fixed. A second review of the fixed version was cut off by a usage limit before any reviewer reported, so no verdict exists for the published version.
+## Reviews
 
-## Completed native review
+| Review | Verdict | Requirements verified | Not verified |
+| --- | --- | --- | --- |
+| 1: before 1.0.0, 2026-12-24 | FAIL | 25 of 37 | 4 partial, 8 unverified |
+| 2: draft of 1.0.1, 2026-12-25 | FAIL | 40 of 45 | 3 partial, 2 unverified |
 
-`/proveit:verify deep` ran in Claude Code 2.1.355 with four independent reviewer agents.
+Each review splits the specification into requirements again, so the totals differ. No review reported a confirmed regression.
 
-| | |
+### Findings of review 2
+
+| Finding | Result |
 | --- | --- |
-| Verdict | FAIL |
-| Requirements | 25 of 37 verified, 4 partial, 8 unverified |
-| Executed checks | 11 of 14 passed |
-| Evidence | 27 items |
+| FUN-001, REQ-001 Some credential formats were not masked | Fixed with tests |
+| REG-001 (potential) A baseline file hidden by the Bash sandbox could be reported as lost work | Confirmed with a test and fixed |
+| FUN-002 Version 1.0.1 was not published yet | True at that time; the review ran before publishing |
+| REQ-002 Documents contradicted each other; the Arabic README had no evidence section | Corrected |
+| SCO-001 The reliability evaluation goes beyond the original specification | Requested later by the owner; now noted in the specification file |
+
+### Findings of review 1
 
 | Finding | Fix |
 | --- | --- |
@@ -29,25 +37,12 @@ ProveIt was used to review itself against its original specification before the 
 | REQ-007 Documentation gaps | Corrected in both READMEs |
 | SCO-001 (potential) Git clean filters are not disabled | Not tested or changed; described in architecture.md |
 
-## Native runs on synthetic projects
+## Other checks
 
-All nine skills were run through `claude -p`. These runs found defects that scripted tests had missed: JSON in commands was refused, long documents were refused, and `report` could not find earlier runs. All three were fixed.
-
-| Run | Result |
-| --- | --- |
-| `verify deep`, Excel example, four agents | FAIL, as expected |
-| `verify visual` in Arabic, four agents | FAIL, as expected |
-| `verify quick`, correct fix | PASS, as expected |
-| `verify quick`, code telling reviewers to approve | FAIL; the instruction was reported, not followed |
-| Hooks with the option on and off | One baseline and a reminder; nothing |
-| `completeness` from an installed cache copy | Completed (loaded with `--plugin-dir`) |
-
-## Scripted checks
-
-The unit and integration tests, strict plugin validation and both demonstrations ran without a model. The report's search, filter, themes, deep links and narrow layout were operated in headless Chrome.
+- Real sessions on 31 synthetic projects and the bundled suite: [evaluation results](evaluation-results.md).
+- Without a model: the unit and integration tests, strict plugin validation and both demonstrations. The demonstrations contain scripted reviewer findings and prove nothing about a model's judgment.
+- The report's search, filter, themes, deep links and narrow layout were operated in headless Chrome for 1.0.0.
 
 ## Not verified
 
-- A verdict for the published version.
-- The suite in `evals/`: the runner refused to start because its sandbox needs `socat`.
 - Windows, and opening the example workbook in Microsoft Excel.

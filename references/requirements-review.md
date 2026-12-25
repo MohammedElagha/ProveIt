@@ -17,4 +17,6 @@ Look for:
 
 PARTIAL means some of the requirement works and you can name what does not. FAIL means it is missing or wrong. For a `forbidden` requirement, search the complete change set, not only the obvious files.
 
+Judge a requirement by input that a real caller, user or stored record can produce, including the boundaries the request implies. If it only breaks on input built to break it, such as a JavaScript Symbol passed as a number, the requirement still holds; report that as a LOW finding or leave it out. When you are not sure whether the input is realistic, treat it as realistic.
+
 Use category `requirement` and ids `REQ-…`, `RC-…`.

@@ -8,7 +8,7 @@ MASK = "[REDACTED:%s]"
 
 _KEYWORDS = (
     r"pass(?:word|wd|phrase)?|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|"
-    r"client[_-]?secret|auth(?:orization)?(?![a-z])|credential|session[_-]?id|cookie|dsn|signing[_-]?key"
+    r"client[_-]?secret|app[_-]?key|auth(?:orization)?(?![a-z])|credential|session[_-]?id|cookie|dsn|signing[_-]?key"
 )
 
 _RULES = [
@@ -24,6 +24,15 @@ _RULES = [
     ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_-]{16,}")),
 ]
 _BEARER = re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9+/._~=-]{8,}", re.I)
+# Other Authorization schemes: the value runs to the closing quote or the end of the line. Templates are not values.
+_SCHEME_NAMES = ("bearer", "basic", "token", "apikey", "api-key", "digest", "negotiate", "ntlm", "hawk")
+_SCHEME_HEAD = (r"\b((?:Proxy-)?Authorization[\"']?\s{0,8}(?::|=>|=(?!=))\s{0,8}%s"
+                r"(?:Token|Api-?Key|Digest|Negotiate|NTLM|Hawk|AWS4-HMAC-SHA256)[ \t]{1,8})(?![\[{$<%%\"'])")
+_SCHEMES = [re.compile(_SCHEME_HEAD % quote + r"[^\n%s]{1,4096}" % quote, re.I) for quote in ("", "'", '"')]
+_COOKIE = re.compile(r"\b((?:Set-)?Cookie[\"']?\s{0,8}:\s{0,8}[\"']?)([^\n\"']{1,8192})", re.I)
+_COOKIE_VALUE = re.compile(r"(?P<name>[^\s=;]{1,256})=(?P<val>[^;\s]{1,4096})")
+_COOKIE_ATTRIBUTE = re.compile(r"path|domain|expires|max-age|samesite|priority|version", re.I)
+_CURL_USER = re.compile(r"(\bcurl\b[^\n]{0,500}?\s(?:-u|--user)[ \t=]{0,8}[\"']?[^\s:\"']{1,128}:)([^\s\"'$<\[][^\s\"']{0,512})")
 _URL_CRED = re.compile(r"\b([a-z][a-z0-9+.-]{0,30}://)([^\s/@:]{0,256}):([^\s/@]{1,512})@", re.I)
 # key = value, "key": "value", KEY=value. The value may be quoted. Matching starts at the keyword
 # and every repetition is bounded, so long unbroken output cannot cause quadratic matching.
@@ -65,14 +74,25 @@ def redact(text: str, personal: bool = True):
         counts[kind] = counts.get(kind, 0) + 1
         return MASK % kind
 
+    def cookie(match):
+        if _COOKIE_ATTRIBUTE.fullmatch(match.group("name")) or match.group("val")[0] in "[{$<":
+            return match.group(0)
+        return "%s=%s" % (match.group("name"), mark("secret"))
+
     for kind, pattern in _RULES:
         text = pattern.sub(lambda m, k=kind: mark(k), text)
     text = _BEARER.sub(lambda m: "%s %s" % (m.group(1), mark("credential")), text)
+    for pattern in _SCHEMES:
+        text = pattern.sub(lambda m: m.group(1) + mark("credential"), text)
+    text = _COOKIE.sub(lambda m: m.group(1) + _COOKIE_VALUE.sub(cookie, m.group(2)), text)
+    text = _CURL_USER.sub(lambda m: m.group(1) + mark("credential"), text)
     text = _URL_CRED.sub(lambda m: "%s%s@" % (m.group(1), mark("credential")), text)
 
     def assign(match):
         value = match.group("val")
-        if _HARMLESS.match(value) or _CODE.fullmatch(value) or value.lower() in ("bearer", "basic"):
+        # DB_PASSWORD=some_words is an environment line, not code, so only the harmless forms are kept there.
+        environment = match.group("sep") == "=" and match.group("key").isupper()
+        if _HARMLESS.match(value) or (_CODE.fullmatch(value) and not environment) or value.strip("\"' ").lower() in _SCHEME_NAMES:
             return match.group(0)
         quote = value[0] if value[0] in "\"'" else ""
         return match.group("key") + match.group("sep") + quote + mark("secret") + quote
@@ -98,8 +118,14 @@ def redact_command(command):
     """Redact an argument list, including a secret that is its own argument after an option."""
     shown = []
     for index, word in enumerate(command):
-        secret = index and _OPTION_ONLY.fullmatch(command[index - 1]) and not word.startswith("-")
-        shown.append(MASK % "secret" if secret else redact(word)[0])
+        before = command[index - 1] if index else ""
+        user, colon, password = word.partition(":")
+        if _OPTION_ONLY.fullmatch(before) and not word.startswith("-"):
+            shown.append(MASK % "secret")
+        elif before in ("-u", "--user") and PurePosixPath(command[0]).name == "curl" and password:
+            shown.append(user + colon + MASK % "credential")
+        else:
+            shown.append(redact(word)[0])
     return shown
 
 

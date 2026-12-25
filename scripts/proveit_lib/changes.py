@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Tuple
 
 from . import signals
 from .baseline import repo_status, resolve_roots, snapshot_directory
-from .fingerprint import LARGE_BYTES, fingerprint
+from .fingerprint import LARGE_BYTES, fingerprint, is_placeholder
 from .gitutil import head_commit, resolve_commit, run_git, split_z
 from .redact import is_sensitive_path, redact
 from .util import ProveItError, clean_text
@@ -134,7 +134,7 @@ def _attribute(root, rows: List[Dict], base_repo: Dict) -> List[Dict]:
     created = {fingerprint(root, r["path"])["id"]: r for r in rows if r.get("untracked")}
     for path, old in sorted(prior.items()):
         now = _current_id(root, path, old)
-        if path in seen or now == old["id"]:
+        if path in seen or now == old["id"] or is_placeholder(root, path):  # hidden by the Bash sandbox, not lost
             continue
         moved = created.get(old["id"])
         if now == "missing" and moved and moved["path"] not in prior:
@@ -184,7 +184,11 @@ def _collect_git(root: Path, base_repo: Optional[Dict], ref: Optional[str]) -> D
                       "cannot be confirmed.")
     rows = _parse_raw(run_git(root, _DIFF + ["--raw", "--no-abbrev", "-z", base, "--"]))
     stats = _parse_numstat(run_git(root, _DIFF + ["--numstat", "-z", base, "--"]))
-    status = {e["path"]: e for e in repo_status(root)}
+    placeholders: List[str] = []
+    status = {e["path"]: e for e in repo_status(root, placeholders)}
+    if placeholders:
+        limits.append("Skipped %d untracked paths that the Bash sandbox hides behind /dev/null: %s%s." % (
+            len(placeholders), ", ".join(placeholders[:5]), ", ..." if len(placeholders) > 5 else ""))
     tracked = {r["path"] for r in rows}
     rows += [{"path": p, "status": "A", "untracked": True} for p, e in status.items()
              if e.get("untracked") and p not in tracked]

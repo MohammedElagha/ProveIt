@@ -4,9 +4,11 @@ import stat
 import subprocess
 import sys
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from helpers import CLI, Sandbox, files_of, signal_kinds
-from proveit_lib import baseline, changes, gitutil
+from proveit_lib import baseline, changes, fingerprint, gitutil
 from proveit_lib.util import ProveItError
 
 
@@ -218,6 +220,49 @@ class BaselineTest(Sandbox):
         repo = self.repo()
         self.git(repo, "remote", "add", "origin", "https://user:pw123456@example.com/x.git")
         self.assertEqual(baseline.capture([repo])["repositories"][0]["remotes"]["origin"], "https://example.com/x.git")
+
+
+@unittest.skipIf(os.name == "nt", "the Bash sandbox and /dev/null devices do not exist on Windows")
+class BashSandboxTest(Sandbox):
+    """Claude Code's Bash sandbox mounts /dev/null over protected paths, and Git lists them as untracked."""
+
+    def test_only_the_null_device_is_a_placeholder(self):
+        repo = self.repo({"a.py": "a = 1\n", "empty.py": ""})
+        os.symlink(os.devnull, str(repo / "link"))
+        self.assertTrue(fingerprint.is_placeholder(Path("/dev"), "null"))
+        self.assertFalse(fingerprint.is_placeholder(Path("/dev"), "zero"))
+        for name in ("a.py", "empty.py", "link", "missing"):
+            self.assertFalse(fingerprint.is_placeholder(repo, name), name)
+
+    def test_placeholders_are_not_changes_and_are_disclosed(self):
+        repo = self.repo({"a.py": "a = 1\n", ".mcp.json": "{}\n"})
+        clean = changes.workspace_id([repo])
+        self.write(repo, {".bashrc": "", ".mcp.json": "[]\n"})
+        with mock.patch.object(baseline, "is_placeholder", lambda root, rel: rel in (".bashrc", ".mcp.json")):
+            found = changes.collect([repo])
+            self.assertEqual([".mcp.json"], list(files_of(found)))  # tracked files always count
+            self.assertIn(".bashrc", " ".join(found["repositories"][0]["limitations"]))
+            self.write(repo, {".mcp.json": "{}\n"})
+            self.assertEqual(clean, changes.workspace_id([repo]))
+
+    def test_a_hidden_baseline_file_is_not_lost_work(self):
+        repo = self.repo({"a.py": "a = 1\n"})
+        self.write(repo, {".mcp.json": "{}\n"})
+        captured = baseline.load(baseline.capture([repo])["id"])
+        hidden = lambda root, rel: rel == ".mcp.json"
+        self.write(repo, {".mcp.json": ""})  # what the masked path looks like to the fingerprint: different content
+        with mock.patch.object(baseline, "is_placeholder", hidden), mock.patch.object(changes, "is_placeholder", hidden):
+            self.assertEqual({}, files_of(changes.collect([repo], captured)))
+        self.assertEqual([".mcp.json"], list(files_of(changes.collect([repo], captured))))
+
+    def test_an_unwritable_state_folder_is_explained(self):
+        repo, blocked = self.repo({"a.py": "a = 1\n"}), self.tmp / "blocked"
+        blocked.mkdir(mode=0o500)
+        if os.access(str(blocked), os.W_OK):
+            self.skipTest("running as a user who ignores permissions")
+        out = self.cli("start", cwd=repo, code=2, env={"PROVEIT_STATE_DIR": str(blocked / "state")})
+        self.assertIn("sandbox.filesystem.allowWrite", out)
+        self.assertIn("PROVEIT_STATE_DIR", out)
 
 
 class ReferenceTest(Sandbox):

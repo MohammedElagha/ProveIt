@@ -77,11 +77,12 @@ findings:
     recommended_action: Build the export from the unpaginated query
 limitations: []
 ```
+- `assessments`, `checks` and `findings` are always present; write `[]` when there are none.
 - Every finding needs id, category, severity, state, title, actual, confidence and recommended_action. Every check needs id, name, kind, status and basis.
 - Finding ids: `REQ-001`, `SCO-001`, `FUN-001`, `REG-001`. Check ids: `RC-01`, `SC-01`, `FC-01`, `GC-01`. Use the prefix of your own review.
 - `status`: PASS, FAIL, PARTIAL, UNVERIFIED, BLOCKED, NOT_APPLICABLE (explain it in `notes`)
 - `severity`: CRITICAL, HIGH, MEDIUM, LOW, INFO. `state`: confirmed, potential, pre_existing, unverified. `confidence`: high, medium, low
-- `category`: requirement, scope, functional, regression, security, evidence
+- `category`: requirement, scope, functional, regression, security, evidence. It says what is wrong, not who found it: something that worked before the change and no longer does is `regression` in every review, with your own id prefix. Merge duplicates into the regression.
 - check `kind`: build, static, unit, integration, e2e, api, browser, manual, reconciliation, benchmark, other
 - check `status`: passed, failed, error, skipped, not_run. `basis`: executed, inspected, inferred
 - Set `pre_existing_failure: true` on a check that also failed before the task, and only if you showed that.

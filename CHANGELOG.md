@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1 - 2026-12-25
+
+Fixes for defects found by running the evaluation suite and 31 reliability scenarios.
+
+- With Claude Code's Bash sandbox on, its placeholder files were reported as unrequested changes. They are now skipped, and the report says so.
+- More credential formats are masked: other Authorization schemes, cookies, `curl -u`, `APP_KEY`, and unquoted passwords made of words.
+- An unwritable state folder is explained, with the setting that fixes it.
+- Reports could not be built inside `claude plugin eval`, which hides folders that contain a `report.html`. The template is now `page.html`.
+- Without a regression review, reports say "not reviewed separately" instead of zero regressions.
+- Review rules: a regression is labeled as one by every reviewer; a claim nobody can check is unverified, not a confirmed defect; contrived input does not fail a requirement; changelog entries and tests that belong to the requested change are not unrequested; empty lists must be written out.
+- Added the original specification, the reliability evaluation and its results.
+
 ## 1.0.0 - 2026-12-24
 
 First release.

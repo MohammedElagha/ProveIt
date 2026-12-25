@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from proveit_lib import VERSION, arguments, automation, baseline, changes, document, evidence, report, runs, stack  # noqa: E402
 from proveit_lib.gitutil import discover, git_available  # noqa: E402
 from proveit_lib.redact import redact  # noqa: E402
-from proveit_lib.util import ProveItError, clean_text, one_line, read_json, state_dir  # noqa: E402
+from proveit_lib.util import ProveItError, clean_text, explain_os_error, one_line, read_json, state_dir  # noqa: E402
 
 REFERENCES = Path(__file__).resolve().parents[1] / "references"
 
@@ -316,7 +316,7 @@ def main(argv=None) -> int:
     except BrokenPipeError:
         return 0
     except OSError as exc:
-        sys.stderr.write("proveit: %s\n" % clean_text(exc))
+        sys.stderr.write("proveit: %s\n" % clean_text(explain_os_error(exc)))
     return 2
 
 

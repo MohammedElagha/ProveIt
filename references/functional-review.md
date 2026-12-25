@@ -11,7 +11,7 @@ Question: does it actually work when it runs?
 4. Test the behavior the user asked for, not only the existing suite. A small script that calls the real code with chosen input is often the strongest evidence. Label invented input with `--synthetic`.
 5. If a check fails, find out whether it also failed before the task (temporary worktree or copy of the base commit) before blaming the change. If you cannot tell, say so.
 
-Choose the checks this change needs: happy path; boundaries (0, 1, many, exactly one page, last page); empty and invalid input; permission denied; error path; data written correctly. Skip what does not apply. Do not run the entire suite for a trivial change.
+Choose the checks this change needs: happy path; boundaries (0, 1, many, exactly one page, last page); empty and invalid input; permission denied; error path; data written correctly. Skip what does not apply, and use input that can really occur: a required check must not depend on input built to break the code. Do not run the entire suite for a trivial change.
 
 ## By kind of work
 | Work | Demonstrate |

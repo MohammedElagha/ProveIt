@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from . import VERSION
-from .fingerprint import fingerprint, walk_files
+from .fingerprint import fingerprint, is_placeholder, walk_files
 from .gitutil import discover, find_root, git_available, head_commit, run_git, split_z
 from .redact import redact, redact_tree, strip_url_credentials
 from .util import (ProveItError, check_id, create_exclusive, dump_json, new_id, now_iso,
@@ -43,8 +43,16 @@ def parse_status(text: str) -> List[Dict]:
     return entries
 
 
-def repo_status(root) -> List[Dict]:
-    return parse_status(run_git(root, ["status", "--porcelain=v2", "-z", "--untracked-files=all"]))
+def repo_status(root, skipped: Optional[List[str]] = None) -> List[Dict]:
+    """Current status. Untracked sandbox placeholders are left out and added to `skipped`."""
+    entries = []
+    for entry in parse_status(run_git(root, ["status", "--porcelain=v2", "-z", "--untracked-files=all"])):
+        if entry.get("untracked") and is_placeholder(root, entry["path"]):
+            if skipped is not None:
+                skipped.append(entry["path"])
+        else:
+            entries.append(entry)
+    return entries
 
 
 def snapshot_repo(root: Path) -> Dict:

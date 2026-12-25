@@ -185,7 +185,7 @@ Off by default. If you turn on **Automatic baseline and reminder** in the plugin
 
 ## Limitations
 
-- Reviewers are language models. They can miss problems or misjudge them. The scripts make their claims checkable, not infallible.
+- Reviewers are language models. They can miss problems or misjudge them, and strict reviews sometimes reject correct work over an edge case; see the [measured results](docs/evaluation-results.md). The scripts make their claims checkable, not infallible.
 - "After the baseline" does not prove who made a change. If you edit files during the task, those edits look like task changes.
 - If a file was already modified at the baseline and changes again, the two sets of edits cannot be separated.
 - Files ignored by Git are not tracked.
@@ -204,11 +204,16 @@ Off by default. If you turn on **Automatic baseline and reminder** in the plugin
 | The wrong baseline was used | `/proveit:baseline list`, then `/proveit:verify --baseline <id>` |
 | "The workspace changed after this review started" | Files changed during the review, or a test wrote files. Verify again |
 | A requirement is UNVERIFIED although the code looks right | No executed evidence. Allow the test command, or run `/proveit:functional` |
+| "Read-only file system" or "Permission denied" for the state folder | Claude Code's Bash sandbox is on. Add `~/.local/state/proveit` to `sandbox.filesystem.allowWrite` in your settings |
 | Many permission prompts for tests | Add allow rules for your own test commands in Claude Code settings |
+
+## Measured results
+
+In real sessions on 31 small synthetic projects, ProveIt approved none of the 21 faulty or unverifiable ones and rejected 3 of the 10 correct ones. The sample is small. Method, numbers and limits: [evaluation results](docs/evaluation-results.md).
 
 ## Self-verification
 
-ProveIt reviewed itself and returned FAIL; the findings were fixed, but the repeat review did not finish. See the [results](docs/self-verification.md).
+ProveIt also reviews itself against its original specification. The reviews, their verdicts and the fixes are in [self-verification](docs/self-verification.md).
 
 ## Contributing
 

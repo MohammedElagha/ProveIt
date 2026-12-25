@@ -100,6 +100,17 @@ class ReportTest(Sandbox):
                 self.assertIn("**%s**" % word, report.markdown(data))
                 self.assertIn(": %s\n" % word, report.terminal(data))
 
+    def test_a_missing_regression_review_is_not_reported_as_zero_regressions(self):
+        for language, words in (("en", "not reviewed separately"), ("ar", "لم تُراجع بشكل منفصل")):
+            data = done(language=language)
+            self.assertNotIn(words, report.terminal(data))
+            data["process"] = dict(data["process"], reviewed=["requirements", "scope", "functional"])
+            for text in (report.terminal(data), report.markdown(data), report.html_report(data)):
+                self.assertIn(words, text)
+        data = done(findings=[finding(category="regression")])
+        data["process"] = dict(data["process"], reviewed=["requirements", "scope", "functional"])
+        self.assertRegex(report.terminal(data), "1 confirmed.*not reviewed separately")
+
     def test_arabic_is_right_to_left(self):
         page = report.html_report(done(language="ar", findings=[finding(title="خلل")]))
         self.assertIn('<html lang="ar" dir="rtl">', page)

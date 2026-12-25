@@ -68,6 +68,15 @@ def fingerprint(root: Path, rel: str) -> Dict:
                 executable=bool(info.st_mode & 0o111))
 
 
+def is_placeholder(root: Path, rel: str) -> bool:
+    """True for a /dev/null device, which Claude Code's Bash sandbox mounts over protected paths."""
+    try:
+        info = os.lstat(str(Path(root) / rel))
+        return stat.S_ISCHR(info.st_mode) and info.st_rdev == os.stat(os.devnull).st_rdev
+    except OSError:
+        return False
+
+
 def walk_files(root: Path) -> Tuple[Dict[str, Dict], bool]:
     """Fingerprint a plain directory (used when Git is unavailable)."""
     result: Dict[str, Dict] = {}
@@ -78,7 +87,8 @@ def walk_files(root: Path) -> Tuple[Dict[str, Dict], bool]:
             if len(result) >= MAX_FILES:
                 return result, True
             rel = os.path.relpath(os.path.join(current, name), str(root)).replace(os.sep, "/")
-            result[rel] = fingerprint(root, rel)
+            if not is_placeholder(root, rel):
+                result[rel] = fingerprint(root, rel)
     return result, False
 
 
