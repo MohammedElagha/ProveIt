@@ -35,8 +35,22 @@ claude --plugin-dir .                      # try it in a session; /reload-plugin
 `tests/` holds deterministic tests. They show that the scripts work, not that a model reasons well. `evals/` holds model-based scenarios for `claude plugin eval`. They use your model access, cost tokens and vary between runs, so CI does not run them:
 
 ```bash
-claude plugin eval . --scaffold --allow-tools "Bash(python3 *)" --runs 1
+mkdir -p ~/.cache/proveit-eval
+TMPDIR=~/.cache/proveit-eval claude plugin eval . --scaffold --allow-tools Bash --ablation none --runs 1
 ```
+
+On Linux the runner needs `bubblewrap` and `socat`. `TMPDIR` must point outside `/tmp`: the runner makes `/tmp` read-only, and its workspace would be inside it. Folders that hold a `report.html` are hidden from the run as old results, so do not put one next to runtime files. The runner stops when the first turn ends, before background subagents report. That is why `excel-export` disables the `Agent` tool.
+
+`evals/reliability/` measures verdicts on 31 projects with outcomes fixed in advance, using real sessions:
+
+```bash
+cd evals/reliability
+python3 run.py check                  # prove the scenarios without a model
+python3 run.py run --model sonnet     # resumes where it stopped
+python3 run.py score
+```
+
+Add `--laravel DIR`, a fresh `composer create-project laravel/laravel` folder, to include the Laravel scenarios. Go must be on the `PATH`. Never change a scenario or its expected outcome because of a result; see [evaluation-results.md](docs/evaluation-results.md).
 
 After changing reports, refresh the samples (delete the old folders first):
 
