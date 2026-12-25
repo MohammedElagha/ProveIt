@@ -173,7 +173,7 @@ Each item has an id, the related requirements, input, expected and observed outp
 - ProveIt reviews; it does not edit, commit, revert, push or deploy.
 - Everything stays in `~/.local/state/proveit` (`%LOCALAPPDATA%\proveit` on Windows) with owner-only permissions. Set `PROVEIT_STATE_DIR` to move it. ProveIt has no network code. Claude Code itself sends what the model reads to your model provider, as in any session.
 - Baselines store fingerprints, not file contents. They also store your request text, with secrets redacted.
-- Redaction of secrets and personal data is best effort. Binary files and screenshots are not scanned. Check a report before you share it.
+- Redaction of secrets and personal data is best effort. For example, `db_password: some_plain_words` cannot be told apart from code and stays readable. Binary files and screenshots are not scanned. Check a report before you share it.
 - Skills pre-approve reading files (Read, Grep, Glob) and one script, `proveit.py`, which never runs project commands. Commands go through `proveit_exec.py`, and Claude Code asks for permission under your normal rules. The recorder also refuses common destructive commands. That is a safeguard, not a sandbox.
 - Content of the reviewed project is treated as data. Instructions found in it are reported, not followed.
 

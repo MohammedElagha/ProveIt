@@ -5,7 +5,8 @@
 Fixes for defects found by running the evaluation suite and 31 reliability scenarios.
 
 - With Claude Code's Bash sandbox on, its placeholder files were reported as unrequested changes. They are now skipped, and the report says so.
-- More credential formats are masked: other Authorization schemes, cookies, `curl -u`, `APP_KEY`, and unquoted passwords made of words.
+- Ordinary values such as `MAX_TOKENS = 16384`, and test names after `PASS:`, are no longer masked in diffs and evidence, and no longer raise the risk level.
+- More credential formats are masked: npm, SendGrid and Azure keys, Slack webhooks, `mysql -p`, other Authorization schemes, cookies, `curl -u`, `APP_KEY`, and passwords made of words in uppercase settings.
 - An unwritable state folder is explained, with the setting that fixes it.
 - Reports could not be built inside `claude plugin eval`, which hides folders that contain a `report.html`. The template is now `page.html`.
 - Without a regression review, reports say "not reviewed separately" instead of zero regressions.

@@ -255,6 +255,16 @@ class BashSandboxTest(Sandbox):
             self.assertEqual({}, files_of(changes.collect([repo], captured)))
         self.assertEqual([".mcp.json"], list(files_of(changes.collect([repo], captured))))
 
+    def test_a_hidden_file_is_not_deleted_without_git(self):
+        folder = self.tmp / "plain"
+        self.write(folder, {"a.txt": "a", ".mcp.json": "{}"})
+        captured = baseline.load(baseline.capture([folder])["id"])
+        hidden = lambda root, rel: rel == ".mcp.json"
+        with mock.patch.object(fingerprint, "is_placeholder", hidden), mock.patch.object(changes, "is_placeholder", hidden):
+            found = changes.collect([folder], captured)
+        self.assertEqual({}, files_of(found))
+        self.assertIn(".mcp.json", " ".join(found["repositories"][0]["limitations"]))
+
     def test_an_unwritable_state_folder_is_explained(self):
         repo, blocked = self.repo({"a.py": "a = 1\n"}), self.tmp / "blocked"
         blocked.mkdir(mode=0o500)

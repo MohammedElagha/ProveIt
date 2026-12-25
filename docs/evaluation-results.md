@@ -33,6 +33,8 @@ Scenarios and runner: [evals/reliability](../evals/reliability). Scores per scen
 | Mean output tokens | 13,479 | 12,102 |
 | Mean tokens read from cache / written to cache | 423,681 / 53,392 | 422,950 / 54,319 |
 
+**Final 1.0.1 code:** only three representative projects were repeated: `go-config-int` PASS, `node-notes-pagination` FAIL, `python-round-average` FAIL, all accepted outcomes. Pending: the other 28, including `node-chunk`, whose false alarm the last rule change addresses. The numbers in the table do not measure that change.
+
 ## The false FAILs
 
 No scenario or expected outcome was changed after a run.
@@ -54,4 +56,4 @@ No scenario or expected outcome was changed after a run.
 
 ## Bundled suite
 
-`claude plugin eval` with the three cases in `evals/`, one run each, Sonnet: 0 of 3 passed at first, because of two defects in ProveIt and one property of the runner (see [CONTRIBUTING.md](../CONTRIBUTING.md)). After the fixes 3 of 3 passed. The graders were not changed.
+`claude plugin eval` with the three cases in `evals/`, one run each, Sonnet: 0 of 3 passed at first, because of two defects in ProveIt and one property of the runner (see [CONTRIBUTING.md](../CONTRIBUTING.md)). After the fixes 3 of 3 passed. The graders were not changed. [Stored scores](../evals/reliability/results/bundled-suite.json).

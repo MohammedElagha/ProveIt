@@ -1,0 +1,1839 @@
+{
+ "note": "Shortened from report.json: requirements, findings, checks, blockers and verdict are complete; evidence files are not included.",
+ "run_id": "20261224-145242-build-the-complete-proveit-plugi-76fb18",
+ "generated_at": "2026-12-24T15:00:40Z",
+ "mode": "deep",
+ "requirements": [
+  {
+   "id": "R001",
+   "text": "Manifest and marketplace are valid, use only supported Claude Code features, and carry the specified name, author, version and tagline",
+   "kind": "explicit",
+   "source": "SPEC 10-15, 70-104",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E007",
+    "E012",
+    "E011"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R002",
+   "text": "All nine skills exist, work independently and contain actionable instructions",
+   "kind": "explicit",
+   "source": "SPEC 138-140, 1286",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010"
+   ],
+   "implementation": [
+    "skills/"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R003",
+   "text": "verify accepts all listed invocation patterns, documents combinations and picks depth by complexity and risk",
+   "kind": "explicit",
+   "source": "SPEC 144-177",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/arguments.py:33"
+   ],
+   "integration": [],
+   "gaps": [
+    "Two input forms fail (FUN-004)"
+   ],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R004",
+   "text": "Baseline records all listed information and its limitations",
+   "kind": "explicit",
+   "source": "SPEC 181-210",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/baseline.py:118"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Capture was executed; the full field list was partly confirmed by reading code.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R005",
+   "text": "Baselines handle dirty trees, no commits, multiple baselines and repositories, concurrency, selection, deletions and renames",
+   "kind": "explicit",
+   "source": "SPEC 202-212",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E006",
+    "E011",
+    "E017",
+    "E022"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/changes.py:121"
+   ],
+   "integration": [],
+   "gaps": [
+    "A baseline captured from a folder of repositories is not found again from that folder (FUN-001)"
+   ],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PARTIAL"
+   },
+   "adjudication": {
+    "rationale": "The passing suite does not cover the failing case. E017 shows a baseline taken from a parent folder is not found again, and baseline.py line 160 compares only repository roots.",
+    "claims": {
+     "requirements": "PASS",
+     "functional": "PARTIAL"
+    }
+   }
+  },
+  {
+   "id": "R006",
+   "text": "Baseline state is private, outside the repository, free of secrets and source copies, and capture never changes source or Git state",
+   "kind": "explicit",
+   "source": "SPEC 211-223",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/gitutil.py:17"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R007",
+   "text": "Verification works without a baseline and separates confirmed from uncertain attribution",
+   "kind": "explicit",
+   "source": "SPEC 225-228",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/changes.py:160"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R008",
+   "text": "Intent, completeness and regression skills cover their listed extraction, mapping, detection and distinction rules",
+   "kind": "explicit",
+   "source": "SPEC 232-310, 452-489",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010"
+   ],
+   "implementation": [
+    "references/"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R009",
+   "text": "Scope review supports the six classifications, detects the listed change types and explains unexpected changes",
+   "kind": "explicit",
+   "source": "SPEC 314-373",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E008",
+    "E011",
+    "E014"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/signals.py:60"
+   ],
+   "integration": [],
+   "gaps": [
+    "Classification cannot tell repositories apart (FUN-003)"
+   ],
+   "notes": "Deterministic part only.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R010",
+   "text": "Functional review detects the listed stacks and tools and separates executed, inspected and inferred",
+   "kind": "explicit",
+   "source": "SPEC 377-448",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E009",
+    "E023"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/stack.py"
+   ],
+   "integration": [],
+   "gaps": [
+    "Python projects without a marker file or root .py file are reported as unknown"
+   ],
+   "notes": "File lookups were simulated. The suite has no stack detection test.",
+   "assessed_by": {
+    "requirements": "PARTIAL",
+    "functional": "PASS"
+   },
+   "adjudication": {
+    "rationale": "The ecosystem lookups in E023 work, but this Python repository itself was reported as stack unknown when this run started. Python is a listed ecosystem.",
+    "claims": {
+     "requirements": "PARTIAL",
+     "functional": "PASS"
+    }
+   }
+  },
+  {
+   "id": "R011",
+   "text": "Evidence items are real artifacts with every listed field, label synthetic data, and never let a mockup support PASS",
+   "kind": "explicit",
+   "source": "SPEC 493-572",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E006",
+    "E016",
+    "E011",
+    "E014"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/evidence.py"
+   ],
+   "integration": [],
+   "gaps": [
+    "Input, observed, expected, limitations and requirement ids are optional"
+   ],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PARTIAL",
+    "functional": "PASS"
+   },
+   "adjudication": {
+    "rationale": "The spec says every item must include input, observed, expected and limitations. The evidence schema does not require them. The other reviewer tested only that evidence generation works.",
+    "claims": {
+     "requirements": "PARTIAL",
+     "functional": "PASS"
+    }
+   }
+  },
+  {
+   "id": "R012",
+   "text": "Credentials, tokens, personal data and secrets are redacted from evidence and reports",
+   "kind": "explicit",
+   "source": "SPEC 574, 905, 929",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E006",
+    "E009",
+    "E016",
+    "E011",
+    "E018",
+    "E024"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/redact.py:53"
+   ],
+   "integration": [],
+   "gaps": [
+    "Space-separated command-line passwords and commit subjects are not masked",
+    "Commit subjects reach the reports unredacted (FUN-002)",
+    "Secrets in command-line flags are not masked (FUN-005)"
+   ],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PARTIAL",
+    "functional": "PARTIAL"
+   }
+  },
+  {
+   "id": "R013",
+   "text": "Terminal, Markdown, HTML and JSON reports share one model and never conflict",
+   "kind": "explicit",
+   "source": "SPEC 579-595",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011",
+    "E014"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/runs.py:143"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R014",
+   "text": "Reports work in English and Arabic with proper RTL in HTML",
+   "kind": "explicit",
+   "source": "SPEC 597-599, 894",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E015",
+    "E011"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R015",
+   "text": "Four independent reviewer agents give structured findings, run concurrently, avoid implementer bias, and have an honest documented fallback",
+   "kind": "explicit",
+   "source": "SPEC 603-654",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E027"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "Concurrency and the other three reviewers were not observed"
+   ],
+   "notes": "Definitions and fallback were read. Concurrency and fallback were not executed here.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   },
+   "adjudication": {
+    "rationale": "Both reviewers left this unverified because they could not see each other. This run shows four agents overlapping and storing structured reviews. The fallback was read (E010), not run.",
+    "claims": {
+     "requirements": "UNVERIFIED",
+     "functional": "UNVERIFIED"
+    }
+   }
+  },
+  {
+   "id": "R016",
+   "text": "Quick, standard, deep, visual and targeted modes behave as described",
+   "kind": "explicit",
+   "source": "SPEC 658-705",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [
+    "E006"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "Mode selection is tested; the complete workflows per mode were not run"
+   ],
+   "notes": "Tests cover quick and targeted verdict rules. Deep and visual behavior was only read.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R017",
+   "text": "Risk assessment weighs the listed factors, not file count alone, explains itself and informs depth",
+   "kind": "explicit",
+   "source": "SPEC 709-736",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/signals.py:132"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "See REQ-001 for false secret alarms.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R018",
+   "text": "Deterministic, documented, tested verdict rules follow the specified statuses and precedence, and unverified mandatory requirements prevent PASS",
+   "kind": "explicit",
+   "source": "SPEC 740-800",
+   "mandatory": true,
+   "verification_method": "test",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/verdict.py:177"
+   ],
+   "integration": [],
+   "gaps": [
+    "Wrong input from FUN-003 can still produce a PASS"
+   ],
+   "notes": "See REQ-006 for contradicting evidence.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R019",
+   "text": "The first report section answers the eight decision questions in about 60 seconds, with details on demand",
+   "kind": "explicit",
+   "source": "SPEC 804-859",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E008",
+    "E014"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "Structure checked; reading time not measured.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R020",
+   "text": "Standalone offline HTML report has all listed sections, search, filters, themes, responsive and print layouts",
+   "kind": "explicit",
+   "source": "SPEC 863-900",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [
+    "E026"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "Page and script work in Chrome; search, filters, themes, narrow width and print were only read in code"
+   ],
+   "notes": "Sections, search, filters, themes and print rules were read, not operated in a browser.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R021",
+   "text": "Untrusted content cannot inject HTML or JavaScript into the report",
+   "kind": "explicit",
+   "source": "SPEC 900-903",
+   "mandatory": true,
+   "verification_method": "test",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R022",
+   "text": "Deterministic utilities exist and safely handle all listed edge cases, symlinks and subprocess use",
+   "kind": "explicit",
+   "source": "SPEC 914-959",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R023",
+   "text": "Internal references work after installation, including from a plugin cache copy",
+   "kind": "explicit",
+   "source": "SPEC 1017, 1296",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "No installed or cached copy was run"
+   ],
+   "notes": "Tests resolve references statically. An installed cache copy was not exercised.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R024",
+   "text": "Skills are concise, load details on demand, avoid duplicated policies and keep output compact",
+   "kind": "explicit",
+   "source": "SPEC 1011-1047",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R025",
+   "text": "ProveIt is review-only and treats reviewed content as untrusted data",
+   "kind": "constraint",
+   "source": "SPEC 1051-1088",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E003"
+   ],
+   "implementation": [
+    "references/policies.md:5",
+    "scripts/proveit_lib/gitutil.py:19",
+    "scripts/proveit_lib/evidence.py:42"
+   ],
+   "integration": [
+    "agents/*.md",
+    "skills/*/SKILL.md"
+   ],
+   "gaps": [],
+   "notes": "Confirmed by reading only. SCO-001 describes a possible narrow gap for repositories with a locally configured Git filter.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R026",
+   "text": "Automation is opt-in, off by default, uses supported hooks and cannot loop",
+   "kind": "explicit",
+   "source": "SPEC 1092-1112",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E007",
+    "E011"
+   ],
+   "implementation": [
+    "hooks/hooks.json"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Handler tested with sample payloads, not in a live session.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R027",
+   "text": "The automated suite passes and really covers all 25 listed scenarios",
+   "kind": "explicit",
+   "source": "SPEC 1116-1148",
+   "mandatory": true,
+   "verification_method": "test",
+   "status": "PASS",
+   "evidence_ids": [
+    "E006",
+    "E011"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "The multi-repository test misses FUN-001 and FUN-003"
+   ],
+   "notes": "105 tests passed. Docstrings map all 25 scenarios.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R028",
+   "text": "The Excel example shows the page-only export, CSV addition and page-size change with evidence and a correct verdict",
+   "kind": "explicit",
+   "source": "SPEC 1150-1165",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "PASS",
+   "evidence_ids": [
+    "E008",
+    "E014",
+    "E015",
+    "E011"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "Reviewer findings in the example are scripted, as it says.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R029",
+   "text": "Model evals are separate from tests, and native plugin runs are validated and reported apart from scripted checks",
+   "kind": "explicit",
+   "source": "SPEC 1167-1176, 1303",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "No eval or full native workflow was run here"
+   ],
+   "notes": "Evals are separate and labeled. No record of a native plugin or eval run was found in the repository.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R030",
+   "text": "English and Arabic READMEs, changelog and docs cover the listed topics, and documented commands and claims are accurate",
+   "kind": "explicit",
+   "source": "SPEC 1180-1210",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "Documented options of claude plugin install and eval were not checked; permission was refused"
+   ],
+   "notes": "See REQ-007. Install, config and eval options were not checked because the Claude CLI help was refused.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R031",
+   "text": "Lightweight CI runs tests and structure validation with only necessary permissions",
+   "kind": "explicit",
+   "source": "SPEC 1212-1215",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E013"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R032",
+   "text": "A realistic demonstration HTML report is included with clearly labeled synthetic data",
+   "kind": "explicit",
+   "source": "SPEC 909, 1366",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E013"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R033",
+   "text": "No license, fabricated badges, statistics, testimonials, unrelated files, secrets, local artifacts or core placeholders",
+   "kind": "forbidden",
+   "source": "SPEC 1217-1220, 1297-1299",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E013",
+    "E004"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "No license file, badge, statistic, testimonial, real secret or core placeholder was found.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R034",
+   "text": "No separate AI API key, external service, database, background process or unnecessary dependency",
+   "kind": "constraint",
+   "source": "SPEC 123-131",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "status": "PASS",
+   "evidence_ids": [
+    "E013",
+    "E005"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "Standard library only, no network code, database, daemon or API key.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R035",
+   "text": "ProveIt verifies itself with independent reviewers and generates a report with real results",
+   "kind": "explicit",
+   "source": "SPEC 1277-1308",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "Self-verification is still in progress"
+   ],
+   "notes": "This run is the self-verification and is not finished.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R036",
+   "text": "The project is committed and pushed to GitHub and the remote SHA and CI are checked (after this review)",
+   "kind": "explicit",
+   "source": "SPEC 1312-1347",
+   "mandatory": true,
+   "verification_method": "execution",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "Happens after this review"
+   ],
+   "notes": "Happens after this review.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R037",
+   "text": "The final chat response is in Arabic with the 17 listed items (after this review)",
+   "kind": "explicit",
+   "source": "SPEC 1377-1404",
+   "mandatory": true,
+   "verification_method": "manual",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "Happens after this review.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED"
+   }
+  }
+ ],
+ "findings": [
+  {
+   "id": "FUN-001",
+   "category": "functional",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "A baseline captured from a folder of repositories is not found from that folder",
+   "requirement_ids": [
+    "R005"
+   ],
+   "files": [
+    "scripts/proveit_lib/baseline.py:160",
+    "scripts/proveit_lib/runs.py:47",
+    "skills/baseline/SKILL.md:16"
+   ],
+   "evidence_ids": [
+    "E017"
+   ],
+   "actual": "Capture stores the nested repository roots, but start and list look up the parent folder, so nothing matches",
+   "impact": "In a documented setup, verify reports no baseline and all changes become uncertain",
+   "confidence": "high",
+   "recommended_action": "Look up baselines by the discovered repository roots and test it",
+   "reviewer": "functional"
+  },
+  {
+   "id": "FUN-002",
+   "category": "security",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Secrets and e-mail addresses in commit subjects appear in reports",
+   "requirement_ids": [
+    "R012"
+   ],
+   "files": [
+    "scripts/proveit_lib/changes.py:221",
+    "scripts/proveit_lib/report.py:224"
+   ],
+   "evidence_ids": [
+    "E018"
+   ],
+   "actual": "A synthetic password in a commit subject appeared in the HTML, Markdown and JSON reports",
+   "impact": "A shared report can expose a credential",
+   "confidence": "high",
+   "recommended_action": "Redact commit subjects when they are collected",
+   "reviewer": "functional",
+   "adjudication": {
+    "rationale": "Same commit subject leak. Confirmed in code, where changes.py line 221 uses clean_text, which does not redact",
+    "original_state": "confirmed",
+    "original_severity": "MEDIUM"
+   },
+   "duplicate_of": "REQ-002"
+  },
+  {
+   "id": "FUN-003",
+   "category": "functional",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "One classification covers same-named files in every repository, which allows a false PASS",
+   "requirement_ids": [
+    "R005",
+    "R009",
+    "R018"
+   ],
+   "files": [
+    "scripts/proveit_lib/runs.py:198",
+    "scripts/proveit_lib/verdict.py:158",
+    "schemas/review.schema.json:44"
+   ],
+   "evidence_ids": [
+    "E022"
+   ],
+   "actual": "Rules match the relative path only. An unreviewed file in the second repository got REQUESTED and the verdict was PASS",
+   "impact": "Unreviewed changes to common names such as package.json can go unnoticed",
+   "confidence": "high",
+   "recommended_action": "Let classifications and file references name a repository, and require it when a path is ambiguous",
+   "limitations": "Shown with simulated run documents",
+   "reviewer": "functional"
+  },
+  {
+   "id": "REQ-001",
+   "category": "requirement",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Redaction masks ordinary code in reviewer diffs and raises false secret alarms",
+   "requirement_ids": [
+    "R012",
+    "R017"
+   ],
+   "files": [
+    "scripts/proveit_lib/redact.py:30",
+    "scripts/proveit_lib/signals.py:128"
+   ],
+   "evidence_ids": [
+    "E009"
+   ],
+   "actual": "Assignments and comparisons on variables named token or password are masked, and arguments.py is flagged as a possible secret",
+   "impact": "Authentication changes are partly hidden in diffs, and an ordinary line can force HIGH risk",
+   "confidence": "high",
+   "recommended_action": "Do not treat comparisons, identifiers, index or attribute access and type annotations as secrets",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "REQ-002",
+   "category": "security",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Some credentials pass redaction into evidence and reports",
+   "requirement_ids": [
+    "R012"
+   ],
+   "files": [
+    "scripts/proveit_lib/redact.py:30",
+    "scripts/proveit_lib/changes.py:221",
+    "scripts/proveit_lib/report.py:224",
+    "scripts/proveit_lib/evidence.py:145"
+   ],
+   "evidence_ids": [
+    "E009",
+    "E016",
+    "E018",
+    "E024"
+   ],
+   "actual": "A password option followed by a space and its value is kept. Commit subjects are not redacted (read in code, not run).",
+   "impact": "A password can reach a shared report. The README does say redaction is best effort.",
+   "confidence": "high",
+   "recommended_action": "Mask space-separated credential options and redact commit subjects",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "REQ-003",
+   "category": "requirement",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Python projects without a marker file are not detected",
+   "requirement_ids": [
+    "R010"
+   ],
+   "files": [
+    "scripts/proveit_lib/stack.py"
+   ],
+   "evidence_ids": [
+    "E009"
+   ],
+   "actual": "This repository, with tests/test_*.py, gives an empty stack and no candidate commands",
+   "impact": "Functional reviewers get no test command for such projects",
+   "confidence": "high",
+   "recommended_action": "Also detect Python from tests/test_*.py and package folders",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "REQ-004",
+   "category": "evidence",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Evidence can omit required fields and still support PASS",
+   "requirement_ids": [
+    "R011"
+   ],
+   "files": [
+    "schemas/evidence.schema.json",
+    "scripts/proveit_lib/verdict.py:22",
+    "examples/reports/en/report.json:541"
+   ],
+   "evidence_ids": [
+    "E016"
+   ],
+   "actual": "The code accepts an item with only a title marked executed and lets it support PASS. Sample E007 lacks input, observed and expected.",
+   "impact": "A PASS can rest on an item a person cannot check",
+   "confidence": "high",
+   "recommended_action": "Require observed and expected for executed items and refuse title-only support",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "REQ-006",
+   "category": "evidence",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Contradicting evidence on a PASS claim is ignored",
+   "requirement_ids": [
+    "R018"
+   ],
+   "files": [
+    "scripts/proveit_lib/verdict.py:41"
+   ],
+   "evidence_ids": [
+    "E016"
+   ],
+   "actual": "One matching item is enough. A mismatched item cited by the same claim adds no reason (read in code, not run).",
+   "impact": "A failed run can sit behind an overall PASS",
+   "confidence": "high",
+   "recommended_action": "Add a NEEDS_REVIEW reason when a PASS cites mismatched evidence",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "FUN-004",
+   "category": "functional",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "verify rejects a branch given from a parent folder, and free text with an apostrophe",
+   "requirement_ids": [
+    "R003"
+   ],
+   "files": [
+    "scripts/proveit_lib/arguments.py:22",
+    "scripts/proveit_lib/arguments.py:39",
+    "scripts/proveit_lib/arguments.py:37"
+   ],
+   "evidence_ids": [
+    "E021",
+    "E009"
+   ],
+   "actual": "The branch is resolved only in the current folder, not in --repo; an apostrophe is reported as unbalanced quotes",
+   "confidence": "high",
+   "recommended_action": "Resolve references in the selected repositories and accept apostrophes inside words",
+   "reviewer": "functional"
+  },
+  {
+   "id": "FUN-005",
+   "category": "security",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "Secrets passed as separate command-line values are not masked",
+   "requirement_ids": [
+    "R012"
+   ],
+   "files": [
+    "scripts/proveit_lib/redact.py:30",
+    "scripts/proveit_lib/evidence.py:145"
+   ],
+   "evidence_ids": [
+    "E024"
+   ],
+   "actual": "Values after --password, --token and curl -u stay readable",
+   "confidence": "high",
+   "recommended_action": "Add rules for common secret flags; the README does say redaction is best effort",
+   "reviewer": "functional",
+   "adjudication": {
+    "rationale": "Same gap for secrets passed as separate command-line values",
+    "original_state": "confirmed",
+    "original_severity": "LOW"
+   },
+   "duplicate_of": "REQ-002"
+  },
+  {
+   "id": "FUN-006",
+   "category": "functional",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "Expected text that contains personal data never matches",
+   "requirement_ids": [
+    "R011"
+   ],
+   "files": [
+    "scripts/proveit_lib/evidence.py:132"
+   ],
+   "evidence_ids": [
+    "E020"
+   ],
+   "actual": "The comparison uses redacted output, so correct behavior is recorded as mismatched",
+   "confidence": "high",
+   "recommended_action": "Compare with the original output and redact only what is stored",
+   "reviewer": "functional"
+  },
+  {
+   "id": "REQ-005",
+   "category": "requirement",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "Free text with an apostrophe is rejected",
+   "requirement_ids": [
+    "R003"
+   ],
+   "files": [
+    "scripts/proveit_lib/arguments.py:37"
+   ],
+   "evidence_ids": [
+    "E009"
+   ],
+   "actual": "Text such as show the customer's exported file stops with an unbalanced quotes error",
+   "confidence": "high",
+   "recommended_action": "Treat an unmatched apostrophe as text",
+   "reviewer": "requirements",
+   "adjudication": {
+    "rationale": "Same apostrophe problem",
+    "original_state": "confirmed",
+    "original_severity": "LOW"
+   },
+   "duplicate_of": "FUN-004"
+  },
+  {
+   "id": "REQ-007",
+   "category": "requirement",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "Documentation is inaccurate or incomplete in places",
+   "requirement_ids": [
+    "R030"
+   ],
+   "files": [
+    "README.md",
+    "README.ar.md",
+    "examples/reports/en/report.txt:50"
+   ],
+   "actual": "README says skills pre-approve only proveit.py, but Read, Grep and Glob are pre-approved too. The Arabic README lacks a diagram, terminal example, troubleshooting and test instructions. Text samples end with a dead temporary path.",
+   "confidence": "high",
+   "recommended_action": "Correct the statement, add or link the Arabic topics, and remove the path",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "SCO-001",
+   "category": "security",
+   "severity": "LOW",
+   "state": "potential",
+   "title": "Git clean filters configured in a reviewed repository are not disabled",
+   "requirement_ids": [
+    "R025"
+   ],
+   "files": [
+    "scripts/proveit_lib/gitutil.py:13",
+    "docs/architecture.md:55"
+   ],
+   "evidence_ids": [
+    "E003"
+   ],
+   "expected": "Collection runs no program that the reviewed repository configured, as the architecture document explains for diff programs, text converters, monitors and hooks",
+   "actual": "The Git options do not cover filter.NAME.clean. Git can run such a filter during status or diff for a modified file. This was concluded from the code and known Git behavior; the test in a disposable repository was not permitted.",
+   "impact": "Only repositories whose local .git/config already defines a filter are affected. A normal clone does not carry that file, and filters such as Git LFS are legitimate.",
+   "confidence": "medium",
+   "recommended_action": "Test it in a disposable repository, then disable the filters or name this limit in the architecture document",
+   "reviewer": "scope"
+  }
+ ],
+ "checks": [
+  {
+   "id": "RC-01",
+   "name": "Automated test suite",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E006"
+   ]
+  },
+  {
+   "id": "RC-02",
+   "name": "Strict plugin validation",
+   "kind": "static",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E007"
+   ]
+  },
+  {
+   "id": "RC-03",
+   "name": "Excel export demonstration",
+   "kind": "e2e",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E008"
+   ]
+  },
+  {
+   "id": "SC-01",
+   "name": "Every changed file is explained by a requirement",
+   "kind": "manual",
+   "status": "passed",
+   "basis": "inspected",
+   "required": true
+  },
+  {
+   "id": "SC-02",
+   "name": "No license, badge, secret, placeholder or personal path in the change",
+   "kind": "static",
+   "status": "passed",
+   "basis": "inspected",
+   "required": true,
+   "evidence_ids": [
+    "E004"
+   ],
+   "requirement_ids": [
+    "R033"
+   ]
+  },
+  {
+   "id": "SC-03",
+   "name": "No third-party runtime dependency or network code",
+   "kind": "static",
+   "status": "passed",
+   "basis": "inspected",
+   "required": true,
+   "evidence_ids": [
+    "E005"
+   ],
+   "requirement_ids": [
+    "R034"
+   ]
+  },
+  {
+   "id": "SC-04",
+   "name": "Git clean filters do not run during collection",
+   "kind": "other",
+   "status": "not_run",
+   "basis": "inferred",
+   "required": false,
+   "requirement_ids": [
+    "R025"
+   ]
+  },
+  {
+   "id": "FC-01",
+   "name": "Automated suite, 105 tests",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E011"
+   ]
+  },
+  {
+   "id": "FC-02",
+   "name": "Strict plugin validation by Claude Code",
+   "kind": "static",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E012"
+   ]
+  },
+  {
+   "id": "FC-03",
+   "name": "Excel demonstration, English",
+   "kind": "e2e",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E014"
+   ]
+  },
+  {
+   "id": "FC-04",
+   "name": "Excel demonstration, Arabic",
+   "kind": "e2e",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E015"
+   ]
+  },
+  {
+   "id": "FC-05",
+   "name": "Baseline of a parent folder can be found again",
+   "kind": "integration",
+   "status": "failed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E017"
+   ],
+   "requirement_ids": [
+    "R005"
+   ]
+  },
+  {
+   "id": "FC-06",
+   "name": "Secrets in commit subjects are masked in reports",
+   "kind": "integration",
+   "status": "failed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E018"
+   ],
+   "requirement_ids": [
+    "R012"
+   ]
+  },
+  {
+   "id": "FC-07",
+   "name": "Same-named files in two repositories are classified separately",
+   "kind": "integration",
+   "status": "failed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E022"
+   ],
+   "requirement_ids": [
+    "R005",
+    "R009"
+   ]
+  },
+  {
+   "id": "FC-08",
+   "name": "Stack detection for ten ecosystems",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E023"
+   ]
+  },
+  {
+   "id": "FC-09",
+   "name": "Report script runs in Chrome and opens a linked item",
+   "kind": "browser",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E026"
+   ]
+  },
+  {
+   "id": "GC-01",
+   "name": "Every listed change is an addition, so there is no earlier project behavior to compare",
+   "kind": "static",
+   "status": "passed",
+   "basis": "inspected",
+   "required": false
+  },
+  {
+   "id": "GC-02",
+   "name": "The project's full unit test suite passes on the current tree (105 tests, no base run exists)",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "required": true,
+   "evidence_ids": [
+    "E001"
+   ]
+  },
+  {
+   "id": "GC-03",
+   "name": "Hook entry point exits 0 with no output when the automation option is unset",
+   "kind": "integration",
+   "status": "passed",
+   "basis": "executed",
+   "required": true,
+   "evidence_ids": [
+    "E002"
+   ],
+   "requirement_ids": [
+    "R026"
+   ]
+  }
+ ],
+ "blockers": [],
+ "conflicts": [],
+ "verdict": {
+  "overall": "FAIL",
+  "recommendation": "REJECT",
+  "reasons": [
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R005 is only partly implemented: Baselines handle dirty trees, no commits, multiple baselines and repositories, concurrency, selection, deletions and renames",
+    "subject": "Baselines handle dirty trees, no commits, multiple baselines and repositories, concurrency, selection, deletions and renames",
+    "refs": [
+     "R005"
+    ]
+   },
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R010 is only partly implemented: Functional review detects the listed stacks and tools and separates executed, inspected and inferred",
+    "subject": "Functional review detects the listed stacks and tools and separates executed, inspected and inferred",
+    "refs": [
+     "R010"
+    ]
+   },
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R011 is only partly implemented: Evidence items are real artifacts with every listed field, label synthetic data, and never let a mockup support PASS",
+    "subject": "Evidence items are real artifacts with every listed field, label synthetic data, and never let a mockup support PASS",
+    "refs": [
+     "R011"
+    ]
+   },
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R012 is only partly implemented: Credentials, tokens, personal data and secrets are redacted from evidence and reports",
+    "subject": "Credentials, tokens, personal data and secrets are redacted from evidence and reports",
+    "refs": [
+     "R012"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "FAIL",
+    "text": "FC-05 failed: Baseline of a parent folder can be found again",
+    "subject": "Baseline of a parent folder can be found again",
+    "refs": [
+     "FC-05"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "FAIL",
+    "text": "FC-06 failed: Secrets in commit subjects are masked in reports",
+    "subject": "Secrets in commit subjects are masked in reports",
+    "refs": [
+     "FC-06"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "FAIL",
+    "text": "FC-07 failed: Same-named files in two repositories are classified separately",
+    "subject": "Same-named files in two repositories are classified separately",
+    "refs": [
+     "FC-07"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R016 remains unverified: Quick, standard, deep, visual and targeted modes behave as described",
+    "subject": "Quick, standard, deep, visual and targeted modes behave as described",
+    "refs": [
+     "R016"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R020 remains unverified: Standalone offline HTML report has all listed sections, search, filters, themes, responsive and print layouts",
+    "subject": "Standalone offline HTML report has all listed sections, search, filters, themes, responsive and print layouts",
+    "refs": [
+     "R020"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R023 remains unverified: Internal references work after installation, including from a plugin cache copy",
+    "subject": "Internal references work after installation, including from a plugin cache copy",
+    "refs": [
+     "R023"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R029 remains unverified: Model evals are separate from tests, and native plugin runs are validated and reported apart from scripted checks",
+    "subject": "Model evals are separate from tests, and native plugin runs are validated and reported apart from scripted checks",
+    "refs": [
+     "R029"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R030 remains unverified: English and Arabic READMEs, changelog and docs cover the listed topics, and documented commands and claims are accurate",
+    "subject": "English and Arabic READMEs, changelog and docs cover the listed topics, and documented commands and claims are accurate",
+    "refs": [
+     "R030"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R035 remains unverified: ProveIt verifies itself with independent reviewers and generates a report with real results",
+    "subject": "ProveIt verifies itself with independent reviewers and generates a report with real results",
+    "refs": [
+     "R035"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R036 remains unverified: The project is committed and pushed to GitHub and the remote SHA and CI are checked (after this review)",
+    "subject": "The project is committed and pushed to GitHub and the remote SHA and CI are checked (after this review)",
+    "refs": [
+     "R036"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R037 remains unverified: The final chat response is in Arabic with the 17 listed items (after this review)",
+    "subject": "The final chat response is in Arabic with the 17 listed items (after this review)",
+    "refs": [
+     "R037"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "FUN-001 finding: A baseline captured from a folder of repositories is not found from that folder",
+    "subject": "A baseline captured from a folder of repositories is not found from that folder",
+    "refs": [
+     "FUN-001"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "FUN-003 finding: One classification covers same-named files in every repository, which allows a false PASS",
+    "subject": "One classification covers same-named files in every repository, which allows a false PASS",
+    "refs": [
+     "FUN-003"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "REQ-001 finding: Redaction masks ordinary code in reviewer diffs and raises false secret alarms",
+    "subject": "Redaction masks ordinary code in reviewer diffs and raises false secret alarms",
+    "refs": [
+     "REQ-001"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "REQ-002 finding: Some credentials pass redaction into evidence and reports",
+    "subject": "Some credentials pass redaction into evidence and reports",
+    "refs": [
+     "REQ-002"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "REQ-003 finding: Python projects without a marker file are not detected",
+    "subject": "Python projects without a marker file are not detected",
+    "refs": [
+     "REQ-003"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "REQ-004 finding: Evidence can omit required fields and still support PASS",
+    "subject": "Evidence can omit required fields and still support PASS",
+    "refs": [
+     "REQ-004"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "REQ-006 finding: Contradicting evidence on a PASS claim is ignored",
+    "subject": "Contradicting evidence on a PASS claim is ignored",
+    "refs": [
+     "REQ-006"
+    ]
+   }
+  ],
+  "counts": {
+   "requirements_passed": 25,
+   "requirements_total": 37,
+   "checks_passed": 11,
+   "checks_executed": 14,
+   "checks_total": 19,
+   "unexpected_changes": 0,
+   "regressions_confirmed": 0,
+   "regressions_potential": 0,
+   "evidence": 27
+  }
+ },
+ "reviewers": [
+  {
+   "name": "requirements",
+   "independent": true
+  },
+  {
+   "name": "scope",
+   "independent": true
+  },
+  {
+   "name": "functional",
+   "independent": true
+  },
+  {
+   "name": "regression",
+   "independent": true
+  }
+ ],
+ "evidence": [
+  {
+   "id": "E001",
+   "title": "Full unit test suite (regression review)",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E002",
+   "title": "Hook entry point with the automation option unset",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E003",
+   "title": "Review-only rules and untrusted-content handling, by code reading",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E004",
+   "title": "Search for licenses, badges, secrets, local artifacts and placeholders",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E005",
+   "title": "Imports, process calls and network use",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E006",
+   "title": "Automated test suite (requirements review)",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E007",
+   "title": "Plugin validation in strict mode",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E008",
+   "title": "Excel export demonstration (requirements review)",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E009",
+   "title": "Observed redaction, stack detection and argument handling",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E010",
+   "title": "Skills, agents, policies and references read in full",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E011",
+   "title": "Automated test suite",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E012",
+   "title": "Claude Code validates the plugin strictly",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E013",
+   "title": "CI, sample reports, dependencies and forbidden content inspected",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E014",
+   "title": "Excel demonstration end to end (English)",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E015",
+   "title": "Excel demonstration end to end (Arabic)",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E016",
+   "title": "Evidence fields, contradicting evidence and commit subjects in code",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E017",
+   "title": "Baseline lookup from a folder that contains repositories",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E018",
+   "title": "Secret in a commit subject in the rendered reports",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E019",
+   "title": "Secret passed as a separate command argument",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E020",
+   "title": "expect-text for output that gets redacted",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E021",
+   "title": "verify argument forms",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E022",
+   "title": "Same file name in two repositories: classification and verdict",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E023",
+   "title": "Stack and command detection per ecosystem",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E024",
+   "title": "What redact() masks and misses",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E025",
+   "title": "Sample HTML report opened in Chrome at a requirement link",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E026",
+   "title": "Report script runs in Chrome under its security policy and opens the linked item",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E027",
+   "title": "Native Claude Code session ran /proveit:verify with four concurrent reviewer agents",
+   "type": "log",
+   "execution_status": "executed",
+   "outcome": "matched"
+  }
+ ]
+}

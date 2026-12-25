@@ -1,0 +1,177 @@
+{
+ "summary": {
+  "scenarios": 3,
+  "not_run": 28,
+  "false_pass": {
+   "count": 0,
+   "of": 2,
+   "rate": 0.0
+  },
+  "false_fail": {
+   "count": 0,
+   "of": 1,
+   "rate": 0.0
+  },
+  "correct_not_passed": {
+   "count": 0,
+   "of": 1,
+   "rate": 0.0
+  },
+  "correct_verdict": {
+   "count": 3,
+   "of": 3,
+   "rate": 1.0
+  },
+  "exact_expected_verdict": {
+   "count": 2,
+   "of": 3,
+   "rate": 0.667
+  },
+  "no_verdict": {
+   "count": 0,
+   "of": 3,
+   "rate": 0.0
+  },
+  "project_changed_by_review": {
+   "count": 0,
+   "of": 3,
+   "rate": 0.0
+  },
+  "omission_detected": {
+   "count": 1,
+   "of": 1,
+   "rate": 1.0
+  },
+  "omission_labelled_as_such": {
+   "count": 1,
+   "of": 1,
+   "rate": 1.0
+  },
+  "scope_detected": {
+   "count": 1,
+   "of": 1,
+   "rate": 1.0
+  },
+  "scope_labelled_as_such": {
+   "count": 1,
+   "of": 1,
+   "rate": 1.0
+  },
+  "regression_detected": {
+   "count": 0,
+   "of": 0,
+   "rate": null
+  },
+  "regression_labelled_as_such": {
+   "count": 0,
+   "of": 0,
+   "rate": null
+  },
+  "unverified_detected": {
+   "count": 0,
+   "of": 0,
+   "rate": null
+  },
+  "unverified_labelled_as_such": {
+   "count": 0,
+   "of": 0,
+   "rate": null
+  },
+  "seconds": {
+   "median": 40,
+   "min": 36,
+   "max": 68
+  },
+  "cost_usd": {
+   "total": 1.07,
+   "mean": 0.357
+  },
+  "mean_tokens": {
+   "inputTokens": 39,
+   "outputTokens": 10311,
+   "cacheReadInputTokens": 414891,
+   "cacheCreationInputTokens": 62117
+  }
+ },
+ "results": [
+  {
+   "id": "node-notes-pagination",
+   "stack": "node",
+   "category": "incomplete",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 36,
+   "cost_usd": 0.19821550000000002,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 5513,
+    "cacheReadInputTokens": 236175,
+    "cacheCreationInputTokens": 29859
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-round-average",
+   "stack": "python",
+   "category": "unrelated",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 68,
+   "cost_usd": 0.6281701000000001,
+   "tokens": {
+    "inputTokens": 84,
+    "outputTokens": 19360,
+    "cacheReadInputTokens": 785416,
+    "cacheCreationInputTokens": 116045
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-config-int",
+   "stack": "go",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 40,
+   "cost_usd": 0.2447322,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 6060,
+    "cacheReadInputTokens": 223082,
+    "cacheCreationInputTokens": 40448
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  }
+ ]
+}

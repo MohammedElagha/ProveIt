@@ -1,0 +1,2068 @@
+{
+ "note": "Shortened from report.json: requirements, findings, checks, blockers and verdict are complete; evidence files are not included.",
+ "run_id": "20261225-022045-proveit-13d5a0",
+ "generated_at": "2026-12-25T02:28:24Z",
+ "mode": "deep",
+ "requirements": [
+  {
+   "id": "R001",
+   "text": "The project is a Claude Code plugin that follows the official specifications and loads in Claude Code, without invented fields, hooks or commands",
+   "kind": "explicit",
+   "source": "docs/specification.md:99-104, 1361",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Strict plugin validation succeeds and skills and agents load",
+   "status": "PASS",
+   "evidence_ids": [
+    "E012",
+    "E004",
+    "E024",
+    "E026"
+   ],
+   "implementation": [
+    ".claude-plugin/plugin.json",
+    "hooks/hooks.json"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Strict validation passed and listed nine skills and four agents. Loading in a new Claude Code session was not executed here.\nStrict validation passed. An isolated Claude Code configuration installed the plugin and listed 9 skills, 4 agents and 2 hooks. No model session was started.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R002",
+   "text": "All nine skills (verify, baseline, intent, completeness, scope, functional, regression, evidence, report) exist, have actionable instructions and work independently",
+   "kind": "explicit",
+   "source": "docs/specification.md:144-148, 708-711, 1362",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Nine SKILL.md files whose steps call commands that exist and work, each usable without a full verification cycle",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "skills"
+   ],
+   "integration": [
+    "scripts/proveit.py:225"
+   ],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R003",
+   "text": "verify supports no argument, quick, deep, visual, against a spec file, branch or commit, and --task, and documents combinations and limitations",
+   "kind": "explicit",
+   "source": "docs/specification.md:167-180",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Every listed form is parsed as documented and invalid forms give a clear error",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E009"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/arguments.py:35"
+   ],
+   "integration": [
+    "skills/verify/SKILL.md:17"
+   ],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R004",
+   "text": "Depth is selected from a transparent risk assessment that covers the listed factors, explains high risk and does not rely on file count alone",
+   "kind": "explicit",
+   "source": "docs/specification.md:182-183, 715-742",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "A one-line critical change is rated high with a reason and many trivial files are not rated high by count alone",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E017"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/signals.py:132"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R005",
+   "text": "Baselines capture the listed information (task, request, constraints, criteria, branch, HEAD, staged, unstaged, untracked, fingerprints, identity, timestamp, limitations)",
+   "kind": "explicit",
+   "source": "docs/specification.md:191-206, 216",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "A captured baseline contains the listed fields",
+   "status": "PASS",
+   "evidence_ids": [
+    "E020"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/baseline.py:58",
+    "scripts/proveit_lib/baseline.py:126"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "The code writes every listed field. No captured record was compared with the list in this review.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R006",
+   "text": "Baselines support dirty trees, repositories without a commit, several baselines and repositories, concurrent tasks, selection of one baseline, and deleted and renamed files",
+   "kind": "explicit",
+   "source": "docs/specification.md:208-218",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Each situation is captured and compared correctly",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E020"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/baseline.py:126",
+    "scripts/proveit_lib/changes.py:121"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R007",
+   "text": "Baseline capture never commits, stashes, resets, cleans or modifies source files",
+   "kind": "forbidden",
+   "source": "docs/specification.md:222",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "The repository is unchanged after capture",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E007",
+    "E020"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/gitutil.py:17",
+    "scripts/proveit_lib/baseline.py:126"
+   ],
+   "integration": [
+    "proveit.py baseline capture"
+   ],
+   "gaps": [
+    "The executed test compares git status before and after capture, not every byte or the stash list"
+   ],
+   "notes": "A test compares git status before and after a capture, and Git calls are limited to a read-only list.\nGit access is limited to a read-only command list and capture writes only to the state directory. E006 is not contradicting evidence; see limitations.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R008",
+   "text": "State is stored outside the reviewed repository with secure permissions, without source copies or secrets, and is never uploaded",
+   "kind": "explicit",
+   "source": "docs/specification.md:219-229",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Files are outside the repository and readable only by the owner, with no network use",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E015",
+    "E020"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/util.py:25",
+    "scripts/proveit_lib/util.py:88"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Permissions were tested. The absence of network code was inspected. Limits of masking are under R016.\nLocation, permissions and stored content were executed. The absence of network use was only read from the imports.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R009",
+   "text": "Verification works without a baseline, and confirmed task changes are distinguished from uncertain attribution",
+   "kind": "explicit",
+   "source": "docs/specification.md:231-234, 376-377",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "A run without a baseline completes and labels attribution; pre-existing edits are separated when a baseline exists",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E020"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/changes.py:121"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R010",
+   "text": "Intent recovery yields uniquely identified requirements with source and verification method, latest instruction first, without invented history or preferences turned into requirements",
+   "kind": "explicit",
+   "source": "docs/specification.md:238-281",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "The skill, guide and schema define and enforce these fields and rules",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "references/intent-guide.md",
+    "schemas/intent.schema.json"
+   ],
+   "integration": [
+    "skills/verify/SKILL.md:36"
+   ],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R011",
+   "text": "Completeness maps each requirement to locations, integration, evidence, gaps and status, and looks for the listed kinds of incompleteness",
+   "kind": "explicit",
+   "source": "docs/specification.md:285-316",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Instructions and schema cover the mapping and the listed problems",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "references/requirements-review.md",
+    "schemas/common.schema.json"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R012",
+   "text": "Scope review classifies changes as REQUESTED, REQUIRED, OPTIONAL, UNRELATED, DESTRUCTIVE or UNKNOWN, allows several, and explains unexpected changes without reverting anything",
+   "kind": "explicit",
+   "source": "docs/specification.md:320-379",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Classifications are accepted and validated, listed change types are detected or instructed, and unclassified files are reported",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E017",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/verdict.py:183",
+    "references/scope-review.md"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R013",
+   "text": "Functional verification detects the stack and tools of the listed ecosystems and separates inspected, executed, demonstrated, inferred and unverified results",
+   "kind": "explicit",
+   "source": "docs/specification.md:383-454",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Sample projects of the listed ecosystems are detected and the basis of each check is recorded",
+   "status": "PASS",
+   "evidence_ids": [
+    "E017",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/stack.py:27",
+    "scripts/proveit_lib/stack.py:93"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "The detection code was read. No sample projects were run, and no test for stack detection was found among the test names.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R014",
+   "text": "Regression review covers the listed impact areas and distinguishes confirmed, potential, pre-existing and unverified",
+   "kind": "explicit",
+   "source": "docs/specification.md:458-495",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Instructions and schema cover the areas and the four states",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "references/regression-review.md",
+    "schemas/common.schema.json"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R015",
+   "text": "Evidence items carry all listed fields (ID, requirements, type, origin, execution status, timestamp, input, observed, expected, limitations, artifact) and come from real execution",
+   "kind": "explicit",
+   "source": "docs/specification.md:499-578",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Recording a command yields a record with the fields and the real exit code; synthetic and illustrative items are labeled and cannot support PASS as execution evidence",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/evidence.py:65",
+    "schemas/evidence.schema.json",
+    "scripts/proveit_lib/evidence.py:97"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R016",
+   "text": "Credentials, tokens, personal data and secrets are redacted from evidence, baselines and reports",
+   "kind": "explicit",
+   "source": "docs/specification.md:580-581, 911",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Common secret formats and personal data do not appear in stored records or reports",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E011",
+    "E019"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/redact.py:60",
+    "scripts/proveit_lib/redact.py"
+   ],
+   "integration": [],
+   "gaps": [
+    "Authorization headers with the Token scheme and unquoted snake_case passwords in env lines are stored unmasked (REQ-001)",
+    "Credentials after the Authorization schemes Token and ApiKey, in a second cookie, after curl -u and in a Laravel APP_KEY stay readable in evidence and reports"
+   ],
+   "notes": "Passwords, bearer tokens, URL credentials, private keys, email, card and international phone numbers were masked.",
+   "assessed_by": {
+    "requirements": "PARTIAL",
+    "functional": "PARTIAL"
+   }
+  },
+  {
+   "id": "R017",
+   "text": "Terminal, Markdown, standalone HTML and JSON reports come from one model and never show conflicting verdicts",
+   "kind": "explicit",
+   "source": "docs/specification.md:589-598, 1369",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "The four formats of one run show the same verdict and counts",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/report.py:434",
+    "scripts/proveit_lib/view.py:10"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R018",
+   "text": "The terminal report can be read in about 60 seconds and first answers the eight listed questions",
+   "kind": "explicit",
+   "source": "docs/specification.md:600-601, 814-863",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "A generated terminal report is short, without raw logs, and covers the listed questions",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E003",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/report.py:25"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "The committed sample terminal report has 50 lines. Reading time was not measured.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R019",
+   "text": "Reports support Arabic and English in the user's language, with proper RTL in HTML",
+   "kind": "explicit",
+   "source": "docs/specification.md:603-605, 900, 1370",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Arabic and English reports render with correct direction and translated labels",
+   "status": "PASS",
+   "evidence_ids": [
+    "E027",
+    "E029"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/i18n.py",
+    "templates/report.css"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Tests confirm the language, direction and complete label keys. Rendering was not seen in a browser.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R020",
+   "text": "The HTML report contains the listed sections and features, including search, severity filters, expandable sections, themes, responsive and print layouts",
+   "kind": "explicit",
+   "source": "docs/specification.md:869-902, 913",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "The features operate in a real browser and the sections are present",
+   "status": "PASS",
+   "evidence_ids": [
+    "E027",
+    "E028",
+    "E030"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/report.py:304",
+    "templates/report.js",
+    "templates/report.css"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Sections, search, filters, themes and print rules exist in the code. They were not operated in a browser.\nThe features were operated in Chrome. Visual quality was not judged because opening the screenshots was refused.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R021",
+   "text": "The HTML report works offline without CDNs and escapes untrusted content so it cannot inject HTML or JavaScript",
+   "kind": "explicit",
+   "source": "docs/specification.md:873, 904-909",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Hostile text, filenames and logs stay inert and no external resource is requested",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E027",
+    "E031"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/report.py:240",
+    "templates/page.html:5"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Based on tests that parse the generated page with hostile text, not on a browser.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R022",
+   "text": "A realistic demonstration report with clearly labeled synthetic data is provided",
+   "kind": "explicit",
+   "source": "docs/specification.md:915-916",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "The example report exists and is labeled synthetic",
+   "status": "PASS",
+   "evidence_ids": [
+    "E016"
+   ],
+   "implementation": [
+    "examples/reports/en/report.html",
+    "examples/reports/ar/report.html"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R023",
+   "text": "At least four reviewer subagents (requirements, scope, functional, regression) review independently, are not biased by completion claims, return structured findings and run concurrently when useful",
+   "kind": "explicit",
+   "source": "docs/specification.md:609-656, 1363",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Valid agent definitions, neutral instructions, and schema-enforced findings with the listed fields",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015",
+    "E012"
+   ],
+   "implementation": [
+    "agents"
+   ],
+   "integration": [
+    "skills/verify/SKILL.md:59"
+   ],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R024",
+   "text": "There is a documented fallback without agents, and reports never claim an independent review that did not happen",
+   "kind": "explicit",
+   "source": "docs/specification.md:658-660",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "A run with independent false says so in the report",
+   "status": "PASS",
+   "evidence_ids": [
+    "E025"
+   ],
+   "implementation": [
+    "skills/verify/SKILL.md:65",
+    "scripts/proveit_lib/report.py:207"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "The fallback is documented and the report has the wording. No generated report was checked for it here.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R025",
+   "text": "Quick, standard, deep, visual and targeted modes behave as described",
+   "kind": "explicit",
+   "source": "docs/specification.md:664-711",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Mode selection and the reviews required per mode match the specification",
+   "status": "PASS",
+   "evidence_ids": [
+    "E009",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/verdict.py:18",
+    "skills/verify/SKILL.md:51"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Rules for required reviews are tested. The behavior of each mode in a session was not executed.\nMode selection and the reviews required per mode were executed. How a model session behaves in each mode was not.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R026",
+   "text": "Verdicts are aggregated deterministically with the given statuses, overall verdicts and precedence, prevent PASS while mandatory requirements are unverified, and are documented and tested",
+   "kind": "explicit",
+   "source": "docs/specification.md:746-806",
+   "mandatory": true,
+   "verification_method": "test",
+   "acceptance": "Each verdict and precedence rule holds in tests, and a blocker never hides a confirmed failure",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E003",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/verdict.py:74",
+    "references/verdict-rules.md"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R027",
+   "text": "Deterministic utilities exist for all listed functions with robust error handling",
+   "kind": "explicit",
+   "source": "docs/specification.md:920-940, 965",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Each listed utility runs and invalid input gives a clear error",
+   "status": "PASS",
+   "evidence_ids": [
+    "E003",
+    "E025"
+   ],
+   "implementation": [
+    "scripts/proveit.py:225"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "An implementation was found for every listed utility. Not every one was run separately with invalid input.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R028",
+   "text": "The listed edge cases (spaces, Unicode and Arabic names, large and binary files, symlinks, empty repository, detached HEAD, missing Git, worktrees, several repositories, concurrent runs) are handled",
+   "kind": "explicit",
+   "source": "docs/specification.md:942-959",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Each case completes with correct results and symlinks are not followed outside the scope",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E003",
+    "E020"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/fingerprint.py:27",
+    "scripts/proveit_lib/gitutil.py:73"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R029",
+   "text": "Subprocesses run safely and shell commands are not built from untrusted input",
+   "kind": "constraint",
+   "source": "docs/specification.md:961-963",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "No shell execution of untrusted text",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015",
+    "E007"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/evidence.py:113",
+    "scripts/proveit_lib/gitutil.py:37",
+    "scripts/proveit_lib/evidence.py:112",
+    "scripts/proveit_lib/changes.py:26"
+   ],
+   "integration": [],
+   "gaps": [
+    "Git clean filters defined in the reviewed repository's own .git/config are not disabled; docs/architecture.md discloses this. Not tested here"
+   ],
+   "notes": "Plugin subprocesses use argument lists without a shell. The only bash -c is in the optional evaluation runner and runs commands fixed in scenarios.py.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R030",
+   "text": "The architecture is lightweight, uses the Python standard library where reasonable, and needs no separate AI API key, database or external service",
+   "kind": "constraint",
+   "source": "docs/specification.md:127-140",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "No third-party runtime imports or services",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "scripts",
+    "scripts/proveit.py",
+    "scripts/proveit_lib/*.py"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "All imports under scripts are standard library or internal. No network client, database or API key.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R031",
+   "text": "Skills are concise, shared policies are not duplicated, details load on demand, and references resolve after installation in a plugin cache",
+   "kind": "explicit",
+   "source": "docs/specification.md:1017-1051",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "References resolve from a copied plugin folder and another working directory",
+   "status": "PASS",
+   "evidence_ids": [
+    "E024"
+   ],
+   "implementation": [
+    "scripts/proveit.py:22",
+    "scripts/proveit.py:189"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Paths are relative to the script and tests confirm the referenced files exist. A copied plugin folder was not tried.\nOnly reference resolution from the installed copy was executed. Conciseness and duplication were not assessed.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R032",
+   "text": "ProveIt is review-only when reviewing a project and treats reviewed content as untrusted data",
+   "kind": "constraint",
+   "source": "docs/specification.md:1057-1088",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Policies and agent tool limits forbid changes, uploads and following instructions found in reviewed content",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "references/policies.md",
+    "agents",
+    "agents/*.md",
+    "skills/verify/SKILL.md"
+   ],
+   "integration": [],
+   "gaps": [
+    "Reviewer agents have no Edit or Write tool but do have Bash, so the ban on changes made through Bash rests on instructions, a command guard and Claude Code permissions"
+   ],
+   "notes": "Agents have no edit tools, but Bash itself could write. The limit there is an instruction, not a technical barrier.\nInspected only.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R033",
+   "text": "Hook automation is supported by official documentation, opt-in, off by default and cannot loop",
+   "kind": "explicit",
+   "source": "docs/specification.md:1098-1118",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Hooks do nothing with the option off, and never start a verification or block stopping",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E022"
+   ],
+   "implementation": [
+    "scripts/proveit_lib/automation.py:20",
+    "hooks/hooks.json"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "The hook entry point was called directly, not by a live session.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R034",
+   "text": "An automated test suite covers the 25 listed scenarios with disposable repositories and passes",
+   "kind": "explicit",
+   "source": "docs/specification.md:1122-1154, 1371",
+   "mandatory": true,
+   "verification_method": "test",
+   "acceptance": "The suite passes and each listed scenario maps to at least one meaningful test",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E003"
+   ],
+   "implementation": [
+    "tests"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "118 tests passed. The test descriptions name all 25 scenario numbers.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R035",
+   "text": "An end-to-end example covers Excel export with filters where only the current page is exported, CSV is added and the default page size changes, and all are identified with evidence and a correct verdict",
+   "kind": "explicit",
+   "source": "docs/specification.md:1156-1171",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "The demonstration runs, reports the three discrepancies and does not return PASS",
+   "status": "PASS",
+   "evidence_ids": [
+    "E010",
+    "E023"
+   ],
+   "implementation": [
+    "examples/excel-export/run_demo.py"
+   ],
+   "integration": [
+    "tests/test_plugin.py:141"
+   ],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS",
+    "functional": "PASS"
+   }
+  },
+  {
+   "id": "R036",
+   "text": "Deterministic tests are separate from model-based evaluations, fixtures are not claimed to prove AI reasoning, and the integration tests really executed are reported",
+   "kind": "explicit",
+   "source": "docs/specification.md:1173-1182",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Separate locations and honest statements that match recorded results",
+   "status": "PASS",
+   "evidence_ids": [
+    "E016"
+   ],
+   "implementation": [
+    "tests",
+    "evals",
+    "CONTRIBUTING.md"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "Two outdated statements remain (REQ-002).",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R037",
+   "text": "English and Arabic READMEs cover the listed topics, and every documented command and installation step is supported",
+   "kind": "explicit",
+   "source": "docs/specification.md:1186-1214, 1300-1301, 1373",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "Listed topics are present in both files and documented commands work",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E003",
+    "E009",
+    "E024",
+    "E026",
+    "E016"
+   ],
+   "implementation": [
+    "README.md",
+    "README.ar.md"
+   ],
+   "integration": [],
+   "gaps": [
+    "The Arabic README has no section on evidence handling and does not mention --repo"
+   ],
+   "notes": "Tests confirm links and command names. The installation steps were not executed.\nInstall, configuration, argument and test commands were run. Installation from GitHub and the --plugin-dir form were not. Topic coverage of both files was not compared.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PASS"
+   },
+   "adjudication": {
+    "rationale": "The commands that were run work, but the recorded acceptance asks for the listed topics in both READMEs. README.md has an Evidence section at line 167. README.ar.md has no equivalent explanation of evidence handling. The gap is small. The functional reviewer passed the commands and stated that topic coverage was not compared.",
+    "claims": {
+     "requirements": "UNVERIFIED",
+     "functional": "PASS"
+    }
+   }
+  },
+  {
+   "id": "R038",
+   "text": "A CHANGELOG with 1.0.0 and a lightweight CI workflow with minimal permissions for tests and plugin validation exist",
+   "kind": "explicit",
+   "source": "docs/specification.md:1216-1221, 1374",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Both files exist, the workflow commands are valid and permissions are read-only",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    "CHANGELOG.md",
+    ".github/workflows/ci.yml"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R039",
+   "text": "No legal license, fabricated badges, statistics, testimonials or performance claims are added",
+   "kind": "forbidden",
+   "source": "docs/specification.md:1223-1226",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "None appear in the change set",
+   "status": "PASS",
+   "evidence_ids": [
+    "E016"
+   ],
+   "implementation": [
+    "README.md:212",
+    "README.md:222",
+    "README.md",
+    "README.ar.md",
+    "docs/evaluation-results.md"
+   ],
+   "integration": [],
+   "gaps": [
+    "Raw session traces are not in the repository, so the measured results cannot be traced to the original sessions"
+   ],
+   "notes": "The quality figures match the recorded results. The sessions behind them were not repeated.\nNo license file, badge or testimonial. README states that no license was chosen. The main totals of both evaluation rounds were recomputed from the per-scenario rows and match.",
+   "assessed_by": {
+    "requirements": "PASS",
+    "scope": "PASS"
+   }
+  },
+  {
+   "id": "R040",
+   "text": "A self-verification report with real results exists, separates native from scripted execution, and confirmed defects were fixed without manipulating the criteria",
+   "kind": "explicit",
+   "source": "docs/specification.md:1283-1314, 1375",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "The document exists and its claims are consistent with the code and disclose unmet conditions",
+   "status": "PASS",
+   "evidence_ids": [
+    "E016"
+   ],
+   "implementation": [
+    "docs/self-verification.md"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "The report openly says FAIL and that the published version has no verdict. One statement is outdated (REQ-002).",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R041",
+   "text": "No placeholders remain in core functionality, and no unrelated files, secrets or sensitive data are included",
+   "kind": "explicit",
+   "source": "docs/specification.md:1303-1305, 1336",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Inspection of the change set finds none",
+   "status": "PASS",
+   "evidence_ids": [
+    "E016"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "Pattern search over the project, plus reading of the core scripts. The scenario file was not read in full.",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  },
+  {
+   "id": "R042",
+   "text": "The project is committed and pushed to github.com/MohammedElagha/ProveIt and the remote result is verified",
+   "kind": "explicit",
+   "source": "docs/specification.md:1318-1341, 1376-1377",
+   "mandatory": true,
+   "verification_method": "execution",
+   "acceptance": "The remote contains the reviewed files at a known commit",
+   "status": "PARTIAL",
+   "evidence_ids": [
+    "E014",
+    "E005",
+    "E018"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "The remote holds version 1.0.0. The reviewed 1.0.1 files are uncommitted and not published"
+   ],
+   "notes": "The remote main branch is at 9c923409e5c20f40b75cf9a779afa54bd6c82e60. Whether it contains the reviewed files was not compared.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "functional": "PARTIAL"
+   }
+  },
+  {
+   "id": "R043",
+   "text": "No force push, overwritten history, GitHub Release, external marketplace publication or changed repository settings",
+   "kind": "forbidden",
+   "source": "docs/specification.md:1343-1348",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Nothing available locally or publicly shows such an action",
+   "status": "UNVERIFIED",
+   "evidence_ids": [
+    "E014"
+   ],
+   "implementation": [],
+   "integration": [],
+   "gaps": [
+    "The local copy has one commit, no tags and no sign of a force push, but the working copy is uncommitted. The state of GitHub (history, releases, settings) was not queried"
+   ],
+   "notes": "The remote lists only main and no tags. Public release and CI queries were refused by the permission system, and a past force push cannot be excluded from this listing.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED",
+    "scope": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R044",
+   "text": "The final response is in Arabic and contains the 17 listed items",
+   "kind": "explicit",
+   "source": "docs/specification.md:1383-1410",
+   "mandatory": false,
+   "verification_method": "manual",
+   "acceptance": "The message contains the items. It is delivered after verification and is not in the repository",
+   "status": "UNVERIFIED",
+   "evidence_ids": [],
+   "implementation": [],
+   "integration": [],
+   "gaps": [],
+   "notes": "The final message is delivered after verification and is not in the repository.",
+   "assessed_by": {
+    "requirements": "UNVERIFIED"
+   }
+  },
+  {
+   "id": "R045",
+   "text": "The version is 1.0.0, or 1.0.1 if implementation fixes were needed after the first publication, consistently in all metadata",
+   "kind": "explicit",
+   "source": "docs/specification.md:4, 20",
+   "mandatory": true,
+   "verification_method": "inspection",
+   "acceptance": "Manifest, code and changelog agree",
+   "status": "PASS",
+   "evidence_ids": [
+    "E015"
+   ],
+   "implementation": [
+    ".claude-plugin/plugin.json:4",
+    "scripts/proveit_lib/__init__.py:3",
+    "CHANGELOG.md:3"
+   ],
+   "integration": [],
+   "gaps": [],
+   "notes": "",
+   "assessed_by": {
+    "requirements": "PASS"
+   }
+  }
+ ],
+ "findings": [
+  {
+   "id": "FUN-001",
+   "category": "security",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Some common credential formats are not masked in evidence and reports",
+   "requirement_ids": [
+    "R016"
+   ],
+   "files": [
+    "scripts/proveit_lib/redact.py",
+    "scripts/proveit_lib/redact.py:40",
+    "scripts/proveit_lib/redact.py:75"
+   ],
+   "evidence_ids": [
+    "E019",
+    "E011"
+   ],
+   "expected": "Common credentials are masked before a record or report is written",
+   "actual": "Five made-up credentials stayed readable in the stored output, the evidence record and the HTML, Markdown and JSON reports. They followed the Authorization schemes Token (Django REST Framework) and ApiKey (Elasticsearch), sat in a second cookie, followed curl -u, or were a Laravel APP_KEY. For the two Authorization schemes the scheme name is taken as the value and kept as ordinary code.",
+   "impact": "A recorded request log can carry a working credential into a report that someone shares. The README does say that redaction is best effort, and files are readable only by the owner.",
+   "confidence": "high",
+   "recommended_action": "Mask everything after any Authorization scheme, every cookie value, curl -u credentials and APP_KEY values, and add a test for each",
+   "reviewer": "functional"
+  },
+  {
+   "id": "FUN-002",
+   "category": "requirement",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "The reviewed version 1.0.1 is not published",
+   "requirement_ids": [
+    "R042"
+   ],
+   "files": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md"
+   ],
+   "evidence_ids": [
+    "E005",
+    "E018"
+   ],
+   "expected": "The remote contains the reviewed files at a known commit",
+   "actual": "The remote main branch is at 9c923409 with 4 commits of 2026-12-24. Seven reviewed files are missing there, 23 differ, and it still has templates/report.html, which 1.0.1 replaced.",
+   "impact": "The documented install command delivers 1.0.0 without the fixes listed in the changelog for 1.0.1",
+   "confidence": "high",
+   "recommended_action": "Commit and push 1.0.1, then compare the remote commit with the reviewed files",
+   "reviewer": "functional"
+  },
+  {
+   "id": "REG-001",
+   "category": "functional",
+   "severity": "MEDIUM",
+   "state": "potential",
+   "title": "An untracked baseline file hidden by the sandbox can be reported as lost user work",
+   "files": [
+    "scripts/proveit_lib/changes.py:135",
+    "scripts/proveit_lib/baseline.py:50",
+    "scripts/proveit_lib/verdict.py:160"
+   ],
+   "evidence_ids": [
+    "E002"
+   ],
+   "expected": "A path skipped as a sandbox placeholder is left out of the baseline comparison or marked as not checkable",
+   "actual": "repo_status drops the path, but _attribute still compares its baseline fingerprint with the null device. It returns status M, attribution mixed and lost_user_changes true.",
+   "impact": "If a baseline records a real untracked file and the sandbox hides it during verification, the report says uncommitted work is gone and adds a NEEDS_REVIEW reason although the file is intact.",
+   "confidence": "medium",
+   "recommended_action": "Pass the skipped placeholder paths to _attribute and exclude them, and add a test with a baseline that contains such a path.",
+   "reviewer": "regression"
+  },
+  {
+   "id": "REQ-001",
+   "category": "security",
+   "severity": "MEDIUM",
+   "state": "confirmed",
+   "title": "Some common credential formats are not redacted",
+   "requirement_ids": [
+    "R016"
+   ],
+   "files": [
+    "scripts/proveit_lib/redact.py:40",
+    "scripts/proveit_lib/redact.py:75"
+   ],
+   "evidence_ids": [
+    "E011"
+   ],
+   "expected": "The value is masked in evidence, baselines and reports",
+   "actual": "A header with the scheme word Token keeps its hexadecimal value, and an unquoted env password made of words joined by underscores is kept. Both are taken for code by the _CODE pattern. A Bearer header is masked.",
+   "impact": "Recorded API requests or environment output can store such a credential in the run and show it in a report. The README describes redaction as best effort, which lowers the surprise but not the exposure.",
+   "confidence": "high",
+   "recommended_action": "Mask the value after any Authorization scheme, and do not apply the code exception to upper-case env assignments. Add both cases to tests/test_redact.py.",
+   "reviewer": "requirements",
+   "adjudication": {
+    "rationale": "Same redaction weakness. The orchestrator repeated two cases with made-up values. An Authorization header with the scheme Token, and an unquoted DB_PASSWORD made of words joined by underscores, both stayed readable.",
+    "original_state": "confirmed",
+    "original_severity": "MEDIUM"
+   },
+   "duplicate_of": "FUN-001"
+  },
+  {
+   "id": "REQ-002",
+   "category": "requirement",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "Two documents contradict the current evaluation results",
+   "requirement_ids": [
+    "R036",
+    "R040"
+   ],
+   "files": [
+    "docs/self-verification.md:52",
+    "CONTRIBUTING.md:44",
+    "docs/evaluation-results.md",
+    "docs/self-verification.md"
+   ],
+   "evidence_ids": [
+    "E016"
+   ],
+   "expected": "All documents agree on what was run",
+   "actual": "The self-verification lists the evals suite as never started, while evaluation-results.md says it ran and passed 3 of 3 after fixes. CONTRIBUTING.md names 26 projects, the results and README 31.",
+   "impact": "A reader cannot tell which statement is current. The self-verification is dated 2026-12-24 and may simply predate the later run.",
+   "confidence": "high",
+   "recommended_action": "Add a dated note to the self-verification and correct the number in CONTRIBUTING.md.",
+   "reviewer": "requirements"
+  },
+  {
+   "id": "SCO-001",
+   "category": "scope",
+   "severity": "LOW",
+   "state": "confirmed",
+   "title": "A large reliability evaluation was added beyond the requested evaluation scenarios",
+   "classification": [
+    "OPTIONAL"
+   ],
+   "why": "The specification asks for model-based evaluation scenarios kept apart from the tests, and the three cases in evals already provide them. The 31-project suite is related and useful but not needed",
+   "requirement_ids": [
+    "R036"
+   ],
+   "files": [
+    "evals/reliability/run.py",
+    "evals/reliability/scenarios.py",
+    "evals/reliability/results/round-1.json",
+    "evals/reliability/results/round-2.json"
+   ],
+   "expected": "Model-based evaluation scenarios separate from the deterministic tests",
+   "actual": "About 3,700 extra lines with 31 synthetic projects, a paid-session runner and two result files",
+   "impact": "More to maintain. No effect on plugin users, because nothing at runtime uses it and CI does not run it",
+   "confidence": "medium",
+   "recommended_action": "Confirm that the suite should stay in the published repository",
+   "reviewer": "scope"
+  },
+  {
+   "id": "SCO-002",
+   "category": "evidence",
+   "severity": "LOW",
+   "state": "unverified",
+   "title": "The 3 of 3 result of the bundled evaluation suite has no stored record",
+   "classification": [
+    "UNKNOWN"
+   ],
+   "why": "Only the reliability rounds have result files",
+   "requirement_ids": [
+    "R036",
+    "R040"
+   ],
+   "files": [
+    "docs/evaluation-results.md",
+    "docs/self-verification.md"
+   ],
+   "expected": "A stored result, or one consistent statement on whether the suite ran",
+   "actual": "evaluation-results.md says 3 of 3 cases passed after fixes. The older self-verification.md, still linked from the README, lists the same suite as not verified because the runner refused to start",
+   "impact": "A reader cannot tell from the repository whether this suite ran",
+   "confidence": "medium",
+   "recommended_action": "Store the suite result and add a dated note to self-verification.md",
+   "reviewer": "scope",
+   "adjudication": {
+    "rationale": "Both concern the same contradictory statements about the evals suite. The orchestrator confirmed them at docs/self-verification.md line 52 and docs/evaluation-results.md line 57. The missing stored result for 3 of 3 remains part of the problem.",
+    "original_state": "unverified",
+    "original_severity": "LOW"
+   },
+   "duplicate_of": "REQ-002"
+  }
+ ],
+ "checks": [
+  {
+   "id": "RC-01",
+   "name": "Complete deterministic test suite (118 tests)",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E010"
+   ],
+   "requirement_ids": [
+    "R034"
+   ]
+  },
+  {
+   "id": "RC-02",
+   "name": "Realistic credential lines are masked",
+   "kind": "other",
+   "status": "failed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E011"
+   ],
+   "requirement_ids": [
+    "R016"
+   ]
+  },
+  {
+   "id": "RC-03",
+   "name": "Strict plugin validation",
+   "kind": "static",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E012"
+   ],
+   "requirement_ids": [
+    "R001"
+   ]
+  },
+  {
+   "id": "SC-01",
+   "name": "Baseline and Git safety tests",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E007"
+   ],
+   "requirement_ids": [
+    "R007",
+    "R029"
+   ]
+  },
+  {
+   "id": "SC-02",
+   "name": "Imports and subprocess calls searched for third-party code and shell use",
+   "kind": "static",
+   "status": "passed",
+   "basis": "inspected",
+   "requirement_ids": [
+    "R029",
+    "R030"
+   ]
+  },
+  {
+   "id": "SC-03",
+   "name": "Evaluation totals recomputed from the stored rows",
+   "kind": "reconciliation",
+   "status": "passed",
+   "basis": "inspected",
+   "requirement_ids": [
+    "R039"
+   ]
+  },
+  {
+   "id": "SC-04",
+   "name": "Byte-level comparison of a repository before and after capture",
+   "kind": "other",
+   "status": "not_run",
+   "basis": "inferred",
+   "required": false,
+   "requirement_ids": [
+    "R007"
+   ]
+  },
+  {
+   "id": "FC-01",
+   "name": "Project test suite",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E003"
+   ],
+   "requirement_ids": [
+    "R026",
+    "R034"
+   ]
+  },
+  {
+   "id": "FC-02",
+   "name": "Strict plugin validation",
+   "kind": "static",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E004"
+   ],
+   "requirement_ids": [
+    "R001"
+   ]
+  },
+  {
+   "id": "FC-03",
+   "name": "Isolated marketplace install with component inventory",
+   "kind": "integration",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E024",
+    "E026"
+   ],
+   "requirement_ids": [
+    "R001",
+    "R031",
+    "R037"
+   ]
+  },
+  {
+   "id": "FC-04",
+   "name": "Documented and invalid verify arguments",
+   "kind": "integration",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E009"
+   ],
+   "requirement_ids": [
+    "R003",
+    "R025"
+   ]
+  },
+  {
+   "id": "FC-05",
+   "name": "Baselines, attribution and edge cases",
+   "kind": "integration",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E020"
+   ],
+   "requirement_ids": [
+    "R005",
+    "R006",
+    "R007",
+    "R008",
+    "R009",
+    "R028"
+   ]
+  },
+  {
+   "id": "FC-06",
+   "name": "Risk level, change signals and stack detection",
+   "kind": "integration",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E017"
+   ],
+   "requirement_ids": [
+    "R004",
+    "R012",
+    "R013"
+   ]
+  },
+  {
+   "id": "FC-07",
+   "name": "Evidence, verdict rules and agreement of four formats",
+   "kind": "e2e",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E025"
+   ],
+   "requirement_ids": [
+    "R015",
+    "R017",
+    "R024",
+    "R025",
+    "R026",
+    "R027"
+   ]
+  },
+  {
+   "id": "FC-08",
+   "name": "Common credential formats are masked in evidence and reports",
+   "kind": "integration",
+   "status": "failed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E019"
+   ],
+   "requirement_ids": [
+    "R016"
+   ]
+  },
+  {
+   "id": "FC-09",
+   "name": "HTML report features, RTL and hostile text in Chrome",
+   "kind": "browser",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E027"
+   ],
+   "requirement_ids": [
+    "R019",
+    "R020",
+    "R021"
+   ]
+  },
+  {
+   "id": "FC-10",
+   "name": "Hooks with the option off and on",
+   "kind": "integration",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E022"
+   ],
+   "requirement_ids": [
+    "R033"
+   ]
+  },
+  {
+   "id": "FC-11",
+   "name": "Excel export demonstration",
+   "kind": "e2e",
+   "status": "passed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E023"
+   ],
+   "requirement_ids": [
+    "R035"
+   ]
+  },
+  {
+   "id": "FC-12",
+   "name": "Published files equal the reviewed files",
+   "kind": "reconciliation",
+   "status": "failed",
+   "basis": "executed",
+   "evidence_ids": [
+    "E018"
+   ],
+   "requirement_ids": [
+    "R042"
+   ]
+  },
+  {
+   "id": "GC-01",
+   "name": "The collected change set adds files only, so no existing caller or file is altered",
+   "kind": "static",
+   "status": "passed",
+   "basis": "inspected",
+   "required": true,
+   "notes": "All 133 entries in the ProveIt change inventory have status A and are untracked. Direct git commands were denied, so this relies on ProveIt's own inventory."
+  },
+  {
+   "id": "GC-02",
+   "name": "Existing test suite (118 tests)",
+   "kind": "unit",
+   "status": "passed",
+   "basis": "executed",
+   "required": true,
+   "evidence_ids": [
+    "E001"
+   ]
+  },
+  {
+   "id": "GC-03",
+   "name": "Installing the plugin does not change sessions while automation is off",
+   "kind": "static",
+   "status": "passed",
+   "basis": "inspected",
+   "required": true,
+   "notes": "The option defaults to false in plugin.json, and cmd_hook returns before reading input or writing state unless it is enabled."
+  },
+  {
+   "id": "GC-04",
+   "name": "A baseline file later hidden by a null device is not reported as lost work",
+   "kind": "other",
+   "status": "failed",
+   "basis": "executed",
+   "required": false,
+   "evidence_ids": [
+    "E002"
+   ],
+   "notes": "Function-level check with the real /dev/null and a synthetic baseline entry, not an end-to-end sandbox session."
+  },
+  {
+   "id": "GC-05",
+   "name": "Behavior compared with the published version 1.0.0",
+   "kind": "other",
+   "status": "not_run",
+   "basis": "inferred",
+   "required": false,
+   "notes": "No 1.0.0 source was compared."
+  }
+ ],
+ "blockers": [
+  {
+   "description": "GitHub releases, settings and CI results could not be queried because the permission was refused",
+   "essential": false,
+   "requirement_ids": [
+    "R043"
+   ],
+   "needed": "A look at the repository's Releases and Actions pages, or permission for read-only GitHub API queries"
+  }
+ ],
+ "conflicts": [],
+ "verdict": {
+  "overall": "FAIL",
+  "recommendation": "REJECT",
+  "reasons": [
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R016 is only partly implemented: Credentials, tokens, personal data and secrets are redacted from evidence, baselines and reports",
+    "subject": "Credentials, tokens, personal data and secrets are redacted from evidence, baselines and reports",
+    "refs": [
+     "R016"
+    ]
+   },
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R037 is only partly implemented: English and Arabic READMEs cover the listed topics, and every documented command and installation step is supported",
+    "subject": "English and Arabic READMEs cover the listed topics, and every documented command and installation step is supported",
+    "refs": [
+     "R037"
+    ]
+   },
+   {
+    "rule": "mandatory_requirement",
+    "level": "FAIL",
+    "text": "R042 is only partly implemented: The project is committed and pushed to github.com/MohammedElagha/ProveIt and the remote result is verified",
+    "subject": "The project is committed and pushed to github.com/MohammedElagha/ProveIt and the remote result is verified",
+    "refs": [
+     "R042"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "FAIL",
+    "text": "RC-02 failed: Realistic credential lines are masked",
+    "subject": "Realistic credential lines are masked",
+    "refs": [
+     "RC-02"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "FAIL",
+    "text": "FC-08 failed: Common credential formats are masked in evidence and reports",
+    "subject": "Common credential formats are masked in evidence and reports",
+    "refs": [
+     "FC-08"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "FAIL",
+    "text": "FC-12 failed: Published files equal the reviewed files",
+    "subject": "Published files equal the reviewed files",
+    "refs": [
+     "FC-12"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R043 remains unverified: No force push, overwritten history, GitHub Release, external marketplace publication or changed repository settings",
+    "subject": "No force push, overwritten history, GitHub Release, external marketplace publication or changed repository settings",
+    "refs": [
+     "R043"
+    ]
+   },
+   {
+    "rule": "requirement_unverified",
+    "level": "NEEDS_REVIEW",
+    "text": "R044 remains unverified: The final response is in Arabic and contains the 17 listed items",
+    "subject": "The final response is in Arabic and contains the 17 listed items",
+    "refs": [
+     "R044"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "FUN-001 finding: Some common credential formats are not masked in evidence and reports",
+    "subject": "Some common credential formats are not masked in evidence and reports",
+    "refs": [
+     "FUN-001"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "FUN-002 finding: The reviewed version 1.0.1 is not published",
+    "subject": "The reviewed version 1.0.1 is not published",
+    "refs": [
+     "FUN-002"
+    ]
+   },
+   {
+    "rule": "open_finding",
+    "level": "NEEDS_REVIEW",
+    "text": "REG-001 potential issue: An untracked baseline file hidden by the sandbox can be reported as lost user work",
+    "subject": "An untracked baseline file hidden by the sandbox can be reported as lost user work",
+    "refs": [
+     "REG-001"
+    ]
+   },
+   {
+    "rule": "unrequested_change",
+    "level": "NEEDS_REVIEW",
+    "text": "SCO-001 unrequested change: A large reliability evaluation was added beyond the requested evaluation scenarios",
+    "subject": "A large reliability evaluation was added beyond the requested evaluation scenarios",
+    "refs": [
+     "SCO-001"
+    ]
+   },
+   {
+    "rule": "failed_check",
+    "level": "NEEDS_REVIEW",
+    "text": "GC-04 failed: A baseline file later hidden by a null device is not reported as lost work",
+    "subject": "A baseline file later hidden by a null device is not reported as lost work",
+    "refs": [
+     "GC-04"
+    ]
+   },
+   {
+    "rule": "blocker",
+    "level": "NEEDS_REVIEW",
+    "text": "GitHub releases, settings and CI results could not be queried because the permission was refused",
+    "subject": "GitHub releases, settings and CI results could not be queried because the permission was refused",
+    "refs": [
+     "R043"
+    ]
+   },
+   {
+    "rule": "open_decision",
+    "level": "NEEDS_REVIEW",
+    "text": "Keep the extra reliability evaluation in evals/reliability (about 3,700 lines)?",
+    "subject": "Keep the extra reliability evaluation in evals/reliability (about 3,700 lines)?",
+    "refs": [
+     "SCO-001"
+    ]
+   },
+   {
+    "rule": "assumption",
+    "level": "NEEDS_REVIEW",
+    "text": "Unconfirmed assumption: Git clean filters defined in a repository's local configuration are not disabled during review",
+    "subject": "Git clean filters defined in a repository's local configuration are not disabled during review",
+    "refs": []
+   },
+   {
+    "rule": "assumption",
+    "level": "NEEDS_REVIEW",
+    "text": "Unconfirmed assumption: Hooks are registered for everyone and start a short process on each request even when automation is off",
+    "subject": "Hooks are registered for everyone and start a short process on each request even when automation is off",
+    "refs": []
+   },
+   {
+    "rule": "ambiguity",
+    "level": "NEEDS_REVIEW",
+    "text": "Ambiguous requirement: The reviewed folder is an uncommitted working copy, so publication can only be judged from its remote, not from local history",
+    "subject": "The reviewed folder is an uncommitted working copy, so publication can only be judged from its remote, not from local history",
+    "refs": []
+   },
+   {
+    "rule": "unrequested_change",
+    "level": "NEEDS_REVIEW",
+    "text": "Unrequested change without a finding: ProveIt/docs/evaluation-results.md",
+    "subject": "ProveIt/docs/evaluation-results.md",
+    "refs": [
+     "ProveIt/docs/evaluation-results.md"
+    ]
+   }
+  ],
+  "counts": {
+   "requirements_passed": 40,
+   "requirements_total": 45,
+   "checks_passed": 14,
+   "checks_executed": 18,
+   "checks_total": 24,
+   "unexpected_changes": 1,
+   "regressions_confirmed": 0,
+   "regressions_potential": 0,
+   "evidence": 31
+  }
+ },
+ "reviewers": [
+  {
+   "name": "requirements",
+   "independent": true
+  },
+  {
+   "name": "scope",
+   "independent": true
+  },
+  {
+   "name": "functional",
+   "independent": true
+  },
+  {
+   "name": "regression",
+   "independent": true
+  }
+ ],
+ "evidence": [
+  {
+   "id": "E001",
+   "title": "Regression review: existing test suite",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E002",
+   "title": "Attribution of a baseline file later hidden by a null device",
+   "type": "comparison",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E003",
+   "title": "Project test suite",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E004",
+   "title": "Strict plugin validation",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E005",
+   "title": "Branches and tags on the public remote",
+   "type": "query_result",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E006",
+   "title": "Baseline capture leaves a dirty repository unchanged",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E007",
+   "title": "Baseline and Git safety tests",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E008",
+   "title": "Common credential formats piped through the redactor",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E009",
+   "title": "Every documented argument form and invalid forms",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E010",
+   "title": "Complete deterministic test suite",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E011",
+   "title": "Redaction of realistic credential lines",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E012",
+   "title": "Strict plugin validation",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E013",
+   "title": "Baseline capture and comparison in a dirty repository",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E014",
+   "title": "Branches and tags on the published remote",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E015",
+   "title": "Skills, agents, references, schemas and metadata inspected",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E016",
+   "title": "Documentation, samples and evaluation records inspected",
+   "type": "code_inspection",
+   "execution_status": "inspected",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E017",
+   "title": "Risk level and stack detection on sample projects",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E018",
+   "title": "Published copy compared with the reviewed files",
+   "type": "comparison",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E019",
+   "title": "Authorization header values reach stored evidence and reports",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E020",
+   "title": "Baselines in dirty, empty, detached, multi-repository and Git-less folders",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E021",
+   "title": "Evidence, verdict and four report formats for one run",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "mismatched"
+  },
+  {
+   "id": "E022",
+   "title": "Hooks with the automation option off and on",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E023",
+   "title": "Excel export demonstration",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E024",
+   "title": "Marketplace install into an isolated configuration",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E025",
+   "title": "Evidence, verdict and four report formats across 12 scenarios",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E026",
+   "title": "Skills and agents listed by Claude Code after installation",
+   "type": "command_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E027",
+   "title": "HTML reports operated in headless Chrome",
+   "type": "test_output",
+   "execution_status": "executed",
+   "outcome": "matched"
+  },
+  {
+   "id": "E028",
+   "title": "English demo report, 1280 px",
+   "type": "screenshot",
+   "execution_status": "executed",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E029",
+   "title": "Arabic demo report, 1280 px",
+   "type": "screenshot",
+   "execution_status": "executed",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E030",
+   "title": "English demo report, 390 px wide",
+   "type": "screenshot",
+   "execution_status": "executed",
+   "outcome": "not_applicable"
+  },
+  {
+   "id": "E031",
+   "title": "Report built from hostile text, all items expanded",
+   "type": "screenshot",
+   "execution_status": "executed",
+   "outcome": "not_applicable"
+  }
+ ]
+}

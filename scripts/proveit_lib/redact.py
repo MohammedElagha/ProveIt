@@ -7,7 +7,7 @@ from pathlib import PurePosixPath
 MASK = "[REDACTED:%s]"
 
 _KEYWORDS = (
-    r"pass(?:word|wd|phrase)?|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|"
+    r"pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|account[_-]?key|"
     r"client[_-]?secret|app[_-]?key|auth(?:orization)?(?![a-z])|credential|session[_-]?id|cookie|dsn|signing[_-]?key"
 )
 
@@ -21,6 +21,9 @@ _RULES = [
     ("api-key", re.compile(r"\bsk-[A-Za-z0-9]{20,}")),
     ("google-key", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}")),
     ("slack-token", re.compile(r"\bxox[abeoprs]-[A-Za-z0-9-]{10,}")),
+    ("npm-token", re.compile(r"\bnpm_[A-Za-z0-9]{30,}")),
+    ("sendgrid-key", re.compile(r"\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}")),
+    ("slack-webhook", re.compile(r"\bhttps://hooks\.slack\.com/(?:services|workflows)/[A-Za-z0-9/_-]{8,}")),
     ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_-]{16,}")),
 ]
 _BEARER = re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9+/._~=-]{8,}", re.I)
@@ -33,6 +36,7 @@ _COOKIE = re.compile(r"\b((?:Set-)?Cookie[\"']?\s{0,8}:\s{0,8}[\"']?)([^\n\"']{1
 _COOKIE_VALUE = re.compile(r"(?P<name>[^\s=;]{1,256})=(?P<val>[^;\s]{1,4096})")
 _COOKIE_ATTRIBUTE = re.compile(r"path|domain|expires|max-age|samesite|priority|version", re.I)
 _CURL_USER = re.compile(r"(\bcurl\b[^\n]{0,500}?\s(?:-u|--user)[ \t=]{0,8}[\"']?[^\s:\"']{1,128}:)([^\s\"'$<\[][^\s\"']{0,512})")
+_MYSQL_PASSWORD = re.compile(r"(\b(?:mysql|mysqldump|mysqladmin|mariadb)\b[^\n]{0,500}?\s-p[\"']?)([^\s\"'$<\[][^\s\"']{0,512})")
 _URL_CRED = re.compile(r"\b([a-z][a-z0-9+.-]{0,30}://)([^\s/@:]{0,256}):([^\s/@]{1,512})@", re.I)
 # key = value, "key": "value", KEY=value. The value may be quoted. Matching starts at the keyword
 # and every repetition is bounded, so long unbroken output cannot cause quadratic matching.
@@ -40,6 +44,14 @@ _ASSIGN = re.compile(
     r"(?P<key>(?:" + _KEYWORDS + r")[A-Za-z0-9_.-]{0,64}[\"']?)"
     r"(?P<sep>\s{0,8}(?:=>|:=|=(?!=)|:(?!:))\s{0,8})"
     r"(?P<val>\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|[^\s,;&\"']+)", re.I)
+# The words of an identifier: dbPassword, DB_PASSWORD and db-password all give db, password.
+_NAME_BEFORE = re.compile(r"[A-Za-z0-9_-]{0,64}\Z")
+_WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
+# Words that name a secret, alone or at the end of a run-together name such as dbpassword or authtoken.
+_PASSWORD_WORD = re.compile(r"(?:[a-z]*(?:password|passwd|passphrase|passcode|secret)|pass|pwd|pgpass)s?")
+_SECRET_WORD = re.compile(r"[a-z]*(?:token|apikey|accesskey|privatekey|signingkey|accountkey|appkey|credential|cookie)s?|auth|authorization|dsn|sessionid")
+_SECRET_PAIR = re.compile(r"\b(?:api|access|private|signing|account|app) key\b|\bsession id\b")
+_NUMBER = re.compile(r"[+-]?\d[\d_]*(?:\.\d+)?")
 # --password value, --api-key value
 _OPTION_NAME = r"--?[A-Za-z0-9-]{0,40}(?:" + _KEYWORDS + r")[A-Za-z0-9-]{0,40}"
 _OPTION = re.compile(r"(?<![\w-])(?P<key>" + _OPTION_NAME + r")(?P<sep>[ \t]{1,8})(?P<val>\"[^\"\n]*\"|'[^'\n]*'|[^\s\"'-][^\s\"']{3,})", re.I)
@@ -54,6 +66,16 @@ _HARMLESS = re.compile(
     r"^[\"']?(?:|true|false|null|none|undefined|\d{1,4}|\*+|x+|\[REDACTED.*|"
     r"\$\{?[\w.:-]+\}?|<[^>]*>|(?:str|string|int|bool|bytes|any)\b.*|"
     r"(?:self|this|os|env|process|config|request|req|settings)[.(\[].*|[\w.]+\(.*)[\"']?$", re.I)
+
+
+def _names_a_secret(match) -> str:
+    """"password", "other" or "" for the complete identifier around a matched keyword."""
+    before = _NAME_BEFORE.search(match.string, max(0, match.start() - 64), match.start()).group(0)
+    words = [w.lower() for w in _WORDS.findall(before + match.group("key"))]
+    if any(_PASSWORD_WORD.fullmatch(w) for w in words):
+        # "PASS: TestLogin" and "pass: 12" are test results.
+        return "" if words == ["pass"] and ":" in match.group("sep") and match.group("val")[0] not in "\"'" else "password"
+    return "other" if any(_SECRET_WORD.fullmatch(w) for w in words) or _SECRET_PAIR.search(" ".join(words)) else ""
 
 
 def _luhn(digits: str) -> bool:
@@ -86,12 +108,17 @@ def redact(text: str, personal: bool = True):
         text = pattern.sub(lambda m: m.group(1) + mark("credential"), text)
     text = _COOKIE.sub(lambda m: m.group(1) + _COOKIE_VALUE.sub(cookie, m.group(2)), text)
     text = _CURL_USER.sub(lambda m: m.group(1) + mark("credential"), text)
+    text = _MYSQL_PASSWORD.sub(lambda m: m.group(1) + mark("credential"), text)
     text = _URL_CRED.sub(lambda m: "%s%s@" % (m.group(1), mark("credential")), text)
 
     def assign(match):
-        value = match.group("val")
-        # DB_PASSWORD=some_words is an environment line, not code, so only the harmless forms are kept there.
-        environment = match.group("sep") == "=" and match.group("key").isupper()
+        value, secret = match.group("val"), _names_a_secret(match)
+        plain = value.strip("\"',)]}")
+        # Only a password can be a bare number; for a token it is a limit or a count.
+        if not secret or not re.search(r"\w", plain) or (_NUMBER.fullmatch(plain) and (secret == "other" or "." in plain)):
+            return match.group(0)
+        # DB_PASSWORD=some_words is an environment or YAML line, not code, so only the harmless forms are kept there.
+        environment = match.group("sep") in ("=", ": ", ":") and match.group("key").isupper()
         if _HARMLESS.match(value) or (_CODE.fullmatch(value) and not environment) or value.strip("\"' ").lower() in _SCHEME_NAMES:
             return match.group(0)
         quote = value[0] if value[0] in "\"'" else ""

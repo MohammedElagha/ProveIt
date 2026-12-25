@@ -239,6 +239,9 @@ def _collect_plain(root: Path, base_repo: Optional[Dict]) -> Dict:
         old, new = before.get(path), now.get(path)
         if old and new and old["id"] == new["id"]:
             continue
+        if not new and is_placeholder(root, path):
+            after["limitations"].append("%s is hidden by the Bash sandbox and was not compared." % path)
+            continue
         status = "A" if not old else "D" if not new else "M"
         added = _read_text(root, path) if status == "A" and not is_sensitive_path(path) else []
         rows.append(dict({"path": path, "status": status, "untracked": status == "A", "staged": False,

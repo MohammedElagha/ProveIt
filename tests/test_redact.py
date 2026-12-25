@@ -21,6 +21,10 @@ SECRETS = {
     "Cookie: theme=dark; sid=" + "8f14e45fceea": "8f14e45fceea", "Set-Cookie: app=" + "8f14e45fceea" + "; Path=/": "8f14e45fceea",
     "curl -s -u admin:" + "hunter2secret" + " https://example.com": "hunter2secret", "APP_KEY=base64:" + "q83vEjRWeJCrze8=": "q83vEjRWeJCrze8",
     "DB_PASSWORD=" + "correct_horse_battery": "correct_horse_battery",
+    "DB_PASS=" + "hunter2secret": "hunter2secret", 'dbPassword: "' + "abc12345" + '"': "abc12345", "password: " + "12345678": "12345678",
+    "authtoken=" + "abc12345xyz": "abc12345xyz", "PASSWORD: " + "correct_horse_battery": "correct_horse_battery", "pwd=" + "hunter2secret": "hunter2secret",
+    "npm_" + "a1B2" * 9: "a1B2a1B2", "mysql -u root -p" + "hunter2secret" + " shop": "hunter2secret", "AccountKey=" + "abcd1234efgh==": "abcd1234efgh",
+    "https://hooks.slack.com/" + "services/T0001/B0001/abcdEFGH1234": "abcdEFGH1234", "SG." + "a1b2" * 5 + "." + "c3d4" * 10: "c3d4c3d4",
     "mysql --password " + "hunter2secret" + " db": "hunter2secret", "tool --api-key '" + "p@ss word" + "'": "p@ss word",
 }
 
@@ -42,6 +46,12 @@ class RedactTest(unittest.TestCase):
                      "tool --password PASSWORD", "headers = {'Authorization': 'Token ' + key}", 'Authorization: Token ${TOKEN}',
                      "curl -u $USER:$PASS https://example.com", "SECRET_KEY = settings.secret_key", "PASSWORD=$DB_PASSWORD", "--token is set", "tool --token <value>"):
             self.assertEqual(redact(text)[0], text)
+
+    def test_words_that_only_contain_a_keyword_are_kept(self):
+        for text in ("--- PASS: TestReserve (0.00s)", "PASS: every row matches", "false_pass: 21", '"false_pass": {', "pass_rate: 0.98333",
+                     "MAX_TOKENS = 16384", '"tokens": {"input": 288176}', "outputTokens: 13479", "PASSENGER_LIMIT: 50000", "tokenizer: cl100k_base",
+                     "compass = north", "secretary: Jane", "bypass: enabled"):
+            self.assertEqual(redact(text), (text, {}))
 
     def test_a_secret_can_be_its_own_argument(self):
         self.assertEqual(redact_command(["mysql", "--password", "abc", "--verbose"]), ["mysql", "--password", "[REDACTED:secret]", "--verbose"])
