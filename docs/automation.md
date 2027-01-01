@@ -9,7 +9,7 @@ claude plugin install proveit@proveit --config automation=true
 | Event | What happens |
 | --- | --- |
 | `UserPromptSubmit` | At the first request of a session that is not a slash command, a baseline of the current repository is recorded, with the redacted text of the request |
-| `Stop` | If files changed since that baseline, you see one message suggesting `/proveit:verify`. One per session |
+| `Stop` | Completion claims in Claude's last message, such as "all tests pass", are kept (redacted, without the rest of the message) for the next verification. If files changed since that baseline, you see one message suggesting `/proveit:verify`. One per session |
 
 The reminder is a message for you. It is not added to Claude's context, never blocks Claude from stopping and never starts a verification, so it cannot loop or use tokens. If a hook has a problem, the session continues.
 

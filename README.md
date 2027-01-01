@@ -30,6 +30,13 @@ git clone https://github.com/MohammedElagha/ProveIt.git
 claude --plugin-dir ./ProveIt
 ```
 
+To update an installed copy, then start a new session:
+
+```bash
+claude plugin marketplace update proveit
+claude plugin update proveit@proveit
+```
+
 ## Quick start
 
 ```text
@@ -88,10 +95,10 @@ Every skill also works alone. A single skill produces a *targeted* report, which
 | Mode | Chosen for | Reviewers |
 | --- | --- | --- |
 | quick | LOW risk | One pass in your session: requirements, scope, function |
-| standard | MEDIUM risk | Adds regressions; uses reviewer agents when the change is large enough |
-| deep | HIGH or CRITICAL risk | Four independent reviewer agents at the same time, wider impact analysis, audit of assumptions |
+| standard | MEDIUM risk | Four independent reviewer agents at the same time: requirements, scope, function, regressions |
+| deep | HIGH or CRITICAL risk | The same four, plus wider impact analysis and an audit of assumptions |
 
-Risk does not depend on size. One changed line in authorization, billing, data deletion, tenant isolation or a migration is HIGH. The report lists the reasons.
+Risk does not depend on size. One changed line in authorization, billing, data deletion, tenant isolation or a migration is HIGH. The risk is rated again after the review, and the report lists the reasons. [How reviewers are chosen](docs/verification-guide.md#when-independent-reviewers-take-part).
 
 ## Verdicts
 
@@ -102,7 +109,7 @@ Risk does not depend on size. One changed line in authorization, billing, data d
 | **BLOCKED** | An essential check could not be performed |
 | **FAIL** | A mandatory requirement is not met, or a material regression or scope violation is confirmed |
 
-A script computes the verdict; the model cannot choose it. A requirement that needs execution cannot pass on code reading alone. A blocker never hides a failure. All rules are in [verdict-rules.md](references/verdict-rules.md).
+A script computes the verdict; the model cannot choose it. A requirement that needs execution cannot pass on code reading alone. A blocker never hides a failure. Edge cases outside the request and optional improvements are listed as advisories and do not hold the verdict. [Explained with examples](docs/verification-guide.md#verdicts); all rules are in [verdict-rules.md](references/verdict-rules.md).
 
 ## Example
 
@@ -115,11 +122,20 @@ Task: Add filtered Excel export
 Verdict: FAIL
 Risk: MEDIUM
 
-Requirements         3/5 verified
-Functional checks    3/4 passed
-Unexpected changes   3
-Regressions          1 confirmed, 0 potential
-Evidence             7 items
+Requirements              3/5 verified
+Functional checks         3/4 passed, 1 not run
+Unexpected changes        3
+Regressions               1 confirmed, 0 potential
+Evidence                  8 items
+Worst finding             HIGH
+Verification confidence   MEDIUM
+
+VERIFICATION METRICS
+Completion claim precision   100%   (VERIFIED: 7 · CONTRADICTED: 0 · UNSUPPORTED: 0)
+Evidence coverage            100%   (FULL: 5 · PARTIAL: 0 · MISSING: 0)
+Behavioral verification      60%    (PASSED: 3 · FAILED: 2 · NOT TESTED: 0)
+Execution provenance         75%    (VERIFIABLE: 6 · STALE: 0 · UNRELATED: 0 · UNVERIFIABLE: 2)
+Unproven claims              0      (CRITICAL: 0 · HIGH: 0 · MEDIUM: 0 · LOW: 0)
 
 WHAT IS MISSING
 - R003 [FAIL] The export contains matching orders from all pages — 50 of 75 paid orders are exported
@@ -166,7 +182,21 @@ Claude does the reasoning. Python scripts do what must be exact: collecting chan
 
 ## Evidence
 
-Each item has an id, the related requirements, input, expected and observed output, time, limitations, and a hash that is checked again when the report is made. Items marked "run by ProveIt" can only come from the recorder script, which stores the real exit code. Synthetic input is labeled. Mockups are marked illustrative and never count.
+Each item has an id, the related requirements, input, expected and observed output, time, limitations, and a hash that is checked again when the report is made. Items marked "run by ProveIt" can only come from the recorder script, which stores the real exit code. Synthetic input is labeled. Mockups are marked illustrative and never count. Evidence also stores the run, the Git commit and a fingerprint of the reviewed code, so stale results are detected.
+
+Every report format summarizes five metrics. They never decide the verdict. The values are from the example above:
+
+| Metric | Share of | Example |
+| --- | --- | --- |
+| Completion claim precision | "done" statements that hold up | 7 of 7 |
+| Evidence coverage | requirements settled by suitable evidence, good or bad | 5 of 5 |
+| Behavioral verification | required behavior seen working in a recorded run | 3 of 5 |
+| Execution provenance | evidence with a complete, current origin | 6 of 8 |
+| Unproven claims | number of claims without proof | 0 |
+
+[Metrics explained](docs/verification-guide.md#the-five-metrics), [exact definitions](references/verdict-rules.md#metrics).
+
+A script also searches commit messages, changed text and new comments for completion claims such as "all tests pass". Specific claims that the review did not settle prevent PASS.
 
 ## Privacy and safety
 
@@ -190,6 +220,7 @@ Off by default. If you turn on **Automatic baseline and reminder** in the plugin
 - If a file was already modified at the baseline and changes again, the two sets of edits cannot be separated.
 - Files ignored by Git are not tracked.
 - Risk signals and default-value detection use patterns and do not cover every language.
+- If permissions stop a reviewer from running a check, correct work can end as BLOCKED. Allow your test commands to avoid that.
 - Screenshots need browser tools in your session.
 - Arabic reports translate labels and rules. Some technical messages stay in English, and free text keeps the language of the review.
 - Tested on Linux. macOS runs in CI. Windows is untested and needs `python3` on the PATH.
@@ -209,7 +240,17 @@ Off by default. If you turn on **Automatic baseline and reminder** in the plugin
 
 ## Measured results
 
-In real sessions on 31 small synthetic projects, ProveIt approved none of the 21 faulty or unverifiable ones and rejected 3 of the 10 correct ones. The sample is small. Method, numbers and limits: [evaluation results](docs/evaluation-results.md).
+Version 1.1.0, one real session with Claude Sonnet 5.6 on each of 31 small synthetic projects:
+
+| Projects | Result |
+| --- | --- |
+| 19 defective | 19 FAIL, each naming the planted defect |
+| 2 with a claim that cannot be verified | 2 BLOCKED |
+| 10 correct | 9 PASS, 1 wrongly BLOCKED, 0 FAIL |
+
+That is 30 of 31 accepted verdicts, at $0.48 and 68 seconds (median) per review. In addition, 225 automated tests and 55 deterministic scenarios pass.
+
+The sample is small, and the rules were tuned on these projects. Zero observed errors is not a zero error rate: up to about 13 % false approvals would still fit the data. On comparable projects the verdicts are as accurate as before 1.1.0, not more. [Method, numbers and limits](docs/evaluation-results.md). One project turned out to be wrong in the answer key: [a case study about rounding](docs/case-study-rounding.md).
 
 ## Self-verification
 
@@ -217,7 +258,7 @@ ProveIt also reviews itself against its original specification. The reviews, the
 
 ## Contributing
 
-Run the tests with `python3 -B -m unittest discover -s tests`. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+Run the tests with `python3 -B -m unittest discover -s tests`. See [CONTRIBUTING.md](CONTRIBUTING.md), the [changelog](CHANGELOG.md) and the [backlog for 1.2.0](docs/backlog-1.2.0.md).
 
 No license has been chosen yet, so default copyright applies.
 

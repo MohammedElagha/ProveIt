@@ -75,6 +75,7 @@ def demo(lang, work):
     run(*tool, "evidence", "--run", run_id, "--title", title[6], "--type", "generated_file", "--status", "executed", "--synthetic",
         "--req", "R001", "--file", workbook, "--outcome", "matched",
         "--input", "status=paid", "--expected", "an .xlsx workbook", "--observed", "%d bytes, opened by check_export.py" % workbook.stat().st_size, cwd=project)
+    run(*tool, "diff", "--run", run_id, "--record", cwd=project)  # E008, which the scope check cites
     for name in ("requirements", "scope", "functional", "regression"):
         document = dict(text[name], reviewer=name, independent=False)
         run(*tool, "put", "--run", run_id, "--name", "review-" + name, cwd=project, data=json.dumps(document))
@@ -91,7 +92,7 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="proveit-demo-"))
     folder = demo(args.lang, work)
     if args.out:
-        shutil.copytree(str(folder), args.out, ignore=lambda d, names: [n for n in names if n.startswith(("run.", "changes.", "review-", "intent", "synthesis")) or
+        shutil.copytree(str(folder), args.out, ignore=lambda d, names: [n for n in names if n.startswith(("run.", "changes.", "claims.", "hashes.", "review-", "intent", "synthesis")) or
                                                                        (Path(d).name == "evidence" and n.endswith(".json"))])
         shutil.rmtree(str(work))
         printed = Path(args.out) / "report.txt"  # drop the path of the removed working directory

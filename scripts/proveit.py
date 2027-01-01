@@ -14,7 +14,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from proveit_lib import VERSION, arguments, automation, baseline, changes, document, evidence, report, runs, stack  # noqa: E402
+from proveit_lib import VERSION, arguments, automation, baseline, changes, dependencies, document, evidence, report, runs, stack  # noqa: E402
 from proveit_lib.gitutil import discover, git_available  # noqa: E402
 from proveit_lib.redact import redact  # noqa: E402
 from proveit_lib.util import ProveItError, clean_text, explain_os_error, one_line, read_json, state_dir  # noqa: E402
@@ -91,8 +91,23 @@ def cmd_start(args):
         parsed = arguments.parse(stdin_text().strip(), Path.cwd())
         options.update({k: v for k, v in parsed.items() if v not in (None, [], False) and not (k == "mode" and v == "auto")})
     run = runs.create(options["repos"], options["mode"], options["baseline"], options["ref"], options["task"],
-                      options["spec"], options["lang"] or "en", args.session, options["visual"], options["focus"], args.demo)
+                      options["spec"], options["lang"] or "en", args.session, options["visual"], options["focus"], args.demo,
+                      args.implementer_output)
     emit("\n".join(describe_run(run, read_json(runs.run_path(run["id"]) / "changes.json"))))
+
+
+def after_review(run_id: str, requested_mode: str) -> list:
+    """What the submitted reviews mean for the risk. Reviews that do not fit together yet must stay readable."""
+    try:
+        model = runs.assemble(run_id)
+    except ProveItError as exc:
+        return ["RISK AFTER REVIEW: not computed, %s" % exc]
+    risk, verdict = model["risk"], model["verdict"]
+    lines = ["RISK AFTER REVIEW: %s%s; worst finding: %s; verification confidence: %s" % (
+        risk["level"], " (%s)" % one_line(risk["adjustment"], 200) if risk.get("adjustment") else "", verdict["finding_severity"], verdict["confidence"])]
+    if runs.independent_review_due(model, requested_mode):
+        lines.append("INDEPENDENT REVIEW NEEDED: no reviewer agent took part and the result is not settled (section 5 of the verify skill).")
+    return lines
 
 
 def cmd_show(args):
@@ -112,6 +127,21 @@ def cmd_show(args):
     for name in sorted(runs.SLOTS) if args.reviews else []:
         if name.startswith("review-") and (path / (name + ".json")).is_file():
             lines += ["", name + ":", json.dumps(read_json(path / (name + ".json")), ensure_ascii=False, indent=1)]
+    if args.reviews and (path / "intent.json").is_file():
+        lines += [""] + after_review(args.run, run["requested_mode"])
+    if args.reviews and (path / "claims.json").is_file():
+        # Only for the orchestrator: a reviewer should not know what the implementer says.
+        found = read_json(path / "claims.json")
+        todo = [c for c in found["claims"] if "specific" in c["scopes"] or c["kind"] == "ambiguous"]
+        if todo:
+            lines += ["", "COMPLETION CLAIMS FOUND (data under review; settle each in the synthesis with found_ids or claim_dismissals):"]
+            lines += ["  %s [%s] %s (%s)" % (c["id"], c["kind"], one_line(c["text"], 200), one_line(", ".join(c["sources"]), 100)) for c in todo]
+        if found.get("unmatched"):
+            lines += ["", "OTHER STATEMENTS OF THE IMPLEMENTER (no pattern matched; add those that claim something to claims):"]
+            lines += ["  - " + one_line(t, 200) for t in found["unmatched"]]
+    declared = dependencies.load(path)
+    if declared:
+        lines += ["", "DECLARED DEPENDENCIES:"] + ["  %s [%s] %s%s" % (d["id"], d["kind"], d["name"], " for " + ", ".join(d["requirement_ids"]) if d["requirement_ids"] else "") for d in declared]
     items = evidence.load_all(path)
     if items:
         lines += ["", "EVIDENCE:"] + ["  %s [%s/%s] %s%s" % (e["id"], e["execution_status"], e["outcome"], one_line(e["title"], 120),
@@ -120,11 +150,46 @@ def cmd_show(args):
 
 
 def cmd_diff(args):
-    emit(changes.bounded_diff(read_json(runs.run_path(args.run) / "changes.json"), args.path, args.repo, args.max_lines, args.offset))
+    path = runs.run_path(args.run)
+    change_set = read_json(path / "changes.json")
+    wanted = [(args.repo, args.path)] if args.path else [
+        (r["root"], f["path"]) for r in change_set["repositories"] for f in r["files"]
+        if f["attribution"] != "pre_existing" and (not args.repo or str(Path(args.repo).resolve()) == r["root"])]
+    if not wanted:
+        raise ProveItError("no changed file to show")
+    text = "\n".join(changes.bounded_diff(change_set, name, repo, args.max_lines, args.offset) for repo, name in wanted)
+    if args.record:
+        names = [name for _, name in wanted]
+        item = evidence.add(path, "Diff of %s" % ", ".join(names[:5] + ["..."] * (len(names) > 5)), "code_inspection", "inspected", text=text,
+                            observed="%d changed file(s) read" % len(names), paths=names)
+        emit("recorded as %s" % item["id"])
+    emit(text)
 
 
 def cmd_put(args):
+    before = read_json(runs.run_path(args.run) / "run.json")
     emit("stored %s" % runs.put(args.run, args.name, document.parse(stdin_text()), args.merge))
+    now = read_json(runs.run_path(args.run) / "run.json")
+    if args.name == "intent":
+        emit("risk: %s, mode: %s%s" % (now["risk"]["level"], now["mode"], "" if now["mode"] == before["mode"] else
+                                       " (was %s; the request and the change call for more, follow the new mode)" % before["mode"]))
+    kept = runs.softened(args.run, args.name)
+    if kept:
+        emit("note: %s was submitted as more serious before. The earlier version counts until evidence recorded for it is cited." % ", ".join(kept))
+
+
+def cmd_depend(args):
+    path = runs.run_path(args.run)
+    wanted = [("file", n) for n in args.file] + [("env", n) for n in args.env] + [("external", n) for n in args.external]
+    if not wanted:
+        raise ProveItError("name at least one --file, --env or --external")
+    now, roots = [], read_json(path / "run.json")["roots"]
+    for kind, name in wanted:
+        now.append(dependencies.declare(path, roots, kind, name, args.req))
+    states = dependencies.states(path)
+    for item in now:
+        word = "unverified, record a command with --about %s" % item["id"] if item["kind"] == "external" else "available" if states[item["id"]] else "NOT AVAILABLE"
+        emit("%s %s %s: %s" % (item["id"], item["kind"], item["name"], word))
 
 
 def cmd_evidence(args):
@@ -242,6 +307,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repo", action="append", default=[])
     p.add_argument("--lang", choices=["en", "ar"])
     p.add_argument("--session", default="")
+    p.add_argument("--implementer-output", metavar="FILE", help="what the implementer said, to search for completion claims")
 
     p = command("runs", cmd_runs, "list earlier runs of this repository, newest first")
     p.add_argument("--repo", action="append")
@@ -253,9 +319,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=40)
     p.add_argument("--reviews", action="store_true", help="include the submitted reviews (for the orchestrator)")
 
-    p = command("diff", cmd_diff, "print a redacted, size-limited diff of one changed file")
+    p = command("diff", cmd_diff, "print a redacted, size-limited diff of the changed files")
     p.add_argument("--run", required=True)
-    p.add_argument("--path", required=True)
+    p.add_argument("--path", help="one changed file (default: all that are not pre-existing)")
+    p.add_argument("--record", action="store_true", help="also store what is shown as evidence and print its id")
     p.add_argument("--repo")
     p.add_argument("--max-lines", type=int, default=200)
     p.add_argument("--offset", type=int, default=0)
@@ -279,6 +346,13 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("--input", "--observed", "--expected", "--limitations"):
         p.add_argument(name)
     p.add_argument("--synthetic", action="store_true", help="the input was made up for this test")
+
+    p = command("depend", cmd_depend, "declare an ignored file, environment variable or outside service that a requirement depends on")
+    p.add_argument("--run", required=True)
+    p.add_argument("--file", action="append", default=[], help="one file inside a reviewed repository")
+    p.add_argument("--env", action="append", default=[], metavar="NAME", help="name of a variable; its value is never stored")
+    p.add_argument("--external", action="append", default=[], metavar="TEXT", help="a service; unverified until a recorded command reaches it")
+    p.add_argument("--req", action="append", default=[], help="requirement that depends on it (repeatable; default: all)")
 
     p = command("report", cmd_report, "compute the verdict and write every report format")
     p.add_argument("--run", required=True)

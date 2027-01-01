@@ -14,9 +14,9 @@ import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import signals
-from .baseline import repo_status, resolve_roots, snapshot_directory
-from .fingerprint import LARGE_BYTES, fingerprint, is_placeholder
+from . import claims, signals
+from .baseline import parse_status, repo_status, resolve_roots, snapshot_directory
+from .fingerprint import LARGE_BYTES, HashCache, fingerprint, is_placeholder
 from .gitutil import head_commit, resolve_commit, run_git, split_z
 from .redact import is_sensitive_path, redact
 from .util import ProveItError, clean_text
@@ -25,6 +25,7 @@ _EMPTY = {"sha1": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
           "sha256": "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321"}
 _DIFF = ["diff", "--no-ext-diff", "--no-textconv", "-M"]
 ANALYSE_LIMIT = 400
+BATCH_LINES = 200000
 TEXT_LIMIT = 512 * 1024
 
 
@@ -87,6 +88,21 @@ def file_diff(root, base: str, entry: Dict, context: int = 3) -> str:
     paths = [p for p in (entry.get("old_path"), entry["path"]) if p]
     return run_git(root, _DIFF + ["-U%d" % context, base, "--"] + [":(top,literal)" + p for p in paths],
                    check=False) or ""
+
+
+def _all_diffs(root, base: str, rows: List[Dict], stats: Dict[str, Tuple]) -> Dict[str, str]:
+    """Diffs of all changed tracked files from one Git call, or {} if they cannot be told apart for certain.
+
+    One call per file is slow in large repositories, because each of them goes through the whole index.
+    """
+    if sum((added or 0) + (removed or 0) for added, removed in stats.values()) > BATCH_LINES:
+        return {}
+    text = run_git(root, _DIFF + ["-U0", base, "--"], check=False) or ""
+    # Without context lines, every line of content starts with a sign, so this can only be a header.
+    sections = ["diff --git " + part for part in ("\n" + text).split("\ndiff --git ")[1:]]
+    if len(sections) != len(rows) or any(r["status"] not in "AMDR" for r in rows):
+        return {}
+    return {row["path"]: section for row, section in zip(rows, sections)}  # both lists come in Git's order
 
 
 def _changed_lines(diff: str) -> Tuple[List[str], List[str]]:
@@ -153,6 +169,32 @@ def _current_id(root, path, old) -> str:
     return fingerprint(root, path)["id"]
 
 
+class _Claims:
+    """Completion claims in the text that belongs to the change."""
+
+    def __init__(self):
+        self.groups, self.files, self.skipped, self.commits, self.limitations = [], 0, 0, 0, []
+
+    def read(self, row: Dict, added: List[str], complete: bool = True) -> None:
+        if row.get("attribution") == "pre_existing" or row["status"] == "D":
+            return
+        text = not (row.get("binary") or row.get("sensitive"))
+        found = claims.in_file(row["path"], added) if text else None
+        if found is None:
+            return
+        # Lines counted by Git but not read: a file beyond the limits of the analysis.
+        if complete and (added or not row.get("additions")):
+            self.files += 1
+            self.groups.append(found)
+        else:
+            self.skipped += 1
+
+    def result(self) -> Dict:
+        if self.skipped:
+            self.limitations.append("%d changed text file(s) were not searched for completion claims." % self.skipped)
+        return {"groups": self.groups, "files": self.files, "commits": self.commits, "limitations": self.limitations}
+
+
 def _collect_git(root: Path, base_repo: Optional[Dict], ref: Optional[str]) -> Dict:
     head, limits, info = head_commit(root), [], {}
     algorithm = _object_format(root)
@@ -184,6 +226,7 @@ def _collect_git(root: Path, base_repo: Optional[Dict], ref: Optional[str]) -> D
                       "cannot be confirmed.")
     rows = _parse_raw(run_git(root, _DIFF + ["--raw", "--no-abbrev", "-z", base, "--"]))
     stats = _parse_numstat(run_git(root, _DIFF + ["--numstat", "-z", base, "--"]))
+    diffs = _all_diffs(root, base, rows, stats) if len(rows) > 1 else {}
     placeholders: List[str] = []
     status = {e["path"]: e for e in repo_status(root, placeholders)}
     if placeholders:
@@ -204,6 +247,7 @@ def _collect_git(root: Path, base_repo: Optional[Dict], ref: Optional[str]) -> D
         rows = _attribute(root, rows, base_repo)
     if len(rows) > ANALYSE_LIMIT:
         limits.append("Only the first %d changed files were scanned for signals." % ANALYSE_LIMIT)
+    said = _Claims()
     for number, row in enumerate(rows):
         row.pop("old_blob", None)
         added, removed, blank = [], [], False
@@ -212,28 +256,40 @@ def _collect_git(root: Path, base_repo: Optional[Dict], ref: Optional[str]) -> D
                 added = _read_text(root, row["path"])
             row.update(additions=len(added), binary=bool(fingerprint(root, row["path"]).get("binary")))
         elif number < ANALYSE_LIMIT and not (row["sensitive"] or row.get("binary") or row.get("lost_user_changes")):
-            added, removed = _changed_lines(file_diff(root, base, row, 0)[:4 * TEXT_LIMIT])
+            added, removed = _changed_lines((diffs.get(row["path"]) or file_diff(root, base, row, 0))[:4 * TEXT_LIMIT])
             squash = lambda lines: "".join("".join(lines).split())
             blank = bool(added or removed) and squash(added) == squash(removed)
         row.update(signals.analyse(row["path"], row["status"], added, removed, blank))
+        said.read(row, added, number < ANALYSE_LIMIT or row["untracked"])
         if row.get("lost_user_changes"):
             row["signals"].append({"kind": "user_changes_lost",
                                    "detail": "uncommitted work present at the baseline is gone"})
     commits = []
     if head and base not in (head, empty):
-        log = run_git(root, ["log", "--format=%h%x09%s", "-n", "50", "%s..HEAD" % base], check=False) or ""
-        commits = [redact(clean_text(l))[0] for l in log.splitlines()]
+        log = run_git(root, ["log", "--format=%h%x09%s%x1f%b%x1e", "-n", "51", "%s..HEAD" % base], check=False) or ""
+        entries = [e.strip("\n").partition("\x1f") for e in log.split("\x1e") if e.strip()]
+        commits = [redact(clean_text(subject))[0] for subject, _, _ in entries[:50]]
+        for subject, _, body in entries[:50]:
+            short, _, title = subject.partition("\t")
+            said.groups.append(claims.find([title, ""] + body.splitlines(), "commit " + short, message=True))
+        said.commits = len(commits)
+        if len(entries) > 50:
+            said.limitations.append("Only the latest 50 commit messages were searched for completion claims.")
+    info["claims"] = said.result()
     info.update(root=str(root), vcs="git", base=base, head=head, commits=commits,
                 files=sorted(rows, key=lambda r: r["path"]), limitations=limits)
     return info
 
 
 def _collect_plain(root: Path, base_repo: Optional[Dict]) -> Dict:
+    after = snapshot_directory(root)
+    # What exists now identifies the reviewed code later on: Git does this for repositories.
+    members = {"members": sorted(after["fingerprints"]), "members_truncated": after["truncated"]}
     if not base_repo:
         return {"root": str(root), "vcs": "none", "base_kind": "none", "base": None, "head": None,
-                "commits": [], "files": [],
+                "commits": [], "files": [], **members,
                 "limitations": ["No Git history and no baseline: changes cannot be determined."]}
-    before, after = base_repo["fingerprints"], snapshot_directory(root)
+    before, said = base_repo["fingerprints"], _Claims()
     now, rows = after["fingerprints"], []
     for path in sorted(set(before) | set(now)):
         old, new = before.get(path), now.get(path)
@@ -248,12 +304,18 @@ def _collect_plain(root: Path, base_repo: Optional[Dict]) -> Dict:
                           "unstaged": False, "additions": len(added), "deletions": 0,
                           "binary": bool((new or old).get("binary")), "sensitive": is_sensitive_path(path),
                           "attribution": "since_baseline"}, **signals.analyse(path, status, added, [])))
+        said.read(rows[-1], added, status != "M")
     return {"root": str(root), "vcs": "none", "base_kind": "baseline", "base": None, "head": None,
-            "commits": [], "files": rows, "limitations": after["limitations"] + [
+            "commits": [], "files": rows, "claims": said.result(), **members, "limitations": after["limitations"] + [
                 "Without Git, modified files are detected but their previous content is not available."]}
 
 
-def collect(paths, baseline: Optional[Dict] = None, ref: Optional[str] = None) -> Dict:
+def assess(repos: List[Dict], request: str) -> Dict:
+    """Risk of collected changes, also later when more of the request is known."""
+    return signals.assess([dict(f, repository=r["root"]) for r in repos for f in r["files"]], all(r["base_kind"] == "baseline" for r in repos), request)
+
+
+def collect(paths, baseline: Optional[Dict] = None, ref: Optional[str] = None, request: str = "") -> Dict:
     """Collect changes for one or more repositories."""
     known = {r["root"]: r for r in (baseline or {}).get("repositories", [])}
     repos = []
@@ -266,11 +328,15 @@ def collect(paths, baseline: Optional[Dict] = None, ref: Optional[str] = None) -
         if baseline and not base_repo:
             result["limitations"].append("The selected baseline does not cover this repository.")
         repos.append(result)
-    files = [dict(f, repository=r["root"]) for r in repos for f in r["files"]]
-    reliable = all(r["base_kind"] == "baseline" for r in repos)
     return {"schema_version": "1.0", "baseline_id": (baseline or {}).get("id"), "ref": ref,
-            "repositories": repos, "risk": signals.assess(files, reliable),
+            "repositories": repos, "risk": assess(repos, request),
             "workspace_id": workspace_id([r["root"] for r in repos])}
+
+
+def _digest(digest, root, head, pairs) -> None:
+    digest.update(os.fsencode("%s %s" % (root, head)))
+    for path, ident in sorted(pairs):
+        digest.update(os.fsencode("%s\0%s\0" % (path, ident)))
 
 
 def workspace_id(roots) -> str:
@@ -279,15 +345,60 @@ def workspace_id(roots) -> str:
     for item in resolve_roots(roots):
         root = item["root"]
         if item["git"]:
-            entries = repo_status(root)
-            digest.update(("%s %s" % (root, head_commit(root))).encode("utf-8", "surrogateescape"))
-            pairs = [(e["path"], _current_id(root, e["path"], {"kind": "submodule"} if e.get("submodule") else {}))
-                     for e in entries]
+            _digest(digest, root, head_commit(root), [
+                (e["path"], _current_id(root, e["path"], {"kind": "submodule"} if e.get("submodule") else {})) for e in repo_status(root)])
         else:
-            pairs = [(p, f["id"]) for p, f in snapshot_directory(root)["fingerprints"].items()]
-        for path, ident in sorted(pairs):
-            digest.update(os.fsencode("%s\0%s\0" % (path, ident)))
+            for path, found in sorted(snapshot_directory(root)["fingerprints"].items()):
+                digest.update(os.fsencode("%s\0%s\0" % (path, found["id"])))
     return digest.hexdigest()[:16]
+
+
+def _tracked_state(root: Path) -> Tuple[Optional[str], List[Dict]]:
+    """HEAD and the modified tracked files from one Git call. Git compares metadata with its index, so unchanged files
+    are not read, and folders are not searched for untracked files."""
+    if not (Path(root) / ".git").exists():
+        raise ProveItError("no longer a Git repository: %s" % root)
+    text = run_git(root, ["status", "--porcelain=v2", "--branch", "-z", "--untracked-files=no"])
+    head = next(line[13:] for line in split_z(text) if line.startswith("# branch.oid "))
+    return (None if head == "(initial)" else head), parse_status(text)
+
+
+def _submodule_id(sub: Path) -> str:
+    """The commit of a submodule and, unlike _current_id, the edits inside it."""
+    if not (sub / ".git").exists():
+        return "commit:None"
+    head, entries = _tracked_state(sub)
+    if not entries:
+        return "commit:%s" % head
+    digest = hashlib.sha256()
+    _digest(digest, "", head, [(e["path"], _submodule_id(sub / e["path"]) if e.get("submodule") else fingerprint(sub, e["path"])["id"]) for e in entries])
+    return "commit:%s:%s" % (head, digest.hexdigest())
+
+
+def reviewed_state(change_set: Dict, cache: Optional[HashCache] = None) -> Tuple[Optional[str], Dict[str, Optional[str]]]:
+    """(identity of the reviewed code, {repository: HEAD}). Files that a test creates and removes again do not count.
+
+    The identity is None if a folder without Git has too many files to look at all of them.
+    """
+    digest, heads, complete = hashlib.sha256(), {}, True
+    for repo in change_set["repositories"]:
+        root = Path(repo["root"])
+        head, entries = _tracked_state(root) if repo["vcs"] == "git" else (None, [])
+        heads[str(root)] = head
+        complete = complete and not repo.get("members_truncated")
+        prefix = os.path.join(str(root), "")
+
+        def ident(path):
+            return cache and cache.ident(prefix + path) or fingerprint(root, path, cache)["id"]
+
+        tracked = {e["path"] for e in entries}
+        names = {f["path"] for f in repo["files"]}.union(repo.get("members", ())) - tracked
+        pairs = {p: found for p, found in ((p, ident(p)) for p in names) if found != "directory"}
+        pairs.update((e["path"], _submodule_id(root / e["path"]) if e.get("submodule") else ident(e["path"])) for e in entries)
+        _digest(digest, root, head, pairs.items())
+    if cache:
+        cache.save()
+    return (digest.hexdigest()[:16] if complete else None), heads
 
 
 def bounded_diff(change_set: Dict, path: str, repository: Optional[str] = None, max_lines: int = 200,

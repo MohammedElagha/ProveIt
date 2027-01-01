@@ -29,6 +29,7 @@ def main(argv=None) -> int:
     p.add_argument("--title", required=True)
     p.add_argument("--type", default="command_output", choices=evidence.TYPES)
     p.add_argument("--req", action="append", default=[], help="related requirement id (repeatable)")
+    p.add_argument("--about", action="append", default=[], metavar="ID", help="finding (FUN-001) or declared dependency (D001) this command examines (repeatable)")
     p.add_argument("--cwd", help="defaults to the reviewed repository")
     p.add_argument("--timeout", type=int, default=300)
     p.add_argument("--expected", default="", help="expected behavior in words")
@@ -43,7 +44,7 @@ def main(argv=None) -> int:
         path = runs.run_path(args.run)
         cwd = Path(args.cwd or read_json(path / "run.json")["roots"][0])
         record = evidence.execute(path, command, cwd, args.title, args.type, args.req, args.expected, args.expect_exit,
-                                  args.expect_text, args.input, args.synthetic, args.timeout, args.user_authorized, args.limitations)
+                                  args.expect_text, args.input, args.synthetic, args.timeout, args.user_authorized, args.limitations, args.about)
     except (ProveItError, OSError) as exc:
         sys.stderr.write("proveit: %s\n" % clean_text(exc))
         return 2

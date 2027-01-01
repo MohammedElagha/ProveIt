@@ -1,5 +1,5 @@
-$ python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py filter /tmp/proveit-demo-5tpdzy0w/orders.xlsx
-(cwd: /tmp/proveit-demo-5tpdzy0w/orders-app)
+$ python3 -B /tmp/proveit-demo-6p3mpt9n/check_export.py filter /tmp/proveit-demo-6p3mpt9n/orders.xlsx
+(cwd: /tmp/proveit-demo-6p3mpt9n/orders-app)
 
 statuses in the file: ['paid']
 OK

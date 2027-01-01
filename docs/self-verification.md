@@ -73,4 +73,5 @@ The blocked and unverified requirements came from commands the review was not al
 
 ## Not verified
 
+- Version 1.1.0 has not reviewed itself. The reviews above cover 1.0.x; 1.1.0 was checked with tests, deterministic scenarios and 31 [real sessions](evaluation-results.md#full-evaluation-of-110) on other projects.
 - Windows, and opening the example workbook in Microsoft Excel.

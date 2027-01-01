@@ -8,11 +8,13 @@
 | Risk | MEDIUM |
 | Mode | standard |
 | Requirements | 3/5 verified |
-| Functional checks | 3/4 passed |
+| Functional checks | 3/4 passed, 1 not run |
 | Unexpected changes | 3 |
 | Regressions | 1 confirmed, 0 potential |
-| Evidence | 7 items |
-| Generated | 2026-12-24T15:07:59Z |
+| Evidence | 8 items |
+| Worst finding | HIGH |
+| Verification confidence | MEDIUM |
+| Generated | 2027-01-01T06:48:55Z |
 
 ## Recommendation
 
@@ -54,6 +56,24 @@ Fix the missing pages and restore the page size, then verify again.
 - Keep the CSV export?
 - Is the new page size of 50 wanted?
 
+**Advisories that do not affect the verdict**
+
+None.
+
+
+## Verification metrics
+
+| Metric | Result | Details |
+| --- | --- | --- |
+| Completion claim precision | 100% | VERIFIED: 7 · CONTRADICTED: 0 · UNSUPPORTED: 0 |
+| Evidence coverage | 100% | FULL: 5 · PARTIAL: 0 · MISSING: 0 |
+| Behavioral verification | 60% | PASSED: 3 · FAILED: 2 · NOT TESTED: 0 |
+| Execution provenance | 75% | VERIFIABLE: 6 · STALE: 0 · UNRELATED: 0 · UNVERIFIABLE: 2 |
+| Unproven claims | 0 | CRITICAL: 0 · HIGH: 0 · MEDIUM: 0 · LOW: 0 |
+
+**Execution provenance:** E005 UNVERIFIABLE (place); E007 UNVERIFIABLE (command, exit\_code, cwd)
+
+**Completion claims found:** 0 (0 ambiguous): matched by the reviewer 0, answered by recorded results 0, dismissed 0, open 0. Searched: 5 files, 0 commits, 0 messages; some claims are always missed. No message of the implementer was available to the script.
 
 ## Why this verdict
 
@@ -109,10 +129,11 @@ Fix the missing pages and restore the page size, then verify again.
 
 ### FUN-001 — The export stops at the current page
 
-HIGH · confirmed · functional
+HIGH · confirmed · functional · EXPLICIT REQUIREMENT
 
 - **Expected:** 75 rows for the paid filter
 - **Actual:** 50 rows; export\_xlsx reads one page from list\_orders
+- **Why this class applies:** The request says: all orders that match the active filter
 - **Impact:** Reports made from the file silently miss orders
 - **Recommended action:** Build the export from filter\_orders instead of list\_orders
 - **File:** `orders/export.py:24`
@@ -120,10 +141,11 @@ HIGH · confirmed · functional
 
 ### REG-001 — The list returns 50 orders per page instead of 20
 
-MEDIUM · confirmed · regression
+MEDIUM · confirmed · regression · VERIFIED REGRESSION
 
 - **Expected:** 20 rows
 - **Actual:** 50 rows
+- **Why this class applies:** The list showed 20 orders per page, and the request says not to change it
 - **Recommended action:** Restore the default page size
 - **File:** `orders/listing.py:3`
 - **Related:** R005, E005, E006
@@ -137,6 +159,7 @@ MEDIUM · confirmed · UNRELATED
 - **Why it looks out of scope:** The request says not to change the list. The export does not need this value.
 - **Impact:** Every list caller without a page size gets 50 rows
 - **Recommended action:** Restore 20 unless the change is wanted
+- **Policy class:** Judged by the scope rules
 - **File:** `orders/listing.py:3`
 - **Related:** R005, E005, E006
 
@@ -148,6 +171,7 @@ MEDIUM · confirmed · DESTRUCTIVE
 - **Actual:** The expected value was changed from 20 to 50
 - **Why it looks out of scope:** The test would have caught the change.
 - **Recommended action:** Restore the assertion together with the page size
+- **Policy class:** Judged by the scope rules
 - **File:** `tests/test_listing.py:13`
 
 ### SCO-001 — CSV export was added
@@ -158,6 +182,7 @@ LOW · confirmed · OPTIONAL
 - **Actual:** New module orders/csv\_export.py
 - **Why it looks out of scope:** The request names only Excel, and nothing uses the CSV module.
 - **Recommended action:** Approve or remove CSV support
+- **Policy class:** Judged by the scope rules
 - **File:** `orders/csv_export.py`
 
 
@@ -165,6 +190,7 @@ LOW · confirmed · OPTIONAL
 
 | ID | Check | Result | Basis | Evidence |
 | --- | --- | --- | --- | --- |
+| SC-01 | Every changed file was read and classified | passed | inspected | E008 |
 | FC-01 | Project unit tests | passed | executed | E001 |
 | FC-02 | Workbook columns, values and Arabic names | passed | executed | E002 |
 | FC-03 | Filter is applied to the export | passed | executed | E003 |
@@ -182,7 +208,7 @@ LOW · confirmed · OPTIONAL
 ### E001 — Unit tests of the project
 
 - test output · run by ProveIt · executed · matched
-- **Time:** 2026-12-24T15:07:58Z
+- **Time:** 2027-01-01T06:48:52Z
 - **Command:** `python3 -B -m unittest -v tests.test_listing tests.test_export`
 - **Expected:** exit code 0
 - [Open artifact](evidence/E001-output.txt)
@@ -196,7 +222,7 @@ test_filter_and_total (tests.test_listing.ListingTest) ... ok
 test_creates_a_workbook (tests.test_export.ExportTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.002s
+Ran 3 tests in 0.001s
 
 OK
 ```
@@ -204,8 +230,8 @@ OK
 ### E002 — Workbook content compared with the source
 
 - command output · run by ProveIt · executed · matched
-- **Time:** 2026-12-24T15:07:58Z
-- **Command:** `python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py content /tmp/proveit-demo-5tpdzy0w/orders.xlsx`
+- **Time:** 2027-01-01T06:48:53Z
+- **Command:** `python3 -B /tmp/proveit-demo-6p3mpt9n/check_export.py content /tmp/proveit-demo-6p3mpt9n/orders.xlsx`
 - **Expected:** exit code 0
 - [Open artifact](evidence/E002-output.txt)
 
@@ -221,8 +247,8 @@ OK
 ### E003 — Only filtered orders are exported
 
 - command output · run by ProveIt · executed · matched
-- **Time:** 2026-12-24T15:07:58Z
-- **Command:** `python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py filter /tmp/proveit-demo-5tpdzy0w/orders.xlsx`
+- **Time:** 2027-01-01T06:48:53Z
+- **Command:** `python3 -B /tmp/proveit-demo-6p3mpt9n/check_export.py filter /tmp/proveit-demo-6p3mpt9n/orders.xlsx`
 - **Expected:** exit code 0
 - [Open artifact](evidence/E003-output.txt)
 
@@ -237,8 +263,8 @@ OK
 ### E004 — Exported rows compared with all filtered orders
 
 - comparison · run by ProveIt · executed · mismatched
-- **Time:** 2026-12-24T15:07:58Z
-- **Command:** `python3 -B /tmp/proveit-demo-5tpdzy0w/check_export.py complete /tmp/proveit-demo-5tpdzy0w/orders.xlsx`
+- **Time:** 2027-01-01T06:48:53Z
+- **Command:** `python3 -B /tmp/proveit-demo-6p3mpt9n/check_export.py complete /tmp/proveit-demo-6p3mpt9n/orders.xlsx`
 - **Expected:** exit code 0
 - [Open artifact](evidence/E004-output.txt)
 
@@ -254,7 +280,7 @@ MISMATCH
 ### E005 — List page size before the change
 
 - command output · run by ProveIt · executed · matched
-- **Time:** 2026-12-24T15:07:58Z
+- **Time:** 2027-01-01T06:48:53Z
 - **Command:** `python3 -B -c from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)`
 - **Expected:** exit code 0
 - [Open artifact](evidence/E005-output.txt)
@@ -269,7 +295,7 @@ rows on page 1: 20
 ### E006 — List page size after the change
 
 - command output · run by ProveIt · executed · mismatched
-- **Time:** 2026-12-24T15:07:58Z
+- **Time:** 2027-01-01T06:48:53Z
 - **Command:** `python3 -B -c from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)`
 - **Expected:** exit code 0
 - [Open artifact](evidence/E006-output.txt)
@@ -284,7 +310,7 @@ rows on page 1: 50
 ### E007 — Exported workbook
 
 - generated file · captured by reviewer · executed · matched
-- **Time:** 2026-12-24T15:07:58Z
+- **Time:** 2027-01-01T06:48:53Z
 - **Input:** status=paid
 - **Expected:** an .xlsx workbook
 - **Limitations:** Binary artifact: its content was not scanned for sensitive data.
@@ -296,10 +322,22 @@ rows on page 1: 50
 2043 bytes, opened by check_export.py
 ```
 
+### E008 — Diff of orders/csv\_export.py, orders/export.py, orders/listing.py, tests/test\_export.py, tests/test\_listing.py
+
+- code inspection · captured by reviewer · inspected · not applicable
+- **Time:** 2027-01-01T06:48:54Z
+- [Open artifact](evidence/E008-note.txt)
+
+**Observed**
+
+```text
+5 changed file(s) read
+```
+
 
 ## File changes
 
-`/tmp/proveit-demo-5tpdzy0w/orders-app`
+`/tmp/proveit-demo-6p3mpt9n/orders-app`
 
 | File | Change | Lines | Attribution | Classification |
 | --- | --- | --- | --- | --- |
@@ -320,7 +358,7 @@ rows on page 1: 50
 ## Technical details
 
 - Review process: Reviewed in the main session, without independent agents: requirements, scope, functional, regression
-- Baseline: 20261224-150757-excel-export-ea808d (2026-12-24T15:07:57Z; most recent for this repository)
+- Baseline: 20270101-064852-excel-export-ef69e6 (2027-01-01T06:48:52Z; most recent for this repository)
 - Risk: expected values in existing tests changed (tests/test\_listing.py)
 - Risk: existing configuration or default value changed (orders/listing.py)
 

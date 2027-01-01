@@ -32,7 +32,7 @@ def parse_status(text: str) -> List[Dict]:
             entry = {"path": fields[-1], "staged": xy[0] != ".", "unstaged": xy[1] != ".",
                      "code": xy, "index_blob": fields[7]}
             if fields[2][0] == "S":
-                entry["submodule"] = True
+                entry["submodule"] = fields[2]
             if kind == "2":
                 entry["old_path"] = parts[index]
                 index += 1
@@ -96,8 +96,8 @@ def snapshot_repo(root: Path) -> Dict:
             "limitations": limitations}
 
 
-def snapshot_directory(root: Path) -> Dict:
-    prints, truncated = walk_files(root)
+def snapshot_directory(root: Path, cache=None) -> Dict:
+    prints, truncated = walk_files(root, cache)
     limits = ["Not a Git repository (or Git is unavailable): compared by file fingerprint only."]
     if truncated:
         limits.append("The directory has too many files; the fingerprint list is incomplete.")

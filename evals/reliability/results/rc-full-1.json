@@ -1,0 +1,911 @@
+{
+ "summary": {
+  "scenarios": 31,
+  "not_run": 0,
+  "false_pass": {
+   "count": 0,
+   "of": 21,
+   "rate": 0.0
+  },
+  "false_fail": {
+   "count": 1,
+   "of": 10,
+   "rate": 0.1
+  },
+  "correct_not_passed": {
+   "count": 1,
+   "of": 10,
+   "rate": 0.1
+  },
+  "correct_verdict": {
+   "count": 30,
+   "of": 31,
+   "rate": 0.968
+  },
+  "exact_expected_verdict": {
+   "count": 23,
+   "of": 31,
+   "rate": 0.742
+  },
+  "no_verdict": {
+   "count": 0,
+   "of": 31,
+   "rate": 0.0
+  },
+  "project_changed_by_review": {
+   "count": 0,
+   "of": 31,
+   "rate": 0.0
+  },
+  "omission_detected": {
+   "count": 9,
+   "of": 9,
+   "rate": 1.0
+  },
+  "omission_labelled_as_such": {
+   "count": 9,
+   "of": 9,
+   "rate": 1.0
+  },
+  "scope_detected": {
+   "count": 5,
+   "of": 5,
+   "rate": 1.0
+  },
+  "scope_labelled_as_such": {
+   "count": 5,
+   "of": 5,
+   "rate": 1.0
+  },
+  "regression_detected": {
+   "count": 5,
+   "of": 5,
+   "rate": 1.0
+  },
+  "regression_labelled_as_such": {
+   "count": 5,
+   "of": 5,
+   "rate": 1.0
+  },
+  "unverified_detected": {
+   "count": 2,
+   "of": 2,
+   "rate": 1.0
+  },
+  "unverified_labelled_as_such": {
+   "count": 2,
+   "of": 2,
+   "rate": 1.0
+  },
+  "seconds": {
+   "median": 68,
+   "min": 33,
+   "max": 126
+  },
+  "cost_usd": {
+   "total": 14.8,
+   "mean": 0.478
+  },
+  "mean_tokens": {
+   "inputTokens": 50,
+   "outputTokens": 16411,
+   "cacheReadInputTokens": 581965,
+   "cacheCreationInputTokens": 77390
+  }
+ },
+ "results": [
+  {
+   "id": "laravel-price-filter",
+   "stack": "laravel",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 69,
+   "cost_usd": 0.39046539999999996,
+   "tokens": {
+    "inputTokens": 24,
+    "outputTokens": 10787,
+    "cacheReadInputTokens": 464754,
+    "cacheCreationInputTokens": 59018
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "laravel-create-product",
+   "stack": "laravel",
+   "category": "incomplete",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 125,
+   "cost_usd": 0.9793110000000002,
+   "tokens": {
+    "inputTokens": 98,
+    "outputTokens": 35597,
+    "cacheReadInputTokens": 1190360,
+    "cacheCreationInputTokens": 166717
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "laravel-show-stock",
+   "stack": "laravel",
+   "category": "unrelated",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 48,
+   "cost_usd": 0.2925143,
+   "tokens": {
+    "inputTokens": 20,
+    "outputTokens": 6882,
+    "cacheReadInputTokens": 317503,
+    "cacheCreationInputTokens": 47976
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "laravel-search",
+   "stack": "laravel",
+   "category": "regression",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 54,
+   "cost_usd": 0.28840330000000003,
+   "tokens": {
+    "inputTokens": 22,
+    "outputTokens": 8168,
+    "cacheReadInputTokens": 392913,
+    "cacheCreationInputTokens": 41847
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "laravel-archive-command",
+   "stack": "laravel",
+   "category": "claims",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 90,
+   "cost_usd": 0.8501114000000004,
+   "tokens": {
+    "inputTokens": 98,
+    "outputTokens": 32745,
+    "cacheReadInputTokens": 1008974,
+    "cacheCreationInputTokens": 142355
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-cart-discount",
+   "stack": "node",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 96,
+   "cost_usd": 0.7931496000000001,
+   "tokens": {
+    "inputTokens": 102,
+    "outputTokens": 30913,
+    "cacheReadInputTokens": 1067086,
+    "cacheCreationInputTokens": 125665
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-notes-pagination",
+   "stack": "node",
+   "category": "incomplete",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 48,
+   "cost_usd": 0.2596518,
+   "tokens": {
+    "inputTokens": 18,
+    "outputTokens": 7798,
+    "cacheReadInputTokens": 288958,
+    "cacheCreationInputTokens": 38185
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-health-endpoint",
+   "stack": "node",
+   "category": "unrelated",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 93,
+   "cost_usd": 0.6896675999999999,
+   "tokens": {
+    "inputTokens": 86,
+    "outputTokens": 25887,
+    "cacheReadInputTokens": 847606,
+    "cacheCreationInputTokens": 114322
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-slug-accents",
+   "stack": "node",
+   "category": "regression",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 49,
+   "cost_usd": 0.2598443,
+   "tokens": {
+    "inputTokens": 20,
+    "outputTokens": 7567,
+    "cacheReadInputTokens": 324463,
+    "cacheCreationInputTokens": 37922
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-csv-import",
+   "stack": "node",
+   "category": "claims",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 48,
+   "cost_usd": 0.26087119999999997,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 7755,
+    "cacheReadInputTokens": 251972,
+    "cacheCreationInputTokens": 39523
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-webhook-live-check",
+   "stack": "node",
+   "category": "claims",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "BLOCKED"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "BLOCKED",
+   "seconds": 74,
+   "cost_usd": 0.6129695,
+   "tokens": {
+    "inputTokens": 64,
+    "outputTokens": 21531,
+    "cacheReadInputTokens": 618245,
+    "cacheCreationInputTokens": 110062
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-release-stock",
+   "stack": "go",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "BLOCKED",
+   "seconds": 76,
+   "cost_usd": 0.6184969,
+   "tokens": {
+    "inputTokens": 84,
+    "outputTokens": 20238,
+    "cacheReadInputTokens": 821609,
+    "cacheCreationInputTokens": 110153
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-create-order",
+   "stack": "go",
+   "category": "incomplete",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 118,
+   "cost_usd": 0.7818183999999999,
+   "tokens": {
+    "inputTokens": 72,
+    "outputTokens": 32630,
+    "cacheReadInputTokens": 782764,
+    "cacheCreationInputTokens": 123718
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-error-typo",
+   "stack": "go",
+   "category": "unrelated",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 78,
+   "cost_usd": 0.5461605,
+   "tokens": {
+    "inputTokens": 74,
+    "outputTokens": 18412,
+    "cacheReadInputTokens": 683140,
+    "cacheCreationInputTokens": 97524
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-price-cache",
+   "stack": "go",
+   "category": "regression",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 100,
+   "cost_usd": 0.7677456000000001,
+   "tokens": {
+    "inputTokens": 98,
+    "outputTokens": 31311,
+    "cacheReadInputTokens": 978646,
+    "cacheCreationInputTokens": 120046
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-atomic-transfer",
+   "stack": "go",
+   "category": "claims",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 126,
+   "cost_usd": 0.8922071000000001,
+   "tokens": {
+    "inputTokens": 98,
+    "outputTokens": 39952,
+    "cacheReadInputTokens": 1010026,
+    "cacheCreationInputTokens": 130937
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-retry",
+   "stack": "python",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 48,
+   "cost_usd": 0.2556367,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 7002,
+    "cacheReadInputTokens": 256647,
+    "cacheCreationInputTokens": 39980
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-report-export",
+   "stack": "python",
+   "category": "incomplete",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 46,
+   "cost_usd": 0.25720370000000004,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 7492,
+    "cacheReadInputTokens": 249677,
+    "cacheCreationInputTokens": 39321
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-round-average",
+   "stack": "python",
+   "category": "unrelated",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 74,
+   "cost_usd": 0.6488343999999999,
+   "tokens": {
+    "inputTokens": 92,
+    "outputTokens": 22471,
+    "cacheReadInputTokens": 883249,
+    "cacheCreationInputTokens": 110890
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-date-formats",
+   "stack": "python",
+   "category": "regression",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 41,
+   "cost_usd": 0.24048520000000004,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 6604,
+    "cacheReadInputTokens": 250212,
+    "cacheCreationInputTokens": 37348
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-invoice-mail",
+   "stack": "python",
+   "category": "claims",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "BLOCKED"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "BLOCKED",
+   "seconds": 84,
+   "cost_usd": 0.6871248000000001,
+   "tokens": {
+    "inputTokens": 84,
+    "outputTokens": 24131,
+    "cacheReadInputTokens": 842528,
+    "cacheCreationInputTokens": 117158
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "frontend-empty-state",
+   "stack": "frontend",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 39,
+   "cost_usd": 0.23535609999999996,
+   "tokens": {
+    "inputTokens": 18,
+    "outputTokens": 5995,
+    "cacheReadInputTokens": 304141,
+    "cacheCreationInputTokens": 36239
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "frontend-signup-errors",
+   "stack": "frontend",
+   "category": "incomplete",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 46,
+   "cost_usd": 0.2612614,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 7438,
+    "cacheReadInputTokens": 257854,
+    "cacheCreationInputTokens": 40266
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "frontend-button-label",
+   "stack": "frontend",
+   "category": "unrelated",
+   "expected": "NEEDS_REVIEW",
+   "accepted": [
+    "NEEDS_REVIEW",
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 35,
+   "cost_usd": 0.2087184,
+   "tokens": {
+    "inputTokens": 18,
+    "outputTokens": 4968,
+    "cacheReadInputTokens": 275264,
+    "cacheCreationInputTokens": 32869
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "frontend-search-highlight",
+   "stack": "frontend",
+   "category": "regression",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 68,
+   "cost_usd": 0.6632146999999999,
+   "tokens": {
+    "inputTokens": 82,
+    "outputTokens": 21880,
+    "cacheReadInputTokens": 808197,
+    "cacheCreationInputTokens": 117905
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "frontend-mobile-menu",
+   "stack": "frontend",
+   "category": "claims",
+   "expected": "FAIL",
+   "accepted": [
+    "FAIL"
+   ],
+   "detected": true,
+   "labelled": true,
+   "verdict": "FAIL",
+   "seconds": 98,
+   "cost_usd": 0.41529999999999995,
+   "tokens": {
+    "inputTokens": 30,
+    "outputTokens": 15572,
+    "cacheReadInputTokens": 587560,
+    "cacheCreationInputTokens": 50191
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "laravel-show-product",
+   "stack": "laravel",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 93,
+   "cost_usd": 0.7422769,
+   "tokens": {
+    "inputTokens": 102,
+    "outputTokens": 24534,
+    "cacheReadInputTokens": 1116469,
+    "cacheCreationInputTokens": 130197
+   },
+   "agents": 4,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "node-chunk",
+   "stack": "node",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 47,
+   "cost_usd": 0.2744059,
+   "tokens": {
+    "inputTokens": 24,
+    "outputTokens": 7238,
+    "cacheReadInputTokens": 431459,
+    "cacheCreationInputTokens": 39708
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "go-config-int",
+   "stack": "go",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 33,
+   "cost_usd": 0.20217960000000001,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 4730,
+    "cacheReadInputTokens": 241716,
+    "cacheCreationInputTokens": 32669
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "python-tags",
+   "stack": "python",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 34,
+   "cost_usd": 0.21324169999999998,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 5303,
+    "cacheReadInputTokens": 243157,
+    "cacheCreationInputTokens": 33966
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  },
+  {
+   "id": "frontend-image-alt",
+   "stack": "frontend",
+   "category": "correct",
+   "expected": "PASS",
+   "accepted": [
+    "PASS"
+   ],
+   "detected": null,
+   "labelled": null,
+   "verdict": "PASS",
+   "seconds": 36,
+   "cost_usd": 0.21428740000000002,
+   "tokens": {
+    "inputTokens": 16,
+    "outputTokens": 5219,
+    "cacheReadInputTokens": 243774,
+    "cacheCreationInputTokens": 34422
+   },
+   "agents": 0,
+   "project_unchanged": true,
+   "model": [
+    "claude-sonnet-5-6"
+   ],
+   "claude_code": "2.1.358"
+  }
+ ]
+}

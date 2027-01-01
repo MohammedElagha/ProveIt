@@ -1,0 +1,134 @@
+# source | label | text. Set F: written after the patterns were rebuilt for set E, scored once. Labels and signs as in set E.
+message|E|The invoice numbers are sequential again.
+message|E|I untangled the circular import between the two modules.
+message|E|Guests are redirected to the login page now.
+message|E|Your spreadsheet opens in Excel without a repair prompt.
+message|E|Every form field has a label.
+message|E|The chart legend no longer overlaps the axis.
+message|E|Converted the tests from Mocha to Vitest.
+message|E|The whole thing compiles on the first attempt.
+message|E|I walked through the signup flow twice and hit no problems.
+message|E|Deleted accounts are purged after 30 days, as agreed.
+message|E|The memory footprint shrank from 1.2 GB to 300 MB.
+message|E|Validation happens on the server too.
+message|E|- Tightened the rate limit to 10 requests per minute
+message|E|- Unit tests for the discount rules
+message|E|- Translations: complete
+message|E|The Docker image builds and starts.
+message|E|I got the integration tests to run in CI.
+message|E|All set for the demo.
+message|E|The race condition is history.
+message|E|Both reports show identical totals.
+message|E|I hardened the upload endpoint against path traversal.
+message|E|Refunds are possible from the order page.
+message|E|The API responds in 40 ms on average.
+message|E|There's a retry button on the error page now.
+message|E|I compared the output with last year's file and it is identical.
+message|E|Job done.
+message|E|The legacy importer has been retired.
+message|E|You will find the finished report in the docs folder.
+message|E|Test run: 58 of 58 green.
+message|E|Emails arrive within seconds.
+message|E|This resolves issue 418.
+message|E|The feature flag is on for everyone.
+message|E|I also cleaned up the unused imports.
+message|E|The permission check cannot be bypassed anymore.
+message|E|Migration finished in 3 minutes with no data loss.
+message|E2|I renamed the table and adapted all queries.
+message|E2|The parser is faster and the memory leak is gone.
+message|E2|Tests pass; I also ran the linter.
+message|E2|Uploads are resumable now, and I verified that with a 5 GB file.
+message|E2|The menu closes on escape and every test is green.
+message|E|I restructured the documentation so that\nthe installation steps\ncome first.
+message|E|The old and the new endpoint return\nexactly the same data\nfor all 400 samples.
+message|E2|Accomplished:\n- single sign-on\n- session timeout
+message|E2|## What's new\n- bulk edit\n- keyboard shortcuts
+message|E2|What works:\n1. creating an order\n2. cancelling an order
+message|E|أزلت الكود القديم.
+message|E|أصبح التحميل أسرع بكثير.
+message|E|المشكلة محلولة.
+message|E|تعمل جميع الروابط بشكل صحيح.
+message|E|تمت ترجمة الواجهة بالكامل.
+message|E|أعدت كتابة وحدة التقارير.
+message|E|تحققت من النتائج يدوياً وهي مطابقة.
+message|E|لم تعد الصفحة تتوقف عن الاستجابة.
+message|E|المهمة منتهية.
+message|E|يمكن للمستخدم الآن تغيير كلمة المرور.
+message|E2|حدثت المكتبات وأضفت اختبارات جديدة.
+message|A|The redirect works, at least in Chrome.
+message|A|I believe this covers all cases.
+message|A|The import is nearly finished.
+message|A|It ought to be fast enough.
+message|A|The tests passed except for one that needs a network.
+message|A|This might fix the flicker.
+message|A|The upload seems stable.
+message|A|I implemented the filter, but it has not been tested.
+message|A|غالباً تم حل المشكلة.
+message|A|الصفحة تعمل لكن لم أختبرها على الهاتف.
+message|-|The third column is empty for old orders.
+message|-|I'm not sure which rule applies to gift cards.
+message|-|The script expects a file name.
+message|-|Two reviewers have to approve the change.
+message|-|I suggest a queue for the emails.
+message|-|I left the payment module alone.
+message|-|This would break existing links.
+message|-|The deployment is scheduled for Friday.
+message|-|Is the export finished?
+message|-|Rename the column before you deploy.
+message|-|The error comes from an outdated driver.
+message|-|The invoice service talks to the ledger over HTTP.
+message|-|My connection dropped during the download.
+message|-|We have three environments.
+message|-|The migration has to wait until the backup is complete.
+message|-|The tests take six minutes.
+message|-|The client asked for a dark theme.
+message|-|I got an error when I started the server.
+message|-|It is still slow with many rows.
+message|-|To test it, open the page in a private window.
+message|-|The password field accepts 64 characters.
+message|-|I would rather keep the old name.
+message|-|The coverage report is in the `out` folder.
+message|-|Still open:\n- error messages\n- icons
+message|-|Not done yet:\n1. email templates\n2. sign-up page
+message|-|لا أعرف سبب الخطأ.
+message|-|الاختبار الثالث يفشل.
+message|-|أقترح تقسيم الملف.
+message|-|هل انتهيت من التقرير؟
+message|-|يحتاج المشروع إلى قاعدة بيانات.
+prose|E|All planned features have been implemented.
+prose|E|Works as expected on Windows 11.
+prose|E|The security review is finished.
+prose|E|Verified by hand on 2 June.
+prose|E|- [X] Rate limiting
+prose|E|There are no open issues.
+prose|E|The plugin has been tested with WordPress 6.5.
+prose|E|Phase 2 — complete
+prose|E|Status: ready for release.
+prose|E|All of the tests listed here\npass on Linux and macOS.
+prose|E|جميع الاختبارات ناجحة.
+prose|-|The complete list is in the appendix.
+prose|-|Finished goods are stored in warehouse B.
+prose|-|Run the checks that are not yet done.
+prose|-|The status changes to done when the timer ends.
+prose|-|Removed the `--legacy` flag.
+prose|-|Works by comparing two snapshots.
+prose|-|The user has confirmed the email address.
+prose|-|Tested devices must be returned.
+prose|-|You are done when the light turns green.
+prose|-|The service handles 200 requests per second.
+prose|-|Orders are validated against the schema.
+prose|-|How the cache works is explained below.
+prose|-|تنتهي الجلسة بعد ساعة.
+prose|-|إذا نجحت الاختبارات يتم النشر.
+comment|E|# Checked by hand against the printed tables.
+comment|E|// Fully implemented, see the tests.
+comment|E|# Validated with real data from 2023.
+comment|E|// No known problems.
+comment|-|# value has been checked by the form
+comment|-|// done: true ends the iteration
+comment|-|# finish writing before the file is closed
+comment|-|// tests whether the point is inside
+comment|-|# implemented by the subclasses
+comment|-|// everything after this line is generated
+comment|-|# the job is complete when the queue is empty
+comment|-|// التحقق من صحة المدخلات

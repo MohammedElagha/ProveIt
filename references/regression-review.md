@@ -18,6 +18,8 @@ Also consider: authorization and tenant boundaries, stored data written by the o
 | pre_existing | The base revision behaves the same |
 | unverified | It matters and could not be checked |
 
+Behavior is supported if it was documented, tested, used by a caller you found, or part of the declared contract. If only an undocumented accident changed and nobody relies on it, report it with your evidence as OUT_OF_SCOPE_EDGE_CASE; otherwise it is a VERIFIED_REGRESSION.
+
 Behavior the user asked to change is not a regression. Do not list theoretical risks without a concrete caller, input or configuration.
 
 Use category `regression` and ids `REG-…`, `GC-…`.

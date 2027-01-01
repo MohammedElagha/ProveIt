@@ -53,6 +53,21 @@ _DOMAINS = [
 ]
 
 
+# Operations, not words: each needs a statement that does it, and comments do not count.
+_COMMENT = re.compile(r"^\s*(?://|#(?!\[)|/?\*|--\s|<!--)")
+_MONEY_WRITE = re.compile(r"\b\w*(?:balances?|wallet|funds)\w*(?:\[[^\]]*\])*\s*(?:[-+*/]?=(?![=>])|\+\+|--)|"
+                          r"(?:increment|decrement)\(\s*['\"]\w*(?:balance|funds)|\bUPDATE\s+\w*(?:accounts?|wallets?|balances?)\b", re.I)
+_SIGNATURE = re.compile(r"\bcreateHmac\(|\bhash_hmac\(|\bhmac\.(?:new|New|Equal|compare_digest)\(|\btimingSafeEqual\(|\bhash_equals\(", re.I)
+_STATE_WRITE = re.compile(r"\b\w+(?:\.|->)\w+(?:\[[^\]]*\])*\s*(?:[-+*/|&]?=(?![=>])|\+\+|--)|\bUPDATE\s+\w+\s+SET\b|->(?:save|update|increment|decrement)\(", re.I)
+_SYNC = re.compile(r"\.R?Lock\(\)|\bsync\.\w|\batomic\.\w|\bsynchronized\b|\bthreading\.\w|\basyncio\.(?:Lock|gather)|\bgo\s+func\b|\bMutex\b|"
+                   r"\bFOR\s+UPDATE\b|lockForUpdate|\bDB::transaction\(|\$?transaction\(|\bBEGIN\s+(?:IMMEDIATE|TRANSACTION)")
+_BULK_WRITE = re.compile(r"->update\(|\bupdateMany\(|\bUPDATE\s+\w+\s+SET\b|\bbulk_update\(|\bupdate_all\b", re.I)
+_EXTERNAL = re.compile(r"\.send_?message\(|\.sendmail\(|\bMail::|\.charges?\.create\(|\bpaymentIntents\.")
+_OPERATIONS = [("financial", _MONEY_WRITE), ("auth", _SIGNATURE), ("state_write", _STATE_WRITE), ("synchronized", _SYNC),
+               ("bulk_write", _BULK_WRITE), ("external_action", _EXTERNAL)]
+_CONCURRENT_REQUEST = re.compile(r"\batomic|\bconcurren|\brace condition|\bsimultaneous|\bthread[- ]?safe|\bexactly once\b|متزامن|بالتزامن", re.I)
+
+
 def is_test(path: str) -> bool:
     return bool(_TEST.search(path)) and not _DOC.search(path)
 
@@ -106,6 +121,8 @@ def analyse(path: str, status: str, added: List[str], removed: List[str], whites
         for name, _, _, pattern in _DOMAINS:
             if pattern.search(path) or any(pattern.search(l) for l in added + removed):
                 domains.add(name)
+        statements = [l for l in added + removed if not _COMMENT.match(l)]
+        domains.update(name for name, pattern in _OPERATIONS if any(map(pattern.search, statements)))
     if leaked:
         note("possible_secret", ", ".join(sorted(leaked)))
     return {"signals": signals, "domains": sorted(domains)}
@@ -129,8 +146,30 @@ _SIGNAL_RISK = [
 ]
 
 
-def assess(files: List[Dict], reliable_baseline: bool) -> Dict:
-    """Transparent additive risk score. Critical domains set a floor of HIGH regardless of size."""
+def highest(*levels) -> str:
+    return max(levels, key=LEVELS.index)
+
+
+def finding_floor(findings: List[Dict]) -> Dict:
+    """{level, ids}: the task risk that confirmed findings prove at least. Not their severity: a HIGH defect with a
+    limited effect raises the risk to MEDIUM. The caller leaves out findings that do not count."""
+    found = {}
+    for item in findings:
+        severe, policy = item["severity"], item.get("policy_class")
+        if item["state"] != "confirmed" or severe not in ("CRITICAL", "HIGH", "MEDIUM"):
+            continue
+        harmful = item["category"] in ("security", "regression") or policy in ("MATERIAL_RISK", "VERIFIED_REGRESSION")
+        if severe != "MEDIUM" or harmful:
+            found.setdefault("HIGH" if severe == "CRITICAL" or (severe == "HIGH" and harmful) else "MEDIUM", []).append(item["id"])
+    level = "HIGH" if "HIGH" in found else "MEDIUM" if found else "LOW"
+    return {"level": level, "ids": found.get(level, [])}
+
+
+def assess(files: List[Dict], reliable_baseline: bool, request: str = "") -> Dict:
+    """Transparent additive risk score. Critical domains set a floor of HIGH regardless of size.
+
+    The request counts only together with what the changed code does, so words alone never raise the risk.
+    """
     files = [f for f in files if f.get("attribution") != "pre_existing"]
     reasons, score, severe = [], 0, 0
 
@@ -148,6 +187,12 @@ def assess(files: List[Dict], reliable_baseline: bool) -> Dict:
         where = [f["path"] for f in files if any(s["kind"] in kinds for s in f.get("signals", []))]
         if where:
             add(label, weight, where, critical)
+    doing = lambda *names: [f["path"] for f in files if set(names) <= set(f.get("domains", []))]
+    where = doing("state_write") if _CONCURRENT_REQUEST.search(request) else doing("state_write", "synchronized")
+    for label, where in (("state changed where concurrent or atomic behavior matters", where), ("stored records changed in bulk", doing("bulk_write")),
+                         ("irreversible external action", doing("external_action"))):
+        if where:
+            add(label, 2, where)
     source = [f for f in files if not is_test(f["path"]) and not _DOC.search(f["path"])]
     components = {"/".join(f["path"].split("/")[:2]) for f in source if "/" in f["path"]}
     if len(components) > 5:

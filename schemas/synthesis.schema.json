@@ -63,6 +63,9 @@
           "severity": {
             "$ref": "common.schema.json#/$defs/severity"
           },
+          "policy_class": {
+            "$ref": "common.schema.json#/$defs/policyClass"
+          },
           "duplicate_of": {
             "type": "string"
           },
@@ -72,6 +75,13 @@
           "rationale": {
             "type": "string",
             "minLength": 1
+          },
+          "evidence_ids": {
+            "type": "array",
+            "description": "Needed to dismiss or downgrade a finding that affects the verdict",
+            "items": {
+              "$ref": "common.schema.json#/$defs/evidenceId"
+            }
           }
         }
       }
@@ -130,6 +140,65 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "description": "What the implementer said is complete, one entry per statement. The classification is computed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirement_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/requirementId"
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/evidenceId"
+            }
+          },
+          "found_ids": {
+            "type": "array",
+            "description": "Statements found by the script that this entry covers",
+            "items": {
+              "type": "string",
+              "pattern": "^X\\d{3,}$"
+            }
+          }
+        }
+      }
+    },
+    "claim_dismissals": {
+      "type": "array",
+      "description": "Found statements that are not completion claims about this work",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "rationale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^X\\d{3,}$"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       }
     }
   }

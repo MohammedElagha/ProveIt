@@ -48,6 +48,10 @@ requirements:
 PROVEIT_DOC
 ```
 
+If a requirement can only be shown with an ignored file, an environment variable or a service, declare it before anything is executed: `proveit.py depend --run RUN_ID --file .env.testing --env DB_HOST --external "payment sandbox" --req R001`. Give names, never values.
+
+The command prints the risk and the mode again, because the request can show more than the files do. Follow the mode it prints. If the context shows a danger the script did not name (live data, money, permissions, something that cannot be undone), add `risk` with a reason to the intent. Do not skip it to save cost.
+
 ## 4. Review
 
 | Mode | How |
@@ -74,14 +78,18 @@ Read what was submitted:
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" show --run RUN_ID --reviews
 ```
 
+- If it says INDEPENDENT REVIEW NEEDED, start `proveit:functional-reviewer` and `proveit:regression-reviewer` as in section 4, asking them to number from `FUN-101`, `FC-101`, `REG-101` and `GC-101`. Otherwise start no further agent.
+- Check that each `policy_class` fits its reason and evidence, above all advisory ones about money, security or data; raise the class with `finding_updates` if a realistic path exists.
 - Check every CRITICAL and HIGH finding yourself against the cited file or evidence.
 - If reviewers disagree on a requirement, look at the primary evidence and write an adjudication. Do not take a vote.
-- Merge duplicates with `duplicate_of`.
+- Merge duplicates with `duplicate_of`. To dismiss or downgrade a finding, record a command that refutes it with `proveit_exec.py --about FUN-001` and cite it in `evidence_ids`. A rationale alone is refused.
 - For the main results, make sure there is something the user can look at. If not, load `ref evidence-guide` and create it.
-- Turn unrequested changes and open choices into decisions the user can answer in a few words. List the related `finding_ids`, or the report asks about them again.
+- Turn unrequested changes and material ambiguities into decisions the user can answer in a few words. Do not ask about advisory findings or choices that satisfy every reasonable reading; see `policy_class` and `decisions` in the contracts. List the related `finding_ids`, or the report asks about them again.
+- If the implementer stated what is complete, list those statements under `claims` with their `requirement_ids`. `show --reviews` also lists completion claims found by the script (`X001`): cover each with `found_ids` or dismiss it with a reason. Also add the other listed statements that claim something. Do not run anything new for this.
+- A failed run recorded with `--req` counts against that requirement. If it was only a faulty command, write an adjudication that names the run and cites the evidence that holds.
 - Record blockers with what is needed to clear them.
 
-Store the result with `put --name synthesis`. Do not raise a status or lower a severity just to get a better verdict; each change needs a rationale and appears in the report.
+Store the result with `put --name synthesis`. Do not raise a status, lower a severity or make a finding advisory just to get a better verdict; each change needs a rationale and appears in the report.
 
 ## 6. Report
 

@@ -20,7 +20,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" show --run RUN_ID
 
 2. Do the review as `scope-review` describes. Read only what the change and the requirements lead you to.
 
-Read diffs with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" diff --run RUN_ID --path FILE`. Submit `change_classification` for every changed file that is not `pre_existing`. Assess `constraint` and `forbidden` requirements; leave the others out.
+Read the diffs with one call, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" diff --run RUN_ID --record`, and cite the evidence id it prints in your check. Submit `change_classification` for every changed file that is not `pre_existing`. Assess `constraint` and `forbidden` requirements; leave the others out.
 
 3. Store the result. Use finding ids `SCO-001` and check ids `SC-01`, counting up. Set `independent: true`. Do not read what other reviewers submitted; your view must stay your own.
 
@@ -29,6 +29,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" put --run RUN_ID --name revie
 reviewer: scope
 independent: true
 assessments: []
+checks:
+  - id: SC-01
+    name: Every changed file is explained by the request
+    kind: manual
+    status: passed
+    basis: inspected
+    evidence_ids: [E001]
 findings: []
 limitations: []
 PROVEIT_DOC

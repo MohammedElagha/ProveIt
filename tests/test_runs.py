@@ -25,10 +25,24 @@ class RunCase(Sandbox):
     def execute(self, *command, **options):
         return evidence.execute(self.path, list(command), self.project, options.pop("title", "Run"), **options)
 
-    def put(self, name, **document):
+    def put(self, name, bare=False, **document):
         if name.startswith("review-"):
             document = dict({"reviewer": name[7:], "independent": False, "findings": []}, **document)
+            if name == "review-scope" and "checks" not in document:
+                document["checks"] = [self.scope_check()]
+            if not bare:  # most tests are not about the policy class
+                document["findings"] = [dict({"policy_class": "OPTIONAL_IMPROVEMENT" if f.get("severity") in ("LOW", "INFO") else "MATERIAL_RISK", "policy_reason": "A caller is affected"}, **f)
+                                        if f.get("category") != "scope" and f.get("state") != "pre_existing" else f for f in document["findings"]]
         return runs.put(self.run_id, name, document)
+
+    def scope_check(self, **extra):
+        """An honest check: it cites the diff, or says that nothing changed."""
+        check = {"id": "SC-01", "name": "Explained", "kind": "manual", "status": "passed", "basis": "inspected"}
+        if any(r["files"] for r in read_json(self.path / "changes.json")["repositories"]):
+            check["evidence_ids"] = [self.cli("diff", "--run", self.run_id, "--record").split()[2]]
+        else:
+            check.update(status="not_applicable", notes="No file changed")
+        return dict(check, **extra)
 
     def intent(self, *requirements):
         self.put("intent", task="Task", request="Do it", sources=["conversation"], requirements=list(requirements or [requirement()]))
@@ -37,6 +51,58 @@ class RunCase(Sandbox):
         self.put("review-requirements", assessments=[{"id": "R001", "status": status, "evidence_ids": list(evidence_ids)}])
         self.put("review-functional", findings=list(findings))
         self.put("review-scope", change_classification=[{"paths": ["app.*"], "classification": ["REQUESTED"], "reason": "R001"}])
+
+
+class ScopeEvidenceTest(RunCase):
+    def check(self, *refs, **extra):
+        return dict({"id": "SC-01", "name": "Explained", "kind": "manual", "status": "passed", "basis": "inspected", "evidence_ids": list(refs)}, **extra)
+
+    def test_one_call_records_every_changed_file(self):
+        self.write(self.project, {"b.py": "y = 1\n"})
+        self.run_id = runs.create([self.project], mode="quick", task="Task")["id"]
+        out = self.cli("diff", "--run", self.run_id, "--record")
+        self.assertTrue(out.startswith("recorded as E001"))
+        item = read_json(runs.run_path(self.run_id) / "evidence" / "E001.json")
+        self.assertEqual((sorted(item["paths"]), item["execution_status"], item["type"]), (["app.py", "b.py"], "inspected", "code_inspection"))
+        self.assertIn("+x = 2", out)
+        self.cli("diff", "--run", self.run_id, "--path", "app.py")
+        self.assertEqual(len(evidence.load_all(runs.run_path(self.run_id))), 1)  # looking again records nothing
+
+    def test_passed_checks_must_cite_evidence(self):
+        self.execute(PY, "-c", "print(1)")
+        self.cli("diff", "--run", self.run_id, "--record")
+        with self.assertRaisesRegex(ProveItError, "no required scope check"):
+            self.put("review-scope", checks=[self.check(required=False)])
+        for bad in (self.check(), self.check("E001")):
+            with self.assertRaisesRegex(ProveItError, "SC-01 passed without evidence.*--record"):
+                self.put("review-scope", checks=[bad])
+        self.put("review-scope", checks=[self.check("E002")])
+        with self.assertRaisesRegex(ProveItError, "FC-01 passed without evidence"):
+            self.put("review-functional", checks=[self.check(id="FC-01")])
+        self.put("review-functional", checks=[self.check(id="FC-01", required=False), self.check(id="FC-02", status="not_run")])
+
+    def test_a_scope_review_needs_a_scope_check(self):
+        for bad, why in (([], "no required scope check"), ([self.check(status="failed", basis="executed", pre_existing_failure=True)], "no required scope check"),
+                         ([self.check(status="not_applicable", notes="Trivial")], "although files changed")):
+            with self.assertRaisesRegex(ProveItError, why + ".*--record"):
+                self.put("review-scope", checks=bad)
+        self.put("review-scope", checks=[self.check(status="not_run")])  # honest, and the verdict stays open
+
+    def test_not_applicable_needs_a_reason_and_no_change(self):
+        """A deliverable that is no code: nothing changed in the folder, with or without Git."""
+        plain = self.tmp / "documents"
+        self.write(plain, {"letter.txt": "Dear all\n"})
+        for folder in (plain, self.repo({"letter.txt": "Dear all\n"}, name="clean")):
+            self.run_id = runs.create([folder], mode="quick", task="Task")["id"]
+            self.path = runs.run_path(self.run_id)
+            with self.assertRaisesRegex(ProveItError, "without an explanation"):
+                self.put("review-scope", checks=[self.check(status="not_applicable", notes=" ")])
+            self.intent()
+            proof = evidence.execute(self.path, [PY, "-c", "print(open('letter.txt').read())"], folder, "Letter", expect_text=["Dear"], requirements=["R001"])["id"]
+            self.put("review-requirements", assessments=[{"id": "R001", "status": "PASS", "evidence_ids": [proof]}])
+            self.put("review-functional")
+            self.put("review-scope", change_classification=[])
+            self.assertEqual(runs.assemble(self.run_id)["verdict"]["overall"], "PASS")
 
 
 class EvidenceTest(RunCase):
@@ -159,13 +225,15 @@ class MergeTest(RunCase):
         self.assertEqual(runs.assemble(self.run_id)["requirements"][0]["status"], "UNVERIFIED")
 
     def test_disagreement_needs_adjudication(self):
-        self.execute(PY, "-c", "print(1)")
+        self.execute(PY, "-c", "print(1)", requirements=["R001"])
         self.intent()
         self.reviews()
         self.put("review-functional", assessments=[{"id": "R001", "status": "FAIL"}])
         model = runs.assemble(self.run_id)
         self.assertEqual((model["requirements"][0]["status"], len(model["conflicts"])), ("FAIL", 1))
-        self.put("synthesis", adjudications=[{"requirement_id": "R001", "status": "PASS", "rationale": "E001 shows it"}])
+        self.put("synthesis", adjudications=[{"requirement_id": "R001", "status": "PASS", "rationale": "The reviewer is wrong"}])
+        self.assertEqual([r["rule"] for r in runs.assemble(self.run_id)["verdict"]["reasons"]], ["mandatory_requirement", "adjudication_unsupported"])
+        self.put("synthesis", adjudications=[{"requirement_id": "R001", "status": "PASS", "rationale": "E001 shows it", "evidence_ids": ["E001"]}])
         model = runs.assemble(self.run_id)
         self.assertEqual((model["verdict"]["overall"], model["conflicts"]), ("PASS", []))
         self.assertEqual(model["requirements"][0]["adjudication"]["claims"], {"requirements": "PASS", "functional": "FAIL"})

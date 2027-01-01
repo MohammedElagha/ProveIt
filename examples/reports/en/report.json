@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "run_id": "20261224-150757-excel-export-d44481",
-  "generated_at": "2026-12-24T15:07:59Z",
+  "run_id": "20270101-064852-excel-export-5ccd42",
+  "generated_at": "2027-01-01T06:48:55Z",
   "language": "en",
   "demonstration": true,
   "mode": "standard",
@@ -167,6 +167,8 @@
       "category": "functional",
       "severity": "HIGH",
       "state": "confirmed",
+      "policy_class": "EXPLICIT_REQUIREMENT",
+      "policy_reason": "The request says: all orders that match the active filter",
       "title": "The export stops at the current page",
       "expected": "75 rows for the paid filter",
       "actual": "50 rows; export_xlsx reads one page from list_orders",
@@ -182,13 +184,16 @@
       "evidence_ids": [
         "E004"
       ],
-      "reviewer": "functional"
+      "reviewer": "functional",
+      "policy_handling": "CLASSIFIED"
     },
     {
       "id": "REG-001",
       "category": "regression",
       "severity": "MEDIUM",
       "state": "confirmed",
+      "policy_class": "VERIFIED_REGRESSION",
+      "policy_reason": "The list showed 20 orders per page, and the request says not to change it",
       "title": "The list returns 50 orders per page instead of 20",
       "expected": "20 rows",
       "actual": "50 rows",
@@ -204,7 +209,8 @@
         "E005",
         "E006"
       ],
-      "reviewer": "regression"
+      "reviewer": "regression",
+      "policy_handling": "CLASSIFIED"
     },
     {
       "id": "SCO-002",
@@ -231,7 +237,8 @@
         "E005",
         "E006"
       ],
-      "reviewer": "scope"
+      "reviewer": "scope",
+      "policy_handling": "SCOPE_RULE"
     },
     {
       "id": "SCO-003",
@@ -250,7 +257,8 @@
       "files": [
         "tests/test_listing.py:13"
       ],
-      "reviewer": "scope"
+      "reviewer": "scope",
+      "policy_handling": "SCOPE_RULE"
     },
     {
       "id": "SCO-001",
@@ -269,10 +277,22 @@
       "files": [
         "orders/csv_export.py"
       ],
-      "reviewer": "scope"
+      "reviewer": "scope",
+      "policy_handling": "SCOPE_RULE"
     }
   ],
   "checks": [
+    {
+      "id": "SC-01",
+      "name": "Every changed file was read and classified",
+      "kind": "manual",
+      "status": "passed",
+      "basis": "inspected",
+      "evidence_ids": [
+        "E008"
+      ],
+      "reviewer": "scope"
+    },
     {
       "id": "FC-01",
       "name": "Project unit tests",
@@ -285,7 +305,8 @@
       ],
       "requirement_ids": [
         "R001"
-      ]
+      ],
+      "reviewer": "functional"
     },
     {
       "id": "FC-02",
@@ -300,7 +321,8 @@
       "requirement_ids": [
         "R001",
         "R004"
-      ]
+      ],
+      "reviewer": "functional"
     },
     {
       "id": "FC-03",
@@ -314,7 +336,8 @@
       ],
       "requirement_ids": [
         "R002"
-      ]
+      ],
+      "reviewer": "functional"
     },
     {
       "id": "FC-04",
@@ -328,13 +351,14 @@
       ],
       "requirement_ids": [
         "R003"
-      ]
+      ],
+      "reviewer": "functional"
     }
   ],
   "evidence": [
     {
       "id": "E001",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:52Z",
       "outcome": "matched",
       "requirement_ids": [
         "R001"
@@ -345,7 +369,7 @@
       "execution_status": "executed",
       "input": "",
       "input_is_synthetic": true,
-      "observed": "exit code 0\ntest_default_page_size (tests.test_listing.ListingTest) ... ok\ntest_filter_and_total (tests.test_listing.ListingTest) ... ok\ntest_creates_a_workbook (tests.test_export.ExportTest) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nOK",
+      "observed": "exit code 0\ntest_default_page_size (tests.test_listing.ListingTest) ... ok\ntest_filter_and_total (tests.test_listing.ListingTest) ... ok\ntest_creates_a_workbook (tests.test_export.ExportTest) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nOK",
       "expected": "exit code 0",
       "limitations": "",
       "command": [
@@ -357,20 +381,24 @@
         "tests.test_listing",
         "tests.test_export"
       ],
-      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "cwd": "/tmp/proveit-demo-6p3mpt9n/orders-app",
       "exit_code": 0,
       "duration_ms": 114,
       "timed_out": false,
       "redactions": {},
       "content_scanned": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
       "artifact": "evidence/E001-output.txt",
-      "sha256": "d3823d1bdb79b16da118f6db35c20c505fa1d0ff8b5e85e6a90215dac3eed9ca",
+      "sha256": "b4841924ae592b711e3485b01e197a6724fb5aecad7d8208f94f31392e1fefaf",
       "bytes": 396,
       "integrity": "ok"
     },
     {
       "id": "E002",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:53Z",
       "outcome": "matched",
       "requirement_ids": [
         "R001",
@@ -388,24 +416,28 @@
       "command": [
         "python3",
         "-B",
-        "/tmp/proveit-demo-5tpdzy0w/check_export.py",
+        "/tmp/proveit-demo-6p3mpt9n/check_export.py",
         "content",
-        "/tmp/proveit-demo-5tpdzy0w/orders.xlsx"
+        "/tmp/proveit-demo-6p3mpt9n/orders.xlsx"
       ],
-      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "cwd": "/tmp/proveit-demo-6p3mpt9n/orders-app",
       "exit_code": 0,
-      "duration_ms": 64,
+      "duration_ms": 63,
       "timed_out": false,
       "redactions": {},
       "content_scanned": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
       "artifact": "evidence/E002-output.txt",
-      "sha256": "826ecbff20f10317dfb7cd3ca81ffde3ab3ee9f5eabb25ba4def889588d1a288",
+      "sha256": "5a92aa8adcec5218b9c18d9a12fce2a1dfe8c3fdbfbc53dec993f07d22b37c36",
       "bytes": 272,
       "integrity": "ok"
     },
     {
       "id": "E003",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:53Z",
       "outcome": "matched",
       "requirement_ids": [
         "R002"
@@ -422,24 +454,28 @@
       "command": [
         "python3",
         "-B",
-        "/tmp/proveit-demo-5tpdzy0w/check_export.py",
+        "/tmp/proveit-demo-6p3mpt9n/check_export.py",
         "filter",
-        "/tmp/proveit-demo-5tpdzy0w/orders.xlsx"
+        "/tmp/proveit-demo-6p3mpt9n/orders.xlsx"
       ],
-      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "cwd": "/tmp/proveit-demo-6p3mpt9n/orders-app",
       "exit_code": 0,
       "duration_ms": 64,
       "timed_out": false,
       "redactions": {},
       "content_scanned": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
       "artifact": "evidence/E003-output.txt",
-      "sha256": "71c43f2c8d8323580eb06a5c8af37a9075fd310523ddee93f881c7b0f7ceb64d",
+      "sha256": "38ab23e194f05f700dc8c4b7fca52299a2e10b18d86e6fb85a5f1d330a64b639",
       "bytes": 182,
       "integrity": "ok"
     },
     {
       "id": "E004",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:53Z",
       "outcome": "mismatched",
       "requirement_ids": [
         "R003"
@@ -456,24 +492,28 @@
       "command": [
         "python3",
         "-B",
-        "/tmp/proveit-demo-5tpdzy0w/check_export.py",
+        "/tmp/proveit-demo-6p3mpt9n/check_export.py",
         "complete",
-        "/tmp/proveit-demo-5tpdzy0w/orders.xlsx"
+        "/tmp/proveit-demo-6p3mpt9n/orders.xlsx"
       ],
-      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "cwd": "/tmp/proveit-demo-6p3mpt9n/orders-app",
       "exit_code": 1,
       "duration_ms": 64,
       "timed_out": false,
       "redactions": {},
       "content_scanned": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
       "artifact": "evidence/E004-output.txt",
-      "sha256": "c92c35b86dc217b731e89c540f84f2185310aad151aaf5c08d0195352ca467dd",
+      "sha256": "e1df6c40ff84edd3beeccc2cb3c0b034e16775d66e161fde48a7f64f6c98ed31",
       "bytes": 219,
       "integrity": "ok"
     },
     {
       "id": "E005",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:53Z",
       "outcome": "matched",
       "requirement_ids": [
         "R005"
@@ -493,20 +533,24 @@
         "-c",
         "from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)"
       ],
-      "cwd": "/tmp/proveit-demo-5tpdzy0w/base",
+      "cwd": "/tmp/proveit-demo-6p3mpt9n/base",
       "exit_code": 0,
-      "duration_ms": 34,
+      "duration_ms": 15,
       "timed_out": false,
       "redactions": {},
       "content_scanned": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": null,
+      "place": "elsewhere",
+      "workspace_fingerprint": "e272ddeaaaae9644",
       "artifact": "evidence/E005-output.txt",
-      "sha256": "34f3c373d9643c3f7689ad962a039fa6e408efe3a1c175e5a445a80b6327c5b9",
+      "sha256": "98828075d907d206b2381cf0674d86632f1ddcd4c4a8a73a0aa75876bdeab1d8",
       "bytes": 202,
       "integrity": "ok"
     },
     {
       "id": "E006",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:53Z",
       "outcome": "mismatched",
       "requirement_ids": [
         "R005"
@@ -526,20 +570,24 @@
         "-c",
         "from orders.listing import list_orders; n = len(list_orders()['rows']); print('rows on page 1:', n); raise SystemExit(n != 20)"
       ],
-      "cwd": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+      "cwd": "/tmp/proveit-demo-6p3mpt9n/orders-app",
       "exit_code": 1,
-      "duration_ms": 32,
+      "duration_ms": 15,
       "timed_out": false,
       "redactions": {},
       "content_scanned": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
       "artifact": "evidence/E006-output.txt",
-      "sha256": "7bf20d8683cf4a60f8e202b6217c399d3d1665cf33e10ed5fddcbdb771c5b26f",
+      "sha256": "f29dce3be82394b75312afdbd811757e9d492d8640fc7da0a6527de37ae01f48",
       "bytes": 208,
       "integrity": "ok"
     },
     {
       "id": "E007",
-      "timestamp": "2026-12-24T15:07:58Z",
+      "timestamp": "2027-01-01T06:48:53Z",
       "outcome": "matched",
       "requirement_ids": [
         "R001"
@@ -553,13 +601,50 @@
       "expected": "an .xlsx workbook",
       "limitations": "Binary artifact: its content was not scanned for sensitive data.",
       "input_is_synthetic": true,
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
+      "artifact_modified_at": "2027-01-01T06:48:53Z",
       "content_scanned": false,
       "artifact": "evidence/E007-orders.xlsx",
-      "sha256": "234c4a23801de01b50316afa2e3ee30496aac45685ece7276f430f0c793f1848",
+      "sha256": "0030b6a5dfa043bc2c466a1d39b4a9ee5336de3765aa7f6604a9d6c6aec5aad8",
       "bytes": 2043,
+      "integrity": "ok"
+    },
+    {
+      "id": "E008",
+      "timestamp": "2027-01-01T06:48:54Z",
+      "outcome": "not_applicable",
+      "requirement_ids": [],
+      "type": "code_inspection",
+      "title": "Diff of orders/csv_export.py, orders/export.py, orders/listing.py, tests/test_export.py, tests/test_listing.py",
+      "origin": "captured",
+      "execution_status": "inspected",
+      "observed": "5 changed file(s) read",
+      "paths": [
+        "orders/csv_export.py",
+        "orders/export.py",
+        "orders/listing.py",
+        "tests/test_export.py",
+        "tests/test_listing.py"
+      ],
+      "run_id": "20270101-064852-excel-export-5ccd42",
+      "git_commit": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+      "place": "reviewed",
+      "workspace_fingerprint": "e272ddeaaaae9644",
+      "redactions": {},
+      "content_scanned": true,
+      "artifact": "evidence/E008-note.txt",
+      "sha256": "a4b522bd9055e3d4c85b0b2416f52094bfc270b3f0b9b770d77b5a3bc2787dcc",
+      "bytes": 3862,
+      "input": "",
+      "expected": "",
+      "limitations": "",
       "integrity": "ok"
     }
   ],
+  "dependencies": [],
   "blockers": [],
   "decisions": [
     {
@@ -607,10 +692,25 @@
       ]
     }
   ],
+  "claims": [],
+  "claims_found": {
+    "claims": [],
+    "not_listed": 0,
+    "unmatched": [],
+    "sources": {
+      "files": 5,
+      "commits": 0,
+      "messages": 0
+    },
+    "limitations": [
+      "No message of the implementer was available to the script."
+    ],
+    "dismissals": []
+  },
   "conflicts": [],
   "baseline": {
-    "id": "20261224-150757-excel-export-ea808d",
-    "created_at": "2026-12-24T15:07:57Z",
+    "id": "20270101-064852-excel-export-ef69e6",
+    "created_at": "2027-01-01T06:48:52Z",
     "selection": {
       "reason": "most recent for this repository",
       "ambiguous": false,
@@ -621,10 +721,10 @@
     "repositories": [
       {
         "base_kind": "baseline",
-        "root": "/tmp/proveit-demo-5tpdzy0w/orders-app",
+        "root": "/tmp/proveit-demo-6p3mpt9n/orders-app",
         "vcs": "git",
-        "base": "95f2c7c570a8c7353c88b2ade64eb598aaf14ab9",
-        "head": "95f2c7c570a8c7353c88b2ade64eb598aaf14ab9",
+        "base": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
+        "head": "3b0ae1738e0fca00afd2359f11c6b5adfdd1fb8e",
         "commits": [],
         "files": [
           {
@@ -754,10 +854,106 @@
       "regression"
     ],
     "workspace_changed": false,
+    "workspace_fingerprint": "e272ddeaaaae9644",
+    "started_at": "2027-01-01T06:48:52Z",
     "limitations": []
+  },
+  "metrics": {
+    "claim_precision": {
+      "percent": 100.0,
+      "total": 7,
+      "verified": 7,
+      "contradicted": 0,
+      "unsupported": 0,
+      "extraction": {
+        "searched": true,
+        "percent": "N/A",
+        "total": 0,
+        "explicit": 0,
+        "ambiguous": 0,
+        "linked": 0,
+        "automatic": 0,
+        "dismissed": 0,
+        "open": 0,
+        "sources": {
+          "files": 5,
+          "commits": 0,
+          "messages": 0
+        },
+        "limitations": [
+          "No message of the implementer was available to the script."
+        ],
+        "dismissals": []
+      }
+    },
+    "evidence_coverage": {
+      "percent": 100.0,
+      "total": 5,
+      "full": 5,
+      "partial": 0,
+      "missing": 0,
+      "requirements": {
+        "R001": "FULL",
+        "R002": "FULL",
+        "R003": "FULL",
+        "R004": "FULL",
+        "R005": "FULL"
+      }
+    },
+    "behavioral_verification": {
+      "percent": 60.0,
+      "total": 5,
+      "passed": 3,
+      "failed": 2,
+      "not_tested": 0,
+      "results": {
+        "R001": "PASSED",
+        "R002": "PASSED",
+        "R003": "FAILED",
+        "R004": "PASSED",
+        "R005": "FAILED"
+      }
+    },
+    "execution_provenance": {
+      "percent": 75.0,
+      "total": 8,
+      "verifiable": 6,
+      "stale": 0,
+      "unrelated": 0,
+      "unverifiable": 2,
+      "issues": [
+        {
+          "evidence_id": "E005",
+          "status": "UNVERIFIABLE",
+          "missing": [
+            "place"
+          ]
+        },
+        {
+          "evidence_id": "E007",
+          "status": "UNVERIFIABLE",
+          "missing": [
+            "command",
+            "exit_code",
+            "cwd"
+          ]
+        }
+      ],
+      "superseded": []
+    },
+    "unsupported_claims": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "items": []
+    }
   },
   "verdict": {
     "overall": "FAIL",
+    "finding_severity": "HIGH",
+    "confidence": "MEDIUM",
     "recommendation": "REJECT",
     "reasons": [
       {
@@ -857,11 +1053,11 @@
       "requirements_total": 5,
       "checks_passed": 3,
       "checks_executed": 4,
-      "checks_total": 4,
+      "checks_total": 5,
       "unexpected_changes": 3,
       "regressions_confirmed": 1,
       "regressions_potential": 0,
-      "evidence": 7
+      "evidence": 8
     }
   }
 }

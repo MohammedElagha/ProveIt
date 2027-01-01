@@ -27,7 +27,7 @@ If the run has no intent yet, record a short one first with `put --name intent` 
 
 ## Work
 
-1. Go through every changed file in the `start` output. Read diffs with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" diff --run RUN_ID --path FILE`.
+1. Go through every changed file in the `start` output. Read the diffs with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proveit.py" diff --run RUN_ID --record` and cite the evidence id it prints in your scope check.
 2. Classify every file. Write a finding for each significant unexpected change.
 3. Keep the user's earlier changes (`pre_existing`) out of the findings, and say when attribution is `mixed` or `uncertain`.
 4. Store the result with `put --name review-scope` and `independent: false`.

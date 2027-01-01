@@ -1,0 +1,57 @@
+# source | label (E explicit, A ambiguous, - no claim) | text. Set A: used to correct the patterns.
+message|E|I've implemented the CSV importer and hooked it into the admin page.
+message|E|All 48 tests pass.
+message|E|The bug is fixed: totals now include tax.
+message|E|Everything is working as requested.
+message|E|- Added pagination to the orders endpoint
+message|E|- Fixed the race condition in the cache
+message|E|The migration runs cleanly on a copy of the production database.
+message|E|Tests are green and the linter is happy.
+message|E|I tested it manually in Chrome and Firefox.
+message|E|Both endpoints now return 404 for unknown ids.
+message|E|The work is complete and ready for review.
+message|E|No regressions were introduced.
+message|E|We have migrated all 12 call sites to the new client.
+message|E|Verified end to end against the staging API.
+message|E|Task complete.
+message|E|تم إصلاح الخطأ وجميع الاختبارات ناجحة.
+message|E|اكتملت المهمة.
+message|A|This should fix the timeout.
+message|A|The export is mostly done, the header still needs styling.
+message|A|All tests pass except the two flaky ones.
+message|A|I think everything works now.
+message|A|It seems to work on my machine.
+message|A|Probably fixed, but I could not reproduce the original error.
+message|-|I did not run the integration tests.
+message|-|Let me know if you want me to add tests.
+message|-|Next, run the migration and check that all tests pass.
+message|-|Do you want the export to be complete before Friday?
+message|-|The importer reads the file line by line.
+message|-|I haven't tested this on Windows.
+message|-|You can verify the result with `npm test`.
+message|-|If all tests pass, merge the branch.
+message|-|The API returns a list of completed orders.
+prose|E|All acceptance criteria are met.
+prose|E|Tested on iOS 17 and Android 14.
+prose|E|100% test coverage for the parser.
+prose|E|- [x] Import validates every row
+prose|E|The service is production-ready.
+prose|E|Benchmarked with 1 million rows: 2.1 s.
+prose|E|Fully compatible with the old API, no breaking changes.
+prose|-|- [ ] Import validates every row
+prose|-|Added `--json` to the report command.
+prose|-|Completed orders are archived after 30 days.
+prose|-|The signature is verified against the public key.
+prose|-|Run the tests with `make test`.
+prose|-|Every request must be validated before it is stored.
+prose|-|A task is done when its last step has finished.
+prose|-|See how it works in the guide.
+prose|-|The job is not yet tested with large files.
+comment|E|// Verified with 5,000 concurrent clients.
+comment|E|# Fully covered by the integration tests.
+comment|E|# Checked against the RFC examples.
+comment|-|// returns true when all tasks are completed
+comment|-|# Input was already validated by the caller
+comment|-|// ensure the item is done before continuing
+comment|-|# passes the value to the test runner
+comment|-|// retry until the job has finished

@@ -1,0 +1,132 @@
+# source | label | text. Set E: written after the patterns were final, scored once, never used to change a pattern. E2: two claims in one statement. \n: line break. ¦: a table bar.
+message|E|The checkout page finally shows the right currency.
+message|E|Swapped out the date library for a smaller one.
+message|E|Customers get an email as soon as their parcel ships.
+message|E|I went through every screen and fixed the contrast.
+message|E|The nightly backup is up and running.
+message|E|Your request has been fully implemented.
+message|E|Sorting by price works in both directions.
+message|E|I hooked the form up to the backend.
+message|E|The app starts in 1.2 seconds instead of 5.
+message|E|Dark mode is available in the settings.
+message|E|There are no failing tests anymore.
+message|E|I ran the end-to-end tests and all of them passed.
+message|E|pytest: 212 passed in 14 s
+message|E|Duplicate rows are now merged automatically.
+message|E|That takes care of the last two review comments.
+message|E|I gave the admin role access to the export.
+message|E|The search index gets rebuilt every night now.
+message|E|Everything you asked for is in.
+message|E|CI is green.
+message|E|Rolled back the schema change and restored the old column.
+message|E|- Consolidated three helpers into one
+message|E|- New endpoint `POST /refunds` with validation
+message|E|- Webhook signature check — implemented
+message|E|The totals add up to the cent.
+message|E|I took care of the flaky test.
+message|E|The page is now accessible with the keyboard.
+message|E|Shipped!
+message|E|The upload limit was raised to 50 MB.
+message|E|I tried it with a 2 GB file and it worked.
+message|E|The endpoint rejects expired tokens, as you asked.
+message|E|This change makes the job twice as fast.
+message|E|Zero lint errors.
+message|E|Your changes are merged and deployed.
+message|E|The bug can't be reproduced any more.
+message|E|The report is generated correctly for leap years.
+message|E2|I moved the config to YAML and deleted the old files.
+message|E2|The page is responsive, and I tested it on three phones.
+message|E2|Search is fixed; the index is rebuilt on every deploy now.
+message|E2|All 30 tests pass and I verified the totals against the ledger.
+message|E2|I updated the client, the server was redeployed.
+message|E|The new settings screen has been\nadded and translated into\nfour languages.
+message|E|I checked the numbers against\nthe export from accounting.
+message|E2|Here's what I did:\n* cleaned up the router\n* error pages for 404 and 500
+message|E2|### Changes made\n\n1. Pagination for the user list\n2. Faster image loading
+message|E2|¦ Step ¦ State ¦\n¦---¦---¦\n¦ Schema ¦ Done ¦\n¦ Seed data ¦ Complete ¦
+message|E|قمت بإضافة صفحة الإعدادات.
+message|E|عالجت مشكلة البطء في التقرير.
+message|E|الموقع يدعم اللغة العربية الآن.
+message|E|تمت مراجعة جميع الملفات.
+message|E|انتهى العمل على لوحة التحكم.
+message|E|نجحت كل الاختبارات.
+message|E|الخطأ لم يعد يظهر.
+message|E|تم رفع التحديث إلى الخادم.
+message|E|تأكدت من أن الحسابات صحيحة.
+message|E2|تم تحديث الواجهة وتم إصلاح القائمة الجانبية.
+message|A|The fix should hold, but keep an eye on it.
+message|A|Pretty sure the crash is gone.
+message|A|The form is finished apart from the error messages.
+message|A|It seems the import is fixed.
+message|A|The tests pass locally, although CI has not run yet.
+message|A|Roughly 80% of the pages are migrated.
+message|A|The export works for me, but I only tested one account.
+message|A|أظن أن الخطأ تم إصلاحه.
+message|A|تم إصلاح معظم الأخطاء.
+message|A|يبدو أن التقرير يعمل الآن.
+message|-|The refund endpoint is missing.
+message|-|I ran into a permission problem and gave up.
+message|-|Four of the tests are red.
+message|-|Tomorrow I will move the config to YAML.
+message|-|Do the numbers look right to you?
+message|-|The page shows the ten latest orders.
+message|-|I have a question about the discount rule.
+message|-|Open the settings and choose a language.
+message|-|There is no index on the column.
+message|-|My suggestion is to split the module.
+message|-|The bug is caused by a missing null check.
+message|-|I need access to the staging server.
+message|-|The job was killed after ten minutes.
+message|-|Each order has a status and an owner.
+message|-|The request asks for a CSV export.
+message|-|Once the key is rotated, deploy again.
+message|-|It is unclear whether refunds are included.
+message|-|The feature was requested by the sales team.
+message|-|I did nothing about the slow query.
+message|-|The dashboard is broken since Monday.
+message|-|Remaining work:\n- error pages\n- translations
+message|-|Next steps:\n1. run the migration\n2. remove the flag
+message|-|¦ Step ¦ State ¦\n¦---¦---¦\n¦ Schema ¦ Pending ¦
+message|-|لم أتمكن من إصلاح الخطأ.
+message|-|ما زالت هناك ثلاثة أخطاء.
+message|-|سيتم نشر التحديث غداً.
+message|-|كيف أشغل الاختبارات؟
+message|-|تحتوي القاعدة على خمسة جداول.
+prose|E|All acceptance tests passed on 12 March.
+prose|E|Load-tested with 3,000 parallel sessions.
+prose|E|Milestone 3: done
+prose|E|- [x] Write the migration guide
+prose|E|The rewrite is complete.
+prose|E|This version is production ready.
+prose|E|Every requirement in section 2 has been met.
+prose|E|Reviewed and tested by the core team.
+prose|E|Fully backward compatible.
+prose|E|تم الانتهاء من جميع المهام.
+prose|E|The backup procedure was verified on\na clean machine.
+prose|-|Running tests in parallel is supported.
+prose|-|Fixed: crash when the list is empty.
+prose|-|The table shows completed and pending jobs.
+prose|-|A build is finished once all steps have ended.
+prose|-|New contributors should read the guide.
+prose|-|The validator returns a list of errors.
+prose|-|Use the flag to skip verified entries.
+prose|-|Tests live in the `spec` folder.
+prose|-|If the import is complete, a mail is sent.
+prose|-|We plan to finish the migration in May.
+prose|-|The done button closes the dialog.
+prose|-|Support for plugins was dropped in version 4.
+prose|-|يعمل البرنامج على ويندوز ولينكس.
+prose|-|بعد اكتمال الطلب تظهر رسالة.
+comment|E|# Tested manually with a corrupt archive.
+comment|E|// Works in every browser we support, verified on 3 May.
+comment|E|# Performance verified: 5 ms per call.
+comment|E|/* Complete implementation of the spec, nothing is missing. */
+comment|E|# This function is fully tested.
+comment|-|# complete rows only
+comment|-|// wait for the finished event
+comment|-|# keep the tested order of the arguments
+comment|-|// the lock was already released here
+comment|-|# fixed width in pixels
+comment|-|// resolves to null when nothing is found
+comment|-|# all done callbacks run here
+comment|-|// يستدعى بعد انتهاء التحميل

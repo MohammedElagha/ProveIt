@@ -3,7 +3,7 @@
 Question: is every change explained by the request?
 
 1. Read the change list from `proveit.py show`. Lines starting with `!` are mechanical signals: places to look, not findings.
-2. Read the diff of each file with `proveit.py diff`. For large mechanical changes, sample and say so in `limitations`.
+2. Read the diffs with `proveit.py diff --run ID --record`: one call shows all changed files and prints an evidence id. Cite that id in `evidence_ids` of every `SC-…` check, and record nothing else for them; a passed scope check without it is rejected, and so is a review without a scope check. Only if no file changed, submit the check with `status: not_applicable` and say why in `notes`. For large mechanical changes, sample and say so in `limitations`.
 3. Classify every changed file in `change_classification`. Files marked `pre_existing` belong to the user and need no entry.
 
 | Class | Meaning |
@@ -33,4 +33,4 @@ Check for:
 
 **Severity.** HIGH or CRITICAL: a confirmed unrequested change that alters business rules, security, data or a public contract, or removes working functionality or meaningful tests. MEDIUM: a visible behavior change with limited effect. LOW: harmless extras. A confirmed HIGH scope finding fails the review, so make sure the request does not call for it.
 
-Never revert or repair anything. Use category `scope` and ids `SCO-…`, `SC-…`.
+Never revert or repair anything. If a change breaks something that worked, use category `regression` with a `policy_class` and keep the `classification`; otherwise use category `scope`. Ids are `SCO-…`, `SC-…`.

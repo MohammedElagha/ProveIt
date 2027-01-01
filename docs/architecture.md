@@ -23,7 +23,15 @@
 
 **A YAML subset instead of JSON.** Claude Code does not pre-approve commands that contain a brace followed by a quote, so JSON in a heredoc causes a prompt each time, or a refusal in non-interactive use. `document.py` reads a small, strict subset of YAML without braces. JSON still works.
 
+**A finding cannot be talked away.** `adjudication.py` accepts a milder result only with a recorded command for that item, and replaced submissions stay in `history/`.
+
 **The model cannot set a verdict.** There is no field for it. Reviewers submit claims with evidence ids, `verdict.py` lowers claims that the evidence does not support, and then applies the rules.
+
+**Metrics from the verdict's own model.** `metrics.py` reads the model that `verdict.py` has already corrected, so percentages and verdict cannot disagree. It starts no command and calls no model.
+
+**One Git call per recorded command.** Every evidence item stores a fingerprint of the reviewed code. `git status` without a search for untracked files compares file metadata with Git's index, so unchanged files are not read; files that were untracked when the run started are known by name. Hashes of modified files are kept in `hashes.json` and reused only if device, inode, mode, size, modification time and status-change time are equal and older than two seconds. A program can restore a modification time, but not a status-change time. Git compares it in whole seconds, so an edit that keeps size and modification time within the second of the `git add` can go unnoticed. Folders without Git use the same cache for all files. Files ignored by Git, environment variables and services are not part of the fingerprint.
+
+**Claims are found by patterns, not by a model.** `claims.py` reads text the change already contains. Reviewers do not see the result, so that it cannot influence them; only the coordinating session does.
 
 **One file per evidence item, created exclusively.** Parallel reviewers can record evidence without locks or a shared index.
 
@@ -39,6 +47,10 @@
 ├── sessions/<session>.json         only with automation
 └── runs/<id>/
     ├── run.json, changes.json      facts collected at the start
+    ├── claims.json                 completion claims found by the script
+    ├── dependencies/               declared files, variables and services (names only)
+    ├── history/                    replaced versions of reviews and synthesis
+    ├── hashes.json                 cache of content hashes
     ├── intent.json                 requirements
     ├── review-<name>.json          one per reviewer
     ├── synthesis.json              adjudications, decisions, blockers

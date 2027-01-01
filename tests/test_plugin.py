@@ -28,11 +28,11 @@ class StructureTest(unittest.TestCase):
     def test_manifests(self):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
-        self.assertEqual((plugin["name"], plugin["version"]), ("proveit", "1.0.1"))
+        self.assertEqual((plugin["name"], plugin["version"]), ("proveit", "1.1.0"))
         self.assertEqual(market["plugins"][0]["name"], plugin["name"])
         self.assertIs(plugin["userConfig"]["automation"]["default"], False)
         self.assertEqual(subprocess.check_output(CLI + ["--version"]).decode().strip(), plugin["version"])
-        self.assertIn("## 1.0.1", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertIn("## 1.1.0", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_skills_and_agents(self):
         self.assertEqual({p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}, SKILLS)

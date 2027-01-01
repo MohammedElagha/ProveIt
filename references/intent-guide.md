@@ -11,8 +11,8 @@ A later instruction replaces an earlier one that conflicts with it. Quote the re
    - `constraint`: limits on how it is done ("no new dependencies").
    - `forbidden`: what must not happen ("don't touch the API"). It passes when inspection of the full change set shows it did not.
 3. Give each one a `source` (short quote or file and line), a `verification_method`, and an `acceptance` that someone could check.
-4. List ambiguities. `material: true` only if the answer could change the verdict.
-5. List decisions the implementer made without asking. `needs_confirmation: true` if the user would plausibly care.
+4. List ambiguities. `material: true` only if the possible readings give materially different results for input the request covers, and neither the request, the project nor an established convention decides.
+5. List decisions the implementer made without asking. `needs_confirmation: true` only if another answer would make the result wrong for the user. A choice that satisfies every reasonable reading of the request gets `false`; it still appears in the report.
 
 Do not add requirements from taste or best practice: missing tests, naming or style are requirements only if the user or the project's written rules ask for them. For analysis or bug-fix tasks, the deliverable is the answer or the corrected behavior, so write the requirements accordingly.
 

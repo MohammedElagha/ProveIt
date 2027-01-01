@@ -178,6 +178,8 @@
     "category": "functional",
     "severity": "HIGH",
     "state": "confirmed",
+    "policy_class": "EXPLICIT_REQUIREMENT",
+    "policy_reason": "ينص الطلب على تصدير كل الطلبات المطابقة للمرشح",
     "title": "يتوقف التصدير عند الصفحة الحالية",
     "expected": "75 صفاً عند ترشيح الطلبات المدفوعة",
     "actual": "50 صفاً؛ تقرأ export_xlsx صفحة واحدة من list_orders",
@@ -197,6 +199,18 @@
   ]
  },
  "scope": {
+  "checks": [
+   {
+    "id": "SC-01",
+    "name": "قُرئ كل ملف متغير وصُنِّف",
+    "kind": "manual",
+    "status": "passed",
+    "basis": "inspected",
+    "evidence_ids": [
+     "E008"
+    ]
+   }
+  ],
   "findings": [
    {
     "id": "SCO-001",
@@ -331,6 +345,8 @@
     "category": "regression",
     "severity": "MEDIUM",
     "state": "confirmed",
+    "policy_class": "VERIFIED_REGRESSION",
+    "policy_reason": "كانت القائمة تعرض 20 طلباً في الصفحة، وينص الطلب على عدم تغييرها",
     "title": "تعرض القائمة 50 طلباً في الصفحة بدلاً من 20",
     "expected": "20 صفاً",
     "actual": "50 صفاً",

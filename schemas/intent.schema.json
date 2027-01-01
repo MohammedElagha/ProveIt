@@ -36,6 +36,29 @@
         "$ref": "common.schema.json#/$defs/requirement"
       }
     },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Raises the computed risk when the context shows more than the script can see. It never lowers it",
+      "required": [
+        "level",
+        "reason"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "approved_decisions": {
       "type": "array",
       "items": {

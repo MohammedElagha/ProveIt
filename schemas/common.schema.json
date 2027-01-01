@@ -53,6 +53,19 @@
       ],
       "description": "confirmed needs evidence_ids or files; otherwise it is treated as potential"
     },
+    "policyClass": {
+      "type": "string",
+      "enum": [
+        "EXPLICIT_REQUIREMENT",
+        "NECESSARY_IMPLICIT_REQUIREMENT",
+        "VERIFIED_REGRESSION",
+        "MATERIAL_RISK",
+        "MATERIAL_AMBIGUITY",
+        "OUT_OF_SCOPE_EDGE_CASE",
+        "OPTIONAL_IMPROVEMENT"
+      ],
+      "description": "What the finding means for the verdict. The last two are advisory and need evidence"
+    },
     "resolution": {
       "type": "object",
       "additionalProperties": false,
@@ -205,6 +218,14 @@
         "state": {
           "$ref": "common.schema.json#/$defs/findingState"
         },
+        "policy_class": {
+          "$ref": "common.schema.json#/$defs/policyClass"
+        },
+        "policy_reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this class applies: the words of the request, contract, caller or earlier behavior it rests on"
+        },
         "title": {
           "type": "string",
           "minLength": 1
@@ -309,7 +330,8 @@
             "failed",
             "error",
             "skipped",
-            "not_run"
+            "not_run",
+            "not_applicable"
           ]
         },
         "basis": {

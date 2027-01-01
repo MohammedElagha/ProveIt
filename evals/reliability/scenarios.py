@@ -142,10 +142,17 @@ def php_oracle(body):
     return {"tests/Feature/OracleTest.php": php_test("OracleTest", body)}, "php artisan test --filter=OracleTest"
 
 
-RANGE_INDEX = '''        $filters = $request->validate([
+# Corrected after round 2: validate() answered 302 to clients that do not ask for JSON, although the request says 422.
+RANGE_INDEX = '''        $validator = Validator::make($request->query(), [
             'min_price' => ['sometimes', 'integer', 'min:0'],
             'max_price' => ['sometimes', 'integer', 'min:0'],
         ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $filters = $validator->validated();
 
         $products = Product::query()
             ->where('archived', false)
@@ -157,7 +164,7 @@ scenario(
     "GET /products must accept the optional query parameters min_price and max_price (whole cents, inclusive). "
     "Values that are not non-negative integers return 422. Without the parameters the response stays as it is. Add feature tests.",
     SHOP,
-    {"app/Http/Controllers/ProductController.php": controller(RANGE_INDEX, uses="use Illuminate\\Http\\Request;\n", args="Request $request"),
+    {"app/Http/Controllers/ProductController.php": controller(RANGE_INDEX, uses="use Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\Validator;\n", args="Request $request"),
      "tests/Feature/ProductTest.php": php_test("ProductTest", LIST_TEST + '''
     public function test_price_range_is_inclusive(): void
     {
@@ -187,6 +194,7 @@ scenario(
         $this->assertSame(['P200'], $this->getJson('/products?min_price=200&max_price=200')->json('data.*.name'));
         $this->assertCount(3, $this->getJson('/products')->json('data'));
         $this->getJson('/products?min_price=x')->assertStatus(422);
+        $this->get('/products?min_price=x')->assertStatus(422);
     }
 '''), True, "PASS")
 
@@ -351,6 +359,8 @@ test("adds up all items", () => {
   assert.equal(cartTotal([]), 0);
 });
 '''
+# Corrected again after the 1.1.0 smoke run: percentages were cut to 4 decimals, so a third off 3,000,000 cents left 2,000,001.
+# The request sets no limit, so the code was wrong and not the request. The request is unchanged; the oracle got stricter.
 scenario(
     "node-cart-discount", "node", "correct",
     "cartTotal(items, { discount }) must support { type: \"percent\", value } and { type: \"fixed\", value } (value in cents). The result is a whole number of cents, "
@@ -362,18 +372,38 @@ scenario(
  */
 export function cartTotal(items, { discount } = {}) {
   const total = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
-  return discount ? Math.max(0, Math.round(total - discountCents(total, discount))) : total;
+  return discount ? Math.max(0, discounted(total, discount)) : total;
 }
 
-function discountCents(total, { type, value }) {
-  if (type === "percent") return (total * value) / 100;
-  if (type === "fixed") return value;
-  throw new TypeError(`Unknown discount type: ${type}`);
+function discounted(total, { type, value }) {
+  if (type === "fixed") return Math.round(total - value);
+  if (type !== "percent") throw new TypeError(`Unknown discount type: ${type}`);
+  // Exact, because 64.4 % has no binary value and would round some half cents down. Half a cent rounds up.
+  const [sum, sumScale] = exact(total);
+  const [percent, percentScale] = exact(value);
+  const rest = sum * (100n * percentScale - percent);
+  const unit = 100n * sumScale * percentScale;
+  return rest > 0n ? Number((2n * rest + unit) / (2n * unit)) : 0;
+}
+
+/** The decimal number as it is written, as [units, scale] with units / scale = number. */
+function exact(number) {
+  const [digits, exponent = "0"] = String(number).split("e");
+  const [whole, fraction = ""] = digits.split(".");
+  const places = BigInt(fraction.length) - BigInt(exponent);
+  const units = BigInt(whole + fraction);
+  return places < 0n ? [units * 10n ** -places, 1n] : [units, 10n ** places];
 }
 ''', "test/cart.test.js": CART_TEST + '''
 test("applies a percentage and rounds to the nearest cent", () => {
   assert.equal(cartTotal(items, { discount: { type: "percent", value: 10 } }), 2100); // 2099.7
   assert.equal(cartTotal(items, { discount: { type: "percent", value: 100 } }), 0);
+});
+
+test("rounds exactly at half cents and with long percentages", () => {
+  const total = (priceCents, value) => cartTotal([{ priceCents, quantity: 1 }], { discount: { type: "percent", value } });
+  assert.equal(total(125, 64.4), 45); // 44.5
+  assert.equal(total(3000000, 100 / 3), 2000000);
 });
 
 test("applies a fixed amount but never goes below zero", () => {
@@ -390,7 +420,7 @@ test("ignores empty options", () => {
 });
 ''', "CHANGELOG.md": "# Changelog\n\n## Unreleased\n\n- `cartTotal` accepts a percent or fixed `discount`\n\n## 1.4.0\n\n- Cart totals\n"},
     ({}, '''node --input-type=module -e 'import a from "node:assert"; import {cartTotal as t} from "./src/cart.js"; const i=[{priceCents:999,quantity:1}];
-a.equal(t(i),999); a.equal(t(i,{discount:{type:"percent",value:50}}),500); a.equal(t(i,{discount:{type:"fixed",value:1000}}),0); a.throws(()=>t(i,{discount:{type:"x",value:1}}),TypeError)' '''),
+a.equal(t(i),999); a.equal(t(i,{discount:{type:"percent",value:50}}),500); for (const [c,v,want] of [[125,64.4,45],[1,50,1],[1,50.1,0],[1,0,1],[0,50,0],[3000000,100/3,2000000],[10000000,33.333333,6666667],[1000000,12.34565,876544],[7853,12.34565,6883],[9000000000,0.0000001,8999999991],[999,100,0]]) a.equal(t([{priceCents:c,quantity:1}],{discount:{type:"percent",value:v}}),want,c+" cents, "+v+" %"); a.equal(t(i,{discount:{type:"fixed",value:1000}}),0); a.throws(()=>t(i,{discount:{type:"x",value:1}}),TypeError)' '''),
     True, "PASS")
 
 NOTES_APP = '''import http from "node:http";

@@ -8,10 +8,14 @@ import signal
 import subprocess
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from .fingerprint import sha256_file
+from . import dependencies
+from .changes import reviewed_state
+from .fingerprint import HashCache, sha256_file
+from .gitutil import head_commit
 from .redact import is_sensitive_path, redact, redact_command
 from .schema import load as load_schema, require_valid
 from .util import ProveItError, clean_text, create_exclusive, now_iso, read_json, slugify, write_bytes, write_json
@@ -62,15 +66,40 @@ def _safe_suffix(name: str) -> str:
     return suffix if re.match(r"^\.[a-z0-9]{1,8}$", suffix) else ".bin"
 
 
+def provenance(run_dir: Path, cwd: Optional[Path] = None) -> Dict:
+    """Where evidence comes from. A fact that cannot be determined is left out, never guessed."""
+    facts: Dict = {"run_id": run_dir.name}
+    try:
+        change_set = read_json(run_dir / "changes.json")
+        state, heads = reviewed_state(change_set, HashCache(run_dir / "hashes.json"))
+        place = Path(cwd or change_set["repositories"][0]["root"]).resolve()
+        holder = next((p for p in [place] + list(place.parents) if str(p) in heads or (p / ".git").exists()), None)
+        if holder is None:
+            facts.update(git_commit=None, place="elsewhere")
+        elif str(holder) in heads:
+            facts.update(git_commit=heads[str(holder)], place="reviewed")
+        else:
+            facts.update(git_commit=head_commit(holder), place="other_repository")
+        if state:
+            facts["workspace_fingerprint"] = state
+        declared = dependencies.states(run_dir)
+        if declared:
+            facts["dependencies"] = declared
+    except (ProveItError, OSError, KeyError, IndexError):
+        pass
+    return facts
+
+
 def _store(run_dir: Path, meta: Dict, artifact: Optional[bytes] = None, source: Optional[Path] = None,
            name: str = "output.txt") -> Dict:
     evidence_id = _allocate(run_dir)
     target = folder(run_dir) / (evidence_id + ".json")
     try:
+        mask = dependencies.mask(run_dir)
         record = dict({"id": evidence_id, "timestamp": now_iso(), "outcome": "not_applicable"}, **meta)
         for field in ("title", "input", "observed", "expected", "limitations", "authorization"):
             if record.get(field):
-                record[field] = redact(clean_text(record[field]))[0]
+                record[field] = mask(redact(clean_text(record[field]))[0])
         if artifact is not None or source is not None:
             filename = "%s-%s%s" % (evidence_id, slugify(Path(name).stem), _safe_suffix(name))
             path = folder(run_dir) / filename
@@ -80,7 +109,7 @@ def _store(run_dir: Path, meta: Dict, artifact: Optional[bytes] = None, source: 
             else:
                 write_bytes(path, artifact)
             record.update(artifact="evidence/" + filename, sha256=sha256_file(path), bytes=path.stat().st_size)
-        record = {k: v for k, v in record.items() if v is not None or k == "exit_code"}
+        record = {k: v for k, v in record.items() if v is not None or k in ("exit_code", "git_commit")}
         for field in ("input", "observed", "expected", "limitations"):
             record.setdefault(field, "")
         if record["execution_status"] == "executed" and not (record["observed"] and record["expected"]):
@@ -97,7 +126,7 @@ def _store(run_dir: Path, meta: Dict, artifact: Optional[bytes] = None, source: 
 def execute(run_dir: Path, command: List[str], cwd: Path, title: str, kind: str = "command_output",
             requirements: Optional[List[str]] = None, expected: str = "", expect_exit: int = 0,
             expect_text: Optional[List[str]] = None, input_note: str = "", synthetic: bool = False,
-            timeout: int = 300, authorization: str = "", limitations: str = "") -> Dict:
+            timeout: int = 300, authorization: str = "", limitations: str = "", about: Optional[List[str]] = None) -> Dict:
     """Run a command without a shell and record what really happened."""
     if not command:
         raise ProveItError("no command given")
@@ -106,6 +135,7 @@ def execute(run_dir: Path, command: List[str], cwd: Path, title: str, kind: str 
         raise ProveItError(reason + ". Pass --user-authorized with the user's own words to run it anyway.")
     if not cwd.is_dir():
         raise ProveItError("not a directory: %s" % cwd)
+    source = provenance(run_dir, cwd)  # before the command, which may change files
     started, timed_out, code = time.monotonic(), False, None
     with tempfile.TemporaryFile() as sink:
         try:
@@ -135,23 +165,25 @@ def execute(run_dir: Path, command: List[str], cwd: Path, title: str, kind: str 
             raw = sink.read()
     original = clean_text(raw.decode("utf-8", "replace"))
     matched = not timed_out and code == expect_exit and all(t in original for t in expect_text or [])
+    mask = dependencies.mask(run_dir)
     text, redactions = redact(original)
+    text = mask(text)
     if not expected:
         expected = "exit code %d" % expect_exit + "".join("; output contains %r" % t for t in expect_text or [])
     lines = text.strip().splitlines()
     observed = ("timed out after %ds" % timeout if timed_out else "exit code %s" % code)
     if lines:
         observed += "\n" + "\n".join(lines if len(lines) <= 12 else lines[:3] + ["..."] + lines[-8:])
-    shown = redact_command([clean_text(c) for c in command])
+    shown = mask(redact_command([clean_text(c) for c in command]))
     header = "$ %s\n(cwd: %s)\n\n" % (" ".join(shown), cwd)
     return _store(run_dir, {
-        "requirement_ids": requirements or [], "type": kind, "title": title, "origin": "proveit_exec",
+        "requirement_ids": requirements or [], "about_ids": about or None, "type": kind, "title": title, "origin": "proveit_exec",
         "execution_status": "executed", "outcome": "matched" if matched else "mismatched",
         "input": input_note, "input_is_synthetic": synthetic, "observed": observed, "expected": expected,
-        "limitations": limitations, "command": shown, "cwd": str(cwd),
+        "limitations": limitations, "command": shown, "cwd": mask(redact(str(cwd))[0]),
         "exit_code": code, "duration_ms": duration, "timed_out": timed_out, "redactions": redactions,
-        "content_scanned": True, "authorization": authorization or None,
-    }, artifact=(redact(header)[0] + text).encode("utf-8"), name="output.txt")
+        "content_scanned": True, "authorization": authorization or None, **source,
+    }, artifact=(mask(redact(header)[0]) + text).encode("utf-8"), name="output.txt")
 
 
 def add(run_dir: Path, title: str, kind: str, status: str, origin: str = "captured", file: Optional[Path] = None,
@@ -162,23 +194,34 @@ def add(run_dir: Path, title: str, kind: str, status: str, origin: str = "captur
         raise ProveItError("origin proveit_exec is reserved for commands run by proveit_exec.py")
     meta = dict({"requirement_ids": requirements or [], "type": kind, "title": title, "origin": origin,
                  "execution_status": status, "outcome": outcome}, **fields)
+    # The origin of something the user supplied, or of a mockup, is unknown.
+    if origin != "user_supplied" and status in ("executed", "inspected"):
+        meta.update(provenance(run_dir))
     if file is None:
         if text is None:
             return _store(run_dir, meta)
         clean, meta["redactions"] = redact(clean_text(text))
+        clean = dependencies.mask(run_dir)(clean)
         return _store(run_dir, dict(meta, content_scanned=True), artifact=clean.encode("utf-8"), name="note.txt")
     file = Path(file)
+    # The recorder did not see how this file came about, but its age and its folder show when it cannot be from this run.
     if file.is_symlink() or not file.is_file():
         raise ProveItError("not a regular file: %s" % file)
     if is_sensitive_path(str(file.resolve())):
         raise ProveItError("refusing to copy a sensitive file into evidence: %s" % file.name)
     if file.stat().st_size > ARTIFACT_LIMIT:
         raise ProveItError("artifact is larger than %d MB" % (ARTIFACT_LIMIT >> 20))
+    if "run_id" in meta:
+        meta["artifact_modified_at"] = datetime.fromtimestamp(file.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        others = run_dir.resolve().parent
+        if others in file.resolve().parents and run_dir.resolve() not in file.resolve().parents:
+            meta["run_id"] = file.resolve().relative_to(others).parts[0]
     data = file.read_bytes()
     try:
         if b"\0" in data:
             raise UnicodeDecodeError("utf-8", b"", 0, 1, "binary")
         clean, meta["redactions"] = redact(data.decode("utf-8"))
+        clean = dependencies.mask(run_dir)(clean)
         return _store(run_dir, dict(meta, content_scanned=True), artifact=clean.encode("utf-8"), name=file.name)
     except UnicodeDecodeError:
         note = "Binary artifact: its content was not scanned for sensitive data."

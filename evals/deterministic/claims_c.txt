@@ -1,0 +1,55 @@
+# source | label | text. Set C: written after the corrections from set B, scored once, never used to change a pattern.
+message|E|The dashboard is complete and every widget loads.
+message|E|I've wired up the webhook and confirmed it with a real event.
+message|E|Refactored the mailer into its own class
+message|E|The unit tests and the browser tests pass.
+message|E|Import now accepts semicolons as separators.
+message|E|The upgrade to Node 22 is finished.
+message|E|The crash on empty input is gone.
+message|E|We've validated the totals against last month's ledger.
+message|E|Test suite: 140 passed.
+message|E|That fixes the problem for all users.
+message|E|You can now filter orders by date.
+message|E|All five steps are done.
+message|E|The page loads in under a second.
+message|E|تم التحقق من التقرير يدوياً.
+message|E|الميزة تعمل كما هو متوقع.
+message|A|The sync looks fine, but I only tried it with ten rows.
+message|A|This probably resolves the memory leak.
+message|A|Most of the tests pass.
+message|A|The retry logic is almost ready.
+message|A|As far as I can tell, everything works.
+message|A|The search should be working again.
+message|-|I stopped before the deployment step.
+message|-|The third test fails on CI.
+message|-|What should happen when the file is empty?
+message|-|I will add the tests tomorrow.
+message|-|The config lists all supported features.
+message|-|Two options remain for the layout.
+message|-|We still need to verify the totals.
+message|-|The parser splits the text into sentences.
+message|-|لا يمكنني تشغيل الاختبارات هنا.
+message|-|Tell me when the review is finished.
+prose|E|All tasks in this milestone are finished.
+prose|E|Manually tested on a Raspberry Pi 5.
+prose|E|- [x] Dark mode
+prose|E|The API is fully documented and tested.
+prose|E|This release has been verified by two reviewers.
+prose|E|Zero regressions in the nightly run.
+prose|-|Finished jobs are deleted after one week.
+prose|-|The worker marks the task as complete.
+prose|-|Passwords are tested against a list of leaked ones.
+prose|-|Do not merge before the tests pass.
+prose|-|The button is disabled until the form is complete.
+prose|-|New features are described in the changelog.
+prose|-|Set `verify` to false to skip the check.
+prose|-|Export works in three phases.
+comment|E|# Verified against the output of version 1.
+comment|E|// Benchmarked on an 8-core machine: 40 ms.
+comment|E|# All edge cases from the ticket are covered.
+comment|-|// true once the upload has completed
+comment|-|# the caller has already checked the permissions
+comment|-|// works around a bug in Safari
+comment|-|# all features must be implemented by subclasses
+comment|-|// tested by the parent component
+comment|-|# finished rows are skipped

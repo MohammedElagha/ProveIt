@@ -13,7 +13,7 @@ from typing import Dict, List, Optional
 from urllib.parse import quote
 
 from .util import clean_text, dump_json, one_line, write_bytes
-from .view import build
+from .view import build, handling, ruling
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "templates"
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
@@ -33,6 +33,9 @@ def terminal(model: Dict, report_path: Optional[str] = None) -> str:
             "%s: %s" % (w("risk"), w.value(model["risk"]["level"])), ""]
     width = max(len(label) for label, _ in view["stats"]) + 3
     out += [label.ljust(width) + value for label, value in view["stats"]]
+    if view["metrics"]:
+        width = max(len(w(key)) for key, _, _ in view["metrics"]) + 3
+        out += ["", w("metrics").upper()] + ["%s%s  (%s)" % (w(key).ljust(width), result.ljust(5), detail) for key, result, detail in view["metrics"]]
 
     def section(key: str, lines: List[str], limit: int = 5):
         if lines:
@@ -48,6 +51,8 @@ def terminal(model: Dict, report_path: Optional[str] = None) -> str:
     section("blockers", [b["description"] for b in model["blockers"]])
     section("evidence", ["%s %s (%s)" % (e["id"], e["title"], w.value(e["execution_status"])) for e in model["evidence"]], 4)
     section("decisions", view["decisions"])
+    section("advisories", view["advisories"])
+    section("unsupported_claims", ["%s [%s, %s] %s" % (p["id"], w.value(p["status"]), w.value(p["severity"]), p["claim"]) for p in view["metric_notes"]["problems"]])
     if not (view["gaps"] or view["regressions"] or view["defects"] or view["scope"] or model["blockers"] or view["decisions"]):
         section("why", [w.reason(r) for r in model["verdict"]["reasons"]])
     out += ["", w("recommendation").upper(), view["recommendation"]]
@@ -117,10 +122,20 @@ def markdown(model: Dict) -> str:
                        ("q_missing", [_md(_gap_line(r, w)) for r in view["gaps"]]),
                        ("q_unexpected", [_md(f["title"]) for f in view["scope"]]),
                        ("q_tested", ["%s — %s" % (_md(c["name"]), w.value(c["status"])) for c in view["tested"]]),
-                       ("q_decide", [_md(d) for d in view["decisions"]])):
+                       ("q_decide", [_md(d) for d in view["decisions"]]),
+                       ("advisories", [_md(a) for a in view["advisories"]])):
         out += ["**%s**" % w(key), ""]
         bullets(items)
         out.append("")
+    if model.get("metrics"):
+        heading("metrics")
+        table([w("metric"), w("result"), w("details")], [[w(k), value, detail] for k, value, detail in view["metrics"]])
+        notes = view["metric_notes"]
+        if notes["problems"]:
+            out += [""] + ["- **%s** %s · %s: %s — %s%s" % (p["id"], w.value(p["status"]), w.value(p["severity"]), _md(p["claim"]), p["text"],
+                                                            " (%s: %s)" % (w("related"), _md(", ".join(p["refs"]))) if p["refs"] else "") for p in notes["problems"]]
+        for label, text in notes["notes"]:
+            out += ["", "**%s:** %s" % (label, _md(text))]
     heading("why")
     bullets(["%s — %s" % (w.value(r["level"]), _md(w.reason(r))) for r in model["verdict"]["reasons"]])
     heading("matrix")
@@ -137,17 +152,23 @@ def markdown(model: Dict) -> str:
         if req.get("downgrade_reason"):
             out.append("- **%s:** %s" % (w("downgraded"), _md(w.fixed(req["downgrade_reason"]))))
         if req.get("adjudication"):
-            out.append("- **%s:** %s" % (w("adjudication"), _md(req["adjudication"]["rationale"])))
+            out.append("- **%s:** %s" % (w("adjudication"), _md(ruling(req, w))))
     heading("findings")
     if not model["findings"]:
         out.append(w("none"))
     for f in model["findings"]:
         out += ["### %s — %s" % (f["id"], _md(f["title"])), "",
-                "%s · %s · %s" % (w.value(f["severity"]), w.value(f["state"]), ", ".join(map(w.value, f.get("classification", []))) or w.value(f["category"])), ""]
-        for key, label in (("expected", "expected"), ("actual", "actual"), ("why", "whyscope"), ("impact", "impact"),
+                "%s · %s · %s" % (w.value(f["severity"]), w.value(f["state"]), ", ".join(map(w.value, f.get("classification", []))) or w.value(f["category"])) + (" · %s" % w.value(f["policy_class"]) if f.get("policy_class") else ""), ""]
+        for key, label in (("expected", "expected"), ("actual", "actual"), ("why", "whyscope"), ("policy_reason", "policy_reason"), ("impact", "impact"),
                            ("recommended_action", "action"), ("limitations", "limitations")):
             if f.get(key):
                 out.append("- **%s:** %s" % (w(label), _md(f[key])))
+        if handling(f, w):
+            out.append("- **%s:** %s" % (w("policy_class"), _md(handling(f, w))))
+        if f.get("policy_refused"):
+            out.append("- **%s:** %s" % (w("policy_class"), w("refused", _md(w.fixed(f["policy_refused"])))))
+        if f.get("adjudication"):
+            out.append("- **%s:** %s" % (w("adjudication"), _md(ruling(f, w))))
         if f.get("files"):
             out.append("- **%s:** %s" % (w("file"), ", ".join(map(_code, f["files"]))))
         refs = f.get("requirement_ids", []) + f.get("evidence_ids", [])
@@ -223,7 +244,7 @@ def _technical(model: Dict, w) -> List:
         if repo["commits"]:
             rows.append((w("commits"), "; ".join(repo["commits"][:10])))
         rows += [(w("limitations"), text) for text in repo["limitations"]]
-    rows += [(w("limitations"), text) for text in model["process"]["limitations"]]
+    rows += [(w("limitations"), w.fixed(text)) for text in model["process"]["limitations"]]
     return rows
 
 
@@ -313,6 +334,10 @@ def html_report(model: Dict, folder: Optional[Path] = None) -> str:
     def question(key, body):
         return h("div", h("h3", w(key)), body, class_="q")
 
+    def table(headers, rows):
+        return h("div", h("table", h("thead", h("tr", _join(h("th", x, scope="col") for x in headers))),
+                          h("tbody", _join(rows))), class_="scroll", tabindex="0")
+
     evidence_list = [h("span", _refs([e["id"]]), " ", h("bdi", e["title"])) for e in model["evidence"][:6]]
     section("summary", h("div", _join([
         question("q_requested", h("p", model["task"]["request"] or model["task"]["title"], class_="pre", dir="auto")),
@@ -322,38 +347,44 @@ def html_report(model: Dict, folder: Optional[Path] = None) -> str:
         question("q_tested", _list([_join([_chip(c["status"], w), " ", h("bdi", c["name"])]) for c in view["tested"]], none)),
         question("q_inspect", _list(evidence_list, none)),
         question("q_decide", _list(view["decisions"], none)),
+        question("advisories", _list(view["advisories"], none)),
         question("q_approve", _join([h("p", h("strong", view["recommendation"])), h("p", view["note"], dir="auto") if view["note"] else None])),
     ]), class_="questions"))
     section("why", _list([_join([_chip(r["level"], w), " ", w.reason(r)]) for r in model["verdict"]["reasons"]], view["recommendation"]))
 
+    if view["metrics"]:
+        notes = view["metric_notes"]
+        section("metrics", _join([
+            table([w("metric"), w("result"), w("details")], [h("tr", h("td", w(key)), h("td", h("strong", result)), h("td", detail)) for key, result, detail in view["metrics"]]),
+            _join([h("h3", w("unsupported_claims")), _list([_join([_refs([p["id"]]), " ", _chip(p["status"], w), " ", _chip(p["severity"], w), " ", h("bdi", p["claim"]), " — ", p["text"],
+                   _join([" (", w("related"), ": ", _join(_join([h("bdi", r), " "]) for r in p["refs"]), ")"]) if p["refs"] else None]) for p in notes["problems"]], none)]) if notes["problems"] else None,
+            _facts([(label, h("span", text)) for label, text in notes["notes"]])]))
+
     def requirement(r):
-        adj = r.get("adjudication")
         return _item(r["id"], r["text"], [None if r["mandatory"] else h("span", w("optional"), class_="chip"), _chip(r["status"], w)], _facts([
             (w("source"), r["source"]), (w("method"), w.value(r["verification_method"])),
             (w("implementation"), _codes(r["implementation"])), (w("integration"), _codes(r["integration"])),
             (w("gaps"), "; ".join(r["gaps"])), (w("notes"), r["notes"]), (w("evidence"), _refs(r["evidence_ids"])),
-            (w("downgraded"), w.fixed(r.get("downgrade_reason", ""))), (w("adjudication"), adj and adj["rationale"]),
+            (w("downgraded"), w.fixed(r.get("downgrade_reason", ""))), (w("adjudication"), ruling(r, w)),
         ]), status=r["status"])
 
     def finding(f):
         state = f.get("resolution") or {}
-        chips = [_chip(c, w) for c in f.get("classification", [])] + [_chip(f["state"], w), _chip(f["severity"], w)]
+        chips = [_chip(c, w) for c in f.get("classification", []) + ([f["policy_class"]] if f.get("policy_class") else [])] + [_chip(f["state"], w), _chip(f["severity"], w)]
         return _item(f["id"], f["title"], chips, _facts([
             (w("expected"), f.get("expected")), (w("actual"), f["actual"]), (w("whyscope"), f.get("why")),
+            (w("policy_reason"), f.get("policy_reason")), (w("policy_class"), handling(f, w) or None),
+            (w("policy_class"), w("refused", w.fixed(f["policy_refused"])) if f.get("policy_refused") else None),
             (w("impact"), f.get("impact")), (w("action"), f["recommended_action"]), (w("file"), _codes(f.get("files", []))),
             (w("related"), _refs(f.get("requirement_ids", []) + f.get("evidence_ids", []))),
             (w("confidence"), w.value(f["confidence"])), (w("reviewer"), w.value(f.get("reviewer", ""))),
             (w("limitations"), f.get("limitations")), (w("downgraded"), w.fixed(f.get("downgrade_reason", ""))),
-            (w("adjudication"), (f.get("adjudication") or {}).get("rationale")),
+            (w("adjudication"), ruling(f, w)),
             (w("approved"), state.get("source") if state.get("status") == "approved" else None),
         ]), severity=f["severity"], status=f["state"])
 
     def group(items, render):
         return _join(map(render, items)) if items else h("p", none, class_="muted")
-
-    def table(headers, rows):
-        return h("div", h("table", h("thead", h("tr", _join(h("th", x, scope="col") for x in headers))),
-                          h("tbody", _join(rows))), class_="scroll", tabindex="0")
 
     section("matrix", group(model["requirements"], requirement), len(model["requirements"]))
     for key, picks in (("unrequested", [f for f in model["findings"] if f["category"] == "scope"]),

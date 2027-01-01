@@ -97,6 +97,15 @@
         "counts"
       ],
       "properties": {
+        "finding_severity": {
+          "type": "string",
+          "description": "Worst finding that counts, or NONE. Separate from the risk of the task"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "How far the verification can be relied on. Separate from risk and severity"
+        },
         "overall": {
           "type": "string",
           "enum": [
@@ -157,6 +166,28 @@
           "type": "object"
         }
       }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Computed by metrics.py. Undefined percentages are the string N/A",
+      "required": [
+        "claim_precision",
+        "evidence_coverage",
+        "behavioral_verification",
+        "execution_provenance",
+        "unsupported_claims"
+      ]
+    },
+    "claims_found": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Completion claims found by claims.py; null for runs of 1.0.x"
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Declared files, variables and services with their availability, never their content"
     }
   }
 }

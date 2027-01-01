@@ -3,7 +3,7 @@
 Question: does it actually work when it runs?
 
 ## Method
-1. Read the project's own commands (`candidate command` lines) and the definition of each command before running it: package.json scripts, Makefile, composer scripts, test configuration. Check which database, services and environment it uses.
+1. Read the project's own commands (`candidate command` lines) and the definition of each command before running it: package.json scripts, Makefile, composer scripts, test configuration. Check which database, services and environment it uses. If a result depends on an ignored file, a variable or a service, declare it first with `proveit.py depend` (names only) and show that a service answers with `--about D001`.
 2. If a command could reach real data or services, deploy, publish or migrate a shared database, do not run it. Find an isolated way or record a blocker.
 3. Run through `proveit_exec.py` so the real exit code and output are recorded:
    `python3 "<plugin>/scripts/proveit_exec.py" --run ID --title "..." --type test_output --req R001 -- <command>`
@@ -38,5 +38,7 @@ Choose the checks this change needs: happy path; boundaries (0, 1, many, exactly
 | SQL | `EXPLAIN`, queries on a disposable copy | Never run writes against a shared database |
 
 If dependencies are missing, do not install them globally. A project-local install into an existing, ignored directory is acceptable only if the user allowed it; otherwise record a blocker with what is needed.
+
+A result for input that the request does not define is no failure by itself. Look for a caller, screen or record that can produce the input, then classify the finding (`policy_class` in contracts).
 
 Mark each check honestly: `executed`, `inspected` or `inferred`. Use category `functional` and ids `FUN-…`, `FC-…`.

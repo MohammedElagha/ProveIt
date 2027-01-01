@@ -41,6 +41,8 @@ TMPDIR=~/.cache/proveit-eval claude plugin eval . --scaffold --allow-tools Bash 
 
 On Linux the runner needs `bubblewrap` and `socat`. `TMPDIR` must point outside `/tmp`: the runner makes `/tmp` read-only, and its workspace would be inside it. Folders that hold a `report.html` are hidden from the run as old results, so do not put one next to runtime files. The runner stops when the first turn ends, before background subagents report. That is why `excel-export` disables the `Agent` tool.
 
+`evals/deterministic/` needs no model and also runs as part of the tests. `run.py` executes real commands in real repositories with scripted reviewers and compares the verdict and each metric with an outcome written next to the scenario. `claims.py` scores the claim patterns on labeled sentences; set G is the last one that was scored fresh. After a change to the patterns, write a new set and score it once. `bench.py` measures the recording overhead.
+
 `evals/reliability/` measures verdicts on 31 projects with outcomes fixed in advance, using real sessions:
 
 ```bash

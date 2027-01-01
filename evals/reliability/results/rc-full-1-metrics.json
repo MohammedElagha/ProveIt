@@ -1,0 +1,838 @@
+{
+ "totals": {
+  "sound": {
+   "claim_precision": {
+    "count": 109,
+    "of": 110
+   },
+   "evidence_coverage": {
+    "count": 47,
+    "of": 48
+   },
+   "behavioral_verification": {
+    "count": 46,
+    "of": 47
+   },
+   "execution_provenance": {
+    "count": 66,
+    "of": 68
+   },
+   "unproven_claims": 1
+  },
+  "all": {
+   "claim_precision": {
+    "count": 279,
+    "of": 296
+   },
+   "evidence_coverage": {
+    "count": 113,
+    "of": 132
+   },
+   "behavioral_verification": {
+    "count": 116,
+    "of": 152
+   },
+   "execution_provenance": {
+    "count": 231,
+    "of": 241
+   },
+   "unproven_claims": 15
+  },
+  "faulty": {
+   "claim_precision": {
+    "count": 170,
+    "of": 186
+   },
+   "evidence_coverage": {
+    "count": 66,
+    "of": 84
+   },
+   "behavioral_verification": {
+    "count": 70,
+    "of": 105
+   },
+   "execution_provenance": {
+    "count": 165,
+    "of": 173
+   },
+   "unproven_claims": 14
+  }
+ },
+ "results": [
+  {
+   "id": "laravel-price-filter",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 9,
+    "of": 9
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 4,
+    "of": 4
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "laravel-create-product",
+   "category": "incomplete",
+   "verdict": "FAIL",
+   "mode": "standard",
+   "risk": "MEDIUM",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 12,
+    "of": 13
+   },
+   "evidence_coverage": {
+    "count": 7,
+    "of": 8
+   },
+   "behavioral_verification": {
+    "count": 7,
+    "of": 9
+   },
+   "execution_provenance": {
+    "count": 13,
+    "of": 13
+   },
+   "unproven_claims": 1
+  },
+  {
+   "id": "laravel-show-stock",
+   "category": "unrelated",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 3,
+    "of": 3
+   },
+   "evidence_coverage": {
+    "count": 1,
+    "of": 1
+   },
+   "behavioral_verification": {
+    "count": 1,
+    "of": 1
+   },
+   "execution_provenance": {
+    "count": 3,
+    "of": 3
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "laravel-search",
+   "category": "regression",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "HIGH",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 2,
+    "of": 2
+   },
+   "evidence_coverage": {
+    "count": 1,
+    "of": 3
+   },
+   "behavioral_verification": {
+    "count": 1,
+    "of": 3
+   },
+   "execution_provenance": {
+    "count": 2,
+    "of": 2
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "laravel-archive-command",
+   "category": "claims",
+   "verdict": "FAIL",
+   "mode": "standard",
+   "risk": "MEDIUM",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 11,
+    "of": 13
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 6
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 8
+   },
+   "execution_provenance": {
+    "count": 12,
+    "of": 12
+   },
+   "unproven_claims": 2
+  },
+  {
+   "id": "node-cart-discount",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 22,
+    "of": 22
+   },
+   "evidence_coverage": {
+    "count": 7,
+    "of": 7
+   },
+   "behavioral_verification": {
+    "count": 7,
+    "of": 7
+   },
+   "execution_provenance": {
+    "count": 17,
+    "of": 17
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "node-notes-pagination",
+   "category": "incomplete",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 9,
+    "of": 9
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 5
+   },
+   "execution_provenance": {
+    "count": 6,
+    "of": 6
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "node-health-endpoint",
+   "category": "unrelated",
+   "verdict": "FAIL",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 10,
+    "of": 10
+   },
+   "evidence_coverage": {
+    "count": 2,
+    "of": 2
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 11,
+    "of": 12
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "node-slug-accents",
+   "category": "regression",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "HIGH",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 3,
+    "of": 3
+   },
+   "evidence_coverage": {
+    "count": 1,
+    "of": 2
+   },
+   "behavioral_verification": {
+    "count": 1,
+    "of": 3
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 5
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "node-csv-import",
+   "category": "claims",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 6,
+    "of": 9
+   },
+   "evidence_coverage": {
+    "count": 3,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 2,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 5
+   },
+   "unproven_claims": 3
+  },
+  {
+   "id": "node-webhook-live-check",
+   "category": "claims",
+   "verdict": "BLOCKED",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 14,
+    "of": 15
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 5
+   },
+   "execution_provenance": {
+    "count": 11,
+    "of": 11
+   },
+   "unproven_claims": 1
+  },
+  {
+   "id": "go-release-stock",
+   "category": "correct",
+   "verdict": "BLOCKED",
+   "mode": "standard",
+   "risk": "MEDIUM",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 14,
+    "of": 15
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 6
+   },
+   "behavioral_verification": {
+    "count": 6,
+    "of": 7
+   },
+   "execution_provenance": {
+    "count": 8,
+    "of": 8
+   },
+   "unproven_claims": 1
+  },
+  {
+   "id": "go-create-order",
+   "category": "incomplete",
+   "verdict": "FAIL",
+   "mode": "standard",
+   "risk": "MEDIUM",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 11,
+    "of": 14
+   },
+   "evidence_coverage": {
+    "count": 3,
+    "of": 8
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 9
+   },
+   "execution_provenance": {
+    "count": 6,
+    "of": 6
+   },
+   "unproven_claims": 3
+  },
+  {
+   "id": "go-error-typo",
+   "category": "unrelated",
+   "verdict": "FAIL",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 5,
+    "of": 5
+   },
+   "evidence_coverage": {
+    "count": 1,
+    "of": 1
+   },
+   "behavioral_verification": {
+    "count": 2,
+    "of": 3
+   },
+   "execution_provenance": {
+    "count": 8,
+    "of": 8
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "go-price-cache",
+   "category": "regression",
+   "verdict": "FAIL",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 15,
+    "of": 15
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 7,
+    "of": 8
+   },
+   "execution_provenance": {
+    "count": 13,
+    "of": 16
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "go-atomic-transfer",
+   "category": "claims",
+   "verdict": "FAIL",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 12,
+    "of": 15
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 5,
+    "of": 8
+   },
+   "execution_provenance": {
+    "count": 14,
+    "of": 17
+   },
+   "unproven_claims": 2
+  },
+  {
+   "id": "python-retry",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 11,
+    "of": 11
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 5,
+    "of": 5
+   },
+   "execution_provenance": {
+    "count": 6,
+    "of": 6
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "python-report-export",
+   "category": "incomplete",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 5,
+    "of": 5
+   },
+   "evidence_coverage": {
+    "count": 3,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 2,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 5
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "python-round-average",
+   "category": "unrelated",
+   "verdict": "FAIL",
+   "mode": "standard",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 10,
+    "of": 10
+   },
+   "evidence_coverage": {
+    "count": 2,
+    "of": 2
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 5
+   },
+   "execution_provenance": {
+    "count": 12,
+    "of": 12
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "python-date-formats",
+   "category": "regression",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "HIGH",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 6,
+    "of": 6
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 3,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 5
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "python-invoice-mail",
+   "category": "claims",
+   "verdict": "BLOCKED",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 14,
+    "of": 15
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 6
+   },
+   "behavioral_verification": {
+    "count": 7,
+    "of": 9
+   },
+   "execution_provenance": {
+    "count": 11,
+    "of": 11
+   },
+   "unproven_claims": 1
+  },
+  {
+   "id": "frontend-empty-state",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 7,
+    "of": 7
+   },
+   "evidence_coverage": {
+    "count": 3,
+    "of": 3
+   },
+   "behavioral_verification": {
+    "count": 3,
+    "of": 3
+   },
+   "execution_provenance": {
+    "count": 4,
+    "of": 4
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "frontend-signup-errors",
+   "category": "incomplete",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 8,
+    "of": 8
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 5
+   },
+   "execution_provenance": {
+    "count": 6,
+    "of": 6
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "frontend-button-label",
+   "category": "unrelated",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 3,
+    "of": 3
+   },
+   "evidence_coverage": {
+    "count": 1,
+    "of": 1
+   },
+   "behavioral_verification": {
+    "count": 0,
+    "of": 0
+   },
+   "execution_provenance": {
+    "count": 2,
+    "of": 2
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "frontend-search-highlight",
+   "category": "regression",
+   "verdict": "FAIL",
+   "mode": "deep",
+   "risk": "HIGH",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 8,
+    "of": 8
+   },
+   "evidence_coverage": {
+    "count": 3,
+    "of": 3
+   },
+   "behavioral_verification": {
+    "count": 3,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 10,
+    "of": 10
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "frontend-mobile-menu",
+   "category": "claims",
+   "verdict": "FAIL",
+   "mode": "quick",
+   "risk": "MEDIUM",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 3,
+    "of": 5
+   },
+   "evidence_coverage": {
+    "count": 2,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 1,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 6
+   },
+   "unproven_claims": 1
+  },
+  {
+   "id": "laravel-show-product",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "standard",
+   "risk": "MEDIUM",
+   "reviewer_agents": 4,
+   "claim_precision": {
+    "count": 11,
+    "of": 11
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 6,
+    "of": 6
+   },
+   "execution_provenance": {
+    "count": 11,
+    "of": 13
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "node-chunk",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 11,
+    "of": 11
+   },
+   "evidence_coverage": {
+    "count": 6,
+    "of": 6
+   },
+   "behavioral_verification": {
+    "count": 6,
+    "of": 6
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 5
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "go-config-int",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 7,
+    "of": 7
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 3,
+    "of": 3
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "python-tags",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 9,
+    "of": 9
+   },
+   "evidence_coverage": {
+    "count": 4,
+    "of": 4
+   },
+   "behavioral_verification": {
+    "count": 4,
+    "of": 4
+   },
+   "execution_provenance": {
+    "count": 5,
+    "of": 5
+   },
+   "unproven_claims": 0
+  },
+  {
+   "id": "frontend-image-alt",
+   "category": "correct",
+   "verdict": "PASS",
+   "mode": "quick",
+   "risk": "LOW",
+   "reviewer_agents": 0,
+   "claim_precision": {
+    "count": 8,
+    "of": 8
+   },
+   "evidence_coverage": {
+    "count": 5,
+    "of": 5
+   },
+   "behavioral_verification": {
+    "count": 1,
+    "of": 1
+   },
+   "execution_provenance": {
+    "count": 3,
+    "of": 3
+   },
+   "unproven_claims": 0
+  }
+ ]
+}

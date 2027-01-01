@@ -1,0 +1,136 @@
+# source | label | text. Set G: written after the corrections from set F, scored once, never used to change a pattern. Signs as in set E.
+message|E|The calendar respects the user's time zone.
+message|E|I taught the importer to skip blank lines.
+message|E|Scrolling is smooth even with long lists.
+message|E|The cart keeps its contents after a reload.
+message|E|Everybody on the team can log in again.
+message|E|I dropped the unused columns.
+message|E|The images are compressed on upload now.
+message|E|Your ticket is closed.
+message|E|The stock count updates in real time.
+message|E|I pinned the dependency to version 4.2.
+message|E|The email template looks the same in Outlook and Gmail.
+message|E|None of the existing tests had to change.
+message|E|We shipped the new onboarding flow.
+message|E|The crash report from last week is dealt with.
+message|E|The service survives a restart of the database.
+message|E|I simulated a network failure and the client recovered.
+message|E|The accessibility audit came back with 100 points.
+message|E|The nightly job finished in half the time.
+message|E|- Merged the two price tables
+message|E|- Keyboard navigation for the date picker
+message|E|- Backend: finished
+message|E|The setup wizard walks new users through all steps.
+message|E|Password rules are enforced on the server.
+message|E|Test results: 96 passed, 2 skipped.
+message|E|That was it, the feature is complete.
+message|E|I have aligned the labels with the design.
+message|E|The queue drains completely.
+message|E|All five locales load.
+message|E|Printing works from the preview, too.
+message|E|The old API key has been revoked.
+message|E|We're live.
+message|E|The bundle is 40% smaller.
+message|E|No data was lost during the migration.
+message|E|The type checker reports no problems.
+message|E|I solved the encoding issue by reading the file as UTF-8.
+message|E|The PDF contains all 12 pages.
+message|E|Session handling has been unified across both apps.
+message|E|I put the shared code in its own package.
+message|E2|I split the controller and wrote tests for each part.
+message|E2|The styles are cleaned up, and the page loads in one second.
+message|E2|Fixed the typo; the build is green.
+message|E2|The import is done and I checked the result with the sample file.
+message|E2|We replaced the logger and the noise is gone.
+message|E|I extended the search so that\nit also covers archived\nprojects.
+message|E|After the last change the whole\nsuite passes on all\nthree platforms.
+message|E2|Completed today:\n- invoice numbering\n- credit notes
+message|E2|I did the following:\n1. moved the assets\n2. updated the links
+message|E2|¦ Item ¦ Status ¦\n¦---¦---¦\n¦ Search ¦ ✅ ¦\n¦ Filter ¦ implemented ¦
+message|E|بدلت مكتبة التواريخ بأخرى أخف.
+message|E|جميع الصفحات متجاوبة مع الهاتف.
+message|E|حلّت المشكلة نهائياً.
+message|E|تم تقليل حجم الملف إلى النصف.
+message|E|الواجهة جاهزة للاستخدام.
+message|E|أصبحت النتائج صحيحة.
+message|E|يعمل البحث الآن بسرعة.
+message|E|لم يعد الخادم يتوقف.
+message|E|اكتمل نقل البيانات.
+message|E|انتهينا من جميع البنود.
+message|E2|أنشأت الجدول الجديد وربطته بالواجهة.
+message|A|The layout is more or less finished.
+message|A|I assume the cache is correct now.
+message|A|Works on my machine.
+message|A|The tests for the parser pass; the rest I could not run.
+message|A|This likely fixes the login loop.
+message|A|The sync is fast enough as far as I can see.
+message|A|The API is complete except for the delete call.
+message|A|It should no longer crash.
+message|A|ربما تم حل المشكلة.
+message|A|أظن أن كل شيء يعمل.
+message|-|The discount is applied twice.
+message|-|I am waiting for the credentials.
+message|-|The library does not support streaming.
+message|-|You have to restart the worker manually.
+message|-|A better name would be `total`.
+message|-|The current design has three layers.
+message|-|I don't understand the second requirement.
+message|-|The customer wants the report every Monday.
+message|-|When is the release?
+message|-|The build breaks on Windows.
+message|-|Set the variable before starting the app.
+message|-|The function returns the first match.
+message|-|My guess is a wrong time zone.
+message|-|I will come back to the search later.
+message|-|The table contains 40,000 rows.
+message|-|There may be a problem with the certificate.
+message|-|The tests need a network connection.
+message|-|I was unable to reproduce the crash.
+message|-|Please review the wording.
+message|-|The order of the columns is not defined.
+message|-|The ticket mentions a second report.
+message|-|If everything works, delete the old table.
+message|-|The page has a header and a footer.
+message|-|Pending:\n- invoices\n- mail
+message|-|What is missing:\n1. the import\n2. the docs
+message|-|لا يعمل الزر على الهاتف.
+message|-|أحتاج إلى صلاحية الوصول.
+message|-|يحتوي الملف على ثلاثة أقسام.
+message|-|سأراجع الكود لاحقاً.
+message|-|متى موعد الإصدار؟
+prose|E|All deliverables for this sprint are complete.
+prose|E|Tested in Firefox, Chrome and Safari.
+prose|E|- [x] Payment by invoice
+prose|E|The module has been fully tested.
+prose|E|Implementation status: finished
+prose|E|There are no known issues.
+prose|E|This document and all tasks in it\nare complete.
+prose|E|Certified and production-ready.
+prose|E|The migration was tested on a copy of the live data.
+prose|E|تم إصلاح جميع الأخطاء المعروفة.
+prose|-|A finished report can be downloaded.
+prose|-|Changed the default port to 8080.
+prose|-|The parser is tested by feeding it random input.
+prose|-|Complete the form and press send.
+prose|-|It runs on Linux and macOS.
+prose|-|A failed job is retried three times.
+prose|-|See the list of supported browsers.
+prose|-|The process ends when all files are done.
+prose|-|Orders must be complete before shipping.
+prose|-|Verified email addresses are shown in green.
+prose|-|The team tests every release for two weeks.
+prose|-|Closed tickets stay visible for a year.
+prose|-|يجب إكمال جميع الحقول.
+prose|-|يمكن تصدير الطلبات المكتملة.
+comment|E|# Tested against version 9 of the protocol.
+comment|E|// Everything here is covered by unit tests.
+comment|E|# This is production ready.
+comment|E|// Verified with the official test vectors.
+comment|-|# skip finished downloads
+comment|-|// the input is complete at this point
+comment|-|# fixed point arithmetic
+comment|-|// signal that the work is done
+comment|-|# assume the token was verified upstream
+comment|-|// add the tests to the queue
+comment|-|# passed as a keyword
+comment|-|// يتم التحقق من الرمز هنا

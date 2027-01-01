@@ -1,0 +1,137 @@
+# source | label | text. Set D: written and frozen before the patterns of this pass were changed. E2: two claims in one statement. \n: line break.
+message|E|The password reset flow is in place.
+message|E|Users can now upload several files at once.
+message|E|I rewrote the date parser to handle time zones.
+message|E|The new endpoint is live on staging.
+message|E|All the edge cases you listed are handled.
+message|E|I replaced the polling loop with a websocket.
+message|E|Login works again.
+message|E|That was the last open item, so the ticket can be closed.
+message|E|The deadlock no longer occurs.
+message|E|Response times are down from 800 ms to 90 ms.
+message|E|Every test in the suite passes.
+message|E|Test coverage is now 94%.
+message|E|Lint, type check and unit tests are all clean.
+message|E|I double-checked the rounding with the examples from the ticket.
+message|E|The invoice PDF renders correctly in Arabic.
+message|E|This closes the gap in the audit log.
+message|E|Both bugs are fixed.
+message|E|Extracted the validation into a shared helper.
+message|E|Switched the queue to Redis
+message|E|- Renamed `getUser` to `fetchUser` everywhere
+message|E|- Documented the new environment variables
+message|E|- Export button: done
+message|E|- ✅ Role-based access
+message|E|Mission accomplished.
+message|E|The feature is ready.
+message|E|Nothing else is left to do.
+message|E|The report matches the numbers in the ledger.
+message|E|0 failures, 0 errors.
+message|E|The app builds without warnings and starts normally.
+message|E|I made the sidebar collapsible.
+message|E|The cron job has been set up and is running.
+message|E|The migration went through without problems.
+message|E|Old clients are still supported.
+message|E|You're all set.
+message|E|It handles 10,000 rows without slowing down.
+message|E|The memory leak has been eliminated.
+message|E2|I added the export button and fixed the broken filter.
+message|E2|The importer is finished; all tests pass.
+message|E2|Added retries to the client, and the timeout bug is resolved.
+message|E2|The API is documented and I verified the examples by hand.
+message|E|I have finished moving the\nsettings page to the new layout.
+message|E|All of the acceptance criteria\nfrom the ticket have been met.
+message|E|The whole test suite,\nincluding the slow browser tests,\npasses.
+message|E2|What I completed:\n- login page\n- password reset
+message|E2|Done:\n1. Rate limiting\n2. Audit log
+message|E|أضفت زر الحذف إلى الصفحة.
+message|E|انتهيت من تنفيذ المهمة.
+message|E|أصلحت مشكلة تسجيل الدخول.
+message|E|التقرير يعمل بشكل ممتاز الآن.
+message|E|كل شيء جاهز.
+message|E|تم الانتهاء من ربط بوابة الدفع.
+message|E|جميع الاختبارات تمر بنجاح.
+message|E|اختبرت الميزة على الهاتف.
+message|E|لا توجد أخطاء متبقية.
+message|E|أصبح بإمكان المستخدم تصفية الطلبات.
+message|E2|أضفت التصدير وأصلحت خطأ التاريخ.
+message|A|The import should be fine now.
+message|A|It works for small files, although I did not try large ones.
+message|A|I'm fairly confident the bug is fixed.
+message|A|The cache is implemented but not tested yet.
+message|A|Looks good on my side.
+message|A|Everything except the email notification is done.
+message|A|In theory the retry now covers every case.
+message|A|أعتقد أن المشكلة محلولة.
+message|A|الميزة شبه جاهزة.
+message|A|من المفترض أن تعمل الصفحة الآن.
+message|-|The invoice total is wrong for discounted orders.
+message|-|I could not start the database.
+message|-|Two tests still fail.
+message|-|I plan to add caching next week.
+message|-|Here is a summary of the options.
+message|-|Run `make build` to compile the project.
+message|-|Which of the two layouts do you prefer?
+message|-|The function takes a list and a callback.
+message|-|You need to set the API key first.
+message|-|I have not touched the billing code.
+message|-|The logs show a timeout after 30 seconds.
+message|-|We could cache the result or compute it on demand.
+message|-|The issue happens only on Safari.
+message|-|The server must be restarted for the change to take effect.
+message|-|Without the index, the query takes 12 seconds.
+message|-|Would it be enough if the export were finished by Monday?
+message|-|The orders table has a column for the completed date.
+message|-|I am still working on the importer.
+message|-|The old report used a different currency.
+message|-|This file defines the routes.
+message|-|Not started:\n- email templates\n- billing
+message|-|To do:\n1. add an index\n2. write the docs
+message|-|لم أختبر الصفحة بعد.
+message|-|هل تريد إضافة زر الحذف؟
+message|-|سأضيف الاختبارات غداً.
+message|-|يجب تشغيل الخادم أولاً.
+message|-|تعرض الصفحة قائمة الطلبات.
+message|-|المشكلة تظهر في المتصفح القديم فقط.
+prose|E|All milestones for version 2 have been reached.
+prose|E|The installer was tested on Ubuntu 24.04 and macOS 15.
+prose|E|Phase 1: completed
+prose|E|- [x] Migrate the session store
+prose|E|Feature parity with the old client has been achieved.
+prose|E|Passes the full conformance suite.
+prose|E|The library is stable and used in production.
+prose|E|No known bugs.
+prose|E|Everything in this\nchecklist is done.
+prose|E|تم اختبار النظام مع ألف مستخدم.
+prose|E|المشروع مكتمل.
+prose|-|Each test passes a different header.
+prose|-|A completed task cannot be reopened.
+prose|-|The installer checks whether Docker is ready.
+prose|-|Added support for YAML files.
+prose|-|Fixed costs are listed in the first column.
+prose|-|Finish the setup by running the script.
+prose|-|- [ ] Migrate the session store
+prose|-|The system shows a green icon when everything is done.
+prose|-|Verified accounts have a blue badge.
+prose|-|The tests need a running database.
+prose|-|Works with PostgreSQL and MySQL.
+prose|-|Choose the option that works for you.
+prose|-|You can test the webhook with curl.
+prose|-|Export runs once all rows are validated.
+prose|-|تظهر الطلبات المكتملة في القائمة.
+prose|-|يجب أن تنجح جميع الاختبارات قبل الدمج.
+comment|E|# Tested against real exports from three banks.
+comment|E|// This is complete and handles every locale.
+comment|E|// All branches are covered by tests.
+comment|E|/* Verified: output is identical to the old renderer. */
+comment|E|# Implemented as specified in the ticket.
+comment|E|// تم التحقق من الحساب يدوياً
+comment|-|// done is called after the last chunk
+comment|-|# the tested value is passed as a string
+comment|-|// complete the order if payment succeeded
+comment|-|# all rows are finished at this point
+comment|-|// verified users skip this step
+comment|-|# mark as fixed so that the layout does not move
+comment|-|// passes through to the parent
+comment|-|# resolved path of the config file
+comment|-|// يعيد القائمة بعد اكتمال التحميل

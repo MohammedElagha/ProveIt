@@ -134,6 +134,56 @@
     },
     "authorization": {
       "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "git_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "null means the folder has no commit"
+    },
+    "workspace_fingerprint": {
+      "type": "string",
+      "description": "Reviewed code at the time of recording"
+    },
+    "place": {
+      "type": "string",
+      "enum": [
+        "reviewed",
+        "other_repository",
+        "elsewhere"
+      ],
+      "description": "Where the command ran"
+    },
+    "artifact_modified_at": {
+      "type": "string",
+      "description": "Age of a file that was not produced by the recorder"
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Changed files whose diff this shows. Only set by proveit.py diff --record"
+    },
+    "about_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:D\\d{3,}|[A-Z]{1,5}-?[0-9]{2,})$"
+      },
+      "description": "Findings or declared dependencies that this command examines"
+    },
+    "dependencies": {
+      "type": "object",
+      "description": "Keyed digest per declared dependency when this was recorded, empty if it was missing. Never part of a report"
+    },
+    "dependency_state": {
+      "type": "object",
+      "description": "Only in reports: declared dependencies that changed since, or whose state was not recorded"
     }
   }
 }

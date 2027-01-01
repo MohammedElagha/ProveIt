@@ -178,6 +178,8 @@
     "category": "functional",
     "severity": "HIGH",
     "state": "confirmed",
+    "policy_class": "EXPLICIT_REQUIREMENT",
+    "policy_reason": "The request says: all orders that match the active filter",
     "title": "The export stops at the current page",
     "expected": "75 rows for the paid filter",
     "actual": "50 rows; export_xlsx reads one page from list_orders",
@@ -197,6 +199,18 @@
   ]
  },
  "scope": {
+  "checks": [
+   {
+    "id": "SC-01",
+    "name": "Every changed file was read and classified",
+    "kind": "manual",
+    "status": "passed",
+    "basis": "inspected",
+    "evidence_ids": [
+     "E008"
+    ]
+   }
+  ],
   "findings": [
    {
     "id": "SCO-001",
@@ -331,6 +345,8 @@
     "category": "regression",
     "severity": "MEDIUM",
     "state": "confirmed",
+    "policy_class": "VERIFIED_REGRESSION",
+    "policy_reason": "The list showed 20 orders per page, and the request says not to change it",
     "title": "The list returns 50 orders per page instead of 20",
     "expected": "20 rows",
     "actual": "50 rows",

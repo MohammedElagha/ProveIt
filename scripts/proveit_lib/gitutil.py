@@ -13,6 +13,8 @@ _BASE = [
     "--no-optional-locks", "-c", "core.quotepath=off", "-c", "core.fsmonitor=false",
     "-c", "core.hooksPath=" + os.devnull, "-c", "color.ui=false", "-c", "diff.noprefix=false",
     "-c", "diff.mnemonicPrefix=false",
+    # A repository could tell Git to overlook edits that keep a file's size and modification time.
+    "-c", "core.trustctime=true", "-c", "core.checkStat=default",
 ]
 READ_ONLY = {"rev-parse", "status", "diff", "ls-files", "cat-file", "remote", "symbolic-ref",
              "merge-base", "log", "for-each-ref"}

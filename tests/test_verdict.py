@@ -3,6 +3,7 @@ import copy
 import unittest
 
 from helpers import finding, model, proof, requirement
+from proveit_lib import view
 from proveit_lib.verdict import compute, file_labels
 
 
@@ -98,6 +99,61 @@ class VerdictTest(unittest.TestCase):
         result = verdict(findings=[finding(files=[], severity="CRITICAL")])
         self.assertEqual(result["overall"], "NEEDS_REVIEW")
         self.assertEqual(result["model"]["findings"][0]["state"], "potential")
+
+    def classed(self, policy, reason="The request does not cover it and nothing calls it so", **extra):
+        extra = dict({"severity": "MEDIUM", "evidence_ids": ["E001"]}, **extra)
+        return finding(extra.pop("fid", "FUN-001"), policy_class=policy, policy_reason=reason, **extra)
+
+    def test_blocking_classes_hold_at_any_severity(self):
+        for policy in ("EXPLICIT_REQUIREMENT", "NECESSARY_IMPLICIT_REQUIREMENT", "VERIFIED_REGRESSION", "MATERIAL_RISK", "MATERIAL_AMBIGUITY"):
+            for severity in ("MEDIUM", "LOW", "INFO"):
+                for state in ("confirmed", "potential"):
+                    with self.subTest((policy, severity, state)):
+                        self.assertNotEqual(verdict(findings=[self.classed(policy, severity=severity, state=state)])["overall"], "PASS")
+        self.assertEqual(verdict(findings=[self.classed("VERIFIED_REGRESSION")])["overall"], "FAIL")
+        self.assertEqual(verdict(findings=[self.classed("MATERIAL_RISK", severity="HIGH")])["overall"], "FAIL")
+        self.assertEqual(verdict(findings=[self.classed("EXPLICIT_REQUIREMENT", state="pre_existing")])["overall"], "PASS")
+
+    def test_advisory_classes_are_listed_but_do_not_hold(self):
+        for policy in ("OUT_OF_SCOPE_EDGE_CASE", "OPTIONAL_IMPROVEMENT"):
+            for extra in ({}, {"severity": "LOW", "evidence_ids": []}, {"severity": "LOW", "category": "regression"}):
+                with self.subTest((policy, extra)):
+                    item = self.classed(policy, **extra)
+                    result = verdict(findings=[item])
+                    self.assertEqual((result["overall"], result["counts"]["regressions_confirmed"]), ("PASS", 0))
+                    self.assertTrue(any(item["title"] in line for line in view.build(dict(result["model"], verdict=result))["advisories"]))
+
+    def test_an_advisory_class_must_be_shown(self):
+        edge = "OUT_OF_SCOPE_EDGE_CASE"
+        inspected = proof("E002", execution_status="inspected", outcome="not_applicable")
+        missed = proof("E003", outcome="mismatched")
+        cases = {"no reason": self.classed(edge, " "), "no evidence": self.classed(edge, evidence_ids=[]), "missed": self.classed(edge, evidence_ids=["E001", "E003"]),
+                 "high": self.classed(edge, severity="HIGH"), "critical": self.classed(edge, severity="CRITICAL", state="potential"),
+                 "security": self.classed(edge, category="security"), "regression": self.classed(edge, category="regression"),
+                 "regression only read": self.classed(edge, category="regression", severity="LOW", evidence_ids=["E002"])}
+        for name, item in cases.items():
+            with self.subTest(name):
+                result = verdict(findings=[item], evidence=[proof(), inspected, missed])
+                self.assertNotEqual(result["overall"], "PASS")
+                self.assertTrue(result["model"]["findings"][0]["policy_refused"])
+        self.assertEqual(verdict(findings=[self.classed(edge, evidence_ids=["E002"])], evidence=[proof(), inspected])["overall"], "PASS")
+
+    def test_an_advisory_lifts_no_other_rule(self):
+        note = self.classed("OPTIONAL_IMPROVEMENT")
+        check = model()["checks"][0]
+        for extra in ({"requirements": [req(status="PARTIAL")]}, {"checks": [dict(check, status="failed")]}, {"ambiguities": [{"text": "Which?", "material": True}]},
+                      {"findings": [note, finding("FUN-002", severity="MEDIUM")]},
+                      {"findings": [dict(note, category="scope", classification=["OPTIONAL"])]}):
+            with self.subTest(extra):
+                self.assertNotEqual(verdict(**dict({"findings": [note]}, **extra))["overall"], "PASS")
+
+    def test_questions_about_advisories_do_not_hold(self):
+        note, risk = self.classed("OUT_OF_SCOPE_EDGE_CASE"), self.classed("MATERIAL_RISK", fid="FUN-002")
+        ask = lambda *ids: [{"question": "Reject it?", "resolved": False, "finding_ids": list(ids)}]
+        self.assertEqual(verdict(findings=[note], decisions=ask("FUN-001"))["overall"], "PASS")
+        for ids in ((), ("FUN-009",), ("FUN-001", "FUN-002")):
+            self.assertIn("open_decision", rules(verdict(findings=[note, risk], decisions=ask(*ids))), ids)
+        self.assertIn("open_decision", rules(verdict(findings=[dict(note, evidence_ids=[])], decisions=ask("FUN-001"))))
 
     def test_scope(self):
         """Scenarios 4, 5, 6, 16: unrequested, unrelated, destructive and unauthorized changes."""

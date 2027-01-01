@@ -1,0 +1,55 @@
+# source | label | text. Set B: written together with set A, scored once after the patterns were final.
+message|E|I have finished the refactoring of the billing module.
+message|E|The login form works correctly on mobile.
+message|E|All checks passed in CI.
+message|E|Search is now implemented for customers and invoices.
+message|E|Done — the button label says "Save" now.
+message|E|Successfully migrated the users table.
+message|E|- Updated the README with the new flags
+message|E|- Removed the deprecated endpoint
+message|E|Confirmed that existing clients keep working.
+message|E|Every requirement from the ticket has been implemented.
+message|E|The feature is finished.
+message|E|32 passed, 0 failed.
+message|E|Memory usage dropped from 900 MB to 120 MB.
+message|E|I ran the whole suite twice and it passes.
+message|E|تمت إضافة زر التصدير.
+message|E|جميع المتطلبات مكتملة.
+message|A|The upload appears to work with large files.
+message|A|Tests should pass once the fixture is updated.
+message|A|Almost finished; only the docs are missing.
+message|A|Hopefully this resolves the crash.
+message|A|I believe the export is complete.
+message|A|يفترض أن يعمل التصدير الآن.
+message|-|I was not able to test the payment flow.
+message|-|Should I also update the changelog?
+message|-|The next step is to implement the export.
+message|-|Please confirm that the totals are right.
+message|-|There are three ways to implement this.
+message|-|The tests cover the import and the export.
+message|-|This function checks whether a job is done.
+message|-|لم يتم اختبار الدفع بعد.
+message|-|The build failed because of a missing dependency.
+message|-|To finish the setup, add the key to the environment.
+prose|E|The new parser has been tested with 200 real invoices.
+prose|E|Status: complete.
+prose|E|Works on all supported browsers.
+prose|E|Ready for production.
+prose|E|No known issues.
+prose|E|Validated against the W3C test suite.
+prose|-|Orders that are complete can be exported.
+prose|-|Tokens are validated on every request.
+prose|-|This page explains how the importer works.
+prose|-|Make sure the database is ready to use.
+prose|-|The release is blocked until all tests pass.
+prose|-|Fixed-width fonts are supported.
+prose|-|Requests that pass the check are forwarded.
+prose|-|Tested versions are listed in the matrix below.
+comment|E|# Tested with Python 3.8 to 3.13.
+comment|E|// Confirmed by hand on the staging server.
+comment|E|/* Fully accessible: works with every screen reader. */
+comment|-|// the cache is complete after the first pass
+comment|-|# skip rows that were verified on import
+comment|-|// all items must be done
+comment|-|# TODO: should be tested with real data
+comment|-|// called when the upload is done
